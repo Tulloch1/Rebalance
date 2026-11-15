@@ -61,8 +61,8 @@ a structural retention hazard:
   transferring clean, consolidated payouts to the business owner.
 
 ### Fee Drag Optimization
-MoRs charge a flat fee plus percentage (e.g. Lemon Squeezy: **5.5% + \$0.50** per
-transaction):
+MoRs charge a flat fee plus percentage (e.g. Lemon Squeezy: **5.5% + \$0.50**
+per transaction):
 * **On Monthly Billing (\$5.00):**
   * \$0.50 fixed + \$0.28 (5.5%) = **\$0.78 fee** (**15.6% fee drag**).
   * Net take-home: **\$4.22 / month**.
@@ -70,7 +70,7 @@ transaction):
   * \$0.50 fixed (paid once) + \$2.64 (5.5%) = **\$3.14 fee** (**6.5% fee
     drag**).
   * Net take-home: **\$44.86 upfront**.
-* **Strategic Takeaway:** Every monthly customer incurs 12x the fixed transaction
+* **Strategic Takeaway:** Every monthly customer incurs 12x fixed transaction
   overhead. Shifting the distribution to 80%+ annual drastically cuts payment
   processing drag from ~15% down to ~6%.
 
@@ -87,17 +87,18 @@ When assessing feature gating between Free and Paid tiers:
 * **Core Privacy:** Client-side zero-knowledge encryption must never be a
   "Pro" feature; privacy is a fundamental standard.
 
-### What Should Be Monetized (The Scale & Convenience Engine)
-* **Scale / Quantity:**
-  * Free: 1 Portfolio, up to 8 holdings (covers 85% of retail 3-fund investors).
-  * Pro: Unlimited Portfolios (Retirement, Taxable, Spouse, Crypto) & unlimited
-    holdings.
-* **Ongoing Server Costs & API Compute:**
-  * Free: Manual entry or client-side file imports (costs \$0.00 to serve).
-  * Pro: Live market data price feeds (Finnhub, TwelveData), automated daily
-    drift monitoring crons, and transactional email alerts (Resend/SendGrid).
-* **Multi-Device Cloud Sync:**
-  * Seamless encrypted synchronization across desktop and mobile devices.
+### What Should Be Monetized (The Scale & Automation Engine)
+* **Scale & Portfolio Isolation:**
+  * Free: 1 Portfolio, up to 8 holdings. Encrypted cloud sync across all
+    devices for their single portfolio (the primary signup incentive).
+  * Pro: Unlimited Portfolios (Retirement, Taxable, Spouse, Trust) &
+    unlimited holdings, all synced seamlessly across devices.
+* **Automation & Peace of Mind:**
+  * Free: Core ETF price auto-fill (cached proxy) to eliminate friction.
+  * Pro: The "Drift Radar" — automated daily 5:00 PM market-close drift
+    evaluation and email alerts (Resend) when allocations drift >20%.
+* **Consolidated Household View:**
+  * Pro: Bird's-eye aggregated net allocation donut across all portfolios.
 
 ---
 

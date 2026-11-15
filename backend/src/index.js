@@ -41,7 +41,20 @@ function isValidEmail(email) {
     return re.test(email.trim());
 }
 
-function normalizeAccountRow(row, isCallerAuthenticated = true) {
+async function hashAuthToken(token) {
+    if (!token || typeof token !== "string") return "";
+    const encoder = new TextEncoder();
+    const data = encoder.encode(token);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function normalizeAccountRow(
+    row,
+    isCallerAuthenticated = true,
+    clientAuthHash = null
+) {
     if (!row) return null;
     let vault = null;
     let recoveryEnvelope = null;
@@ -84,7 +97,7 @@ function normalizeAccountRow(row, isCallerAuthenticated = true) {
     };
 
     if (isCallerAuthenticated) {
-        result.authHash = row.auth_hash;
+        result.authHash = clientAuthHash || row.auth_hash;
     }
 
     return result;
@@ -258,7 +271,9 @@ export default {
                     if (env.DB) {
                         const testRes =
                             await env.DB.prepare("SELECT 1 AS ok").first();
-                        if (testRes && testRes.ok === 1) d1Status = "connected";
+                        if (testRes && testRes.ok === 1) {
+                            d1Status = "connected";
+                        }
                     }
                 } catch (dbErr) {
                     d1Status = "error: " + dbErr.message;
@@ -302,12 +317,41 @@ export default {
                 const authHashFromQuery = url.searchParams.get("authHash");
                 const providedAuthHash =
                     authHashFromHeader || authHashFromQuery;
+                const hashedProvided = providedAuthHash
+                    ? await hashAuthToken(providedAuthHash)
+                    : null;
                 const isAuthenticated = Boolean(
-                    providedAuthHash && providedAuthHash === row.auth_hash
+                    providedAuthHash && (
+                        hashedProvided === row.auth_hash ||
+                        providedAuthHash === row.auth_hash
+                    )
                 );
 
+                // Lazy migration for legacy unhashed records
+                if (
+                    isAuthenticated &&
+                    providedAuthHash === row.auth_hash &&
+                    hashedProvided !== row.auth_hash
+                ) {
+                    try {
+                        await env.DB.prepare(
+                            "UPDATE accounts SET auth_hash = ? WHERE email = ?"
+                        ).bind(hashedProvided, email).run();
+                    } catch (migErr) {
+                        console.error(
+                            "Lazy auth_hash migration error:", migErr
+                        );
+                    }
+                }
+
                 return jsonResponse(
-                    normalizeAccountRow(row, isAuthenticated), 200, request
+                    normalizeAccountRow(
+                        row,
+                        isAuthenticated,
+                        isAuthenticated ? providedAuthHash : null
+                    ),
+                    200,
+                    request
                 );
             }
 
@@ -328,7 +372,9 @@ export default {
                     );
                 }
 
-                const email = body.email ? body.email.trim().toLowerCase() : "";
+                const email = body.email
+                    ? body.email.trim().toLowerCase()
+                    : "";
                 const authHash = body.authHash ? body.authHash.trim() : "";
 
                 if (!isValidEmail(email)) {
@@ -374,6 +420,7 @@ export default {
                         autoSync: true
                     });
 
+                const storedHash = await hashAuthToken(authHash);
                 await env.DB.prepare(`
                     INSERT INTO accounts (
                         email, auth_hash, schema_version, vault_version,
@@ -386,7 +433,7 @@ export default {
                     )
                 `).bind(
                     email,
-                    authHash,
+                    storedHash,
                     vaultCiphertext,
                     recoveryEnvelope,
                     tier,
@@ -400,7 +447,7 @@ export default {
                     "SELECT * FROM accounts WHERE email = ?"
                 ).bind(email).first();
                 return jsonResponse(
-                    normalizeAccountRow(created), 201, request
+                    normalizeAccountRow(created, true, authHash), 201, request
                 );
             }
 
@@ -444,17 +491,39 @@ export default {
                     : null;
                 const providedAuthHash =
                     authHashFromHeader || authHashFromBody;
+                const hashedProvided = providedAuthHash
+                    ? await hashAuthToken(providedAuthHash)
+                    : null;
+                const isAuthorized = Boolean(
+                    providedAuthHash && (
+                        hashedProvided === account.auth_hash ||
+                        providedAuthHash === account.auth_hash
+                    )
+                );
 
-                if (
-                    !providedAuthHash ||
-                    providedAuthHash !== account.auth_hash
-                ) {
+                if (!isAuthorized) {
                     return errorResponse(
                         "Unauthorized: Missing or invalid authentication " +
                         "token.",
                         401,
                         request
                     );
+                }
+
+                // Lazy migration if still using legacy unhashed token
+                if (
+                    providedAuthHash === account.auth_hash &&
+                    hashedProvided !== account.auth_hash
+                ) {
+                    try {
+                        await env.DB.prepare(
+                            "UPDATE accounts SET auth_hash = ? WHERE email = ?"
+                        ).bind(hashedProvided, email).run();
+                    } catch (migErr) {
+                        console.error(
+                            "Lazy auth_hash migration error:", migErr
+                        );
+                    }
                 }
 
                 const now = new Date().toISOString();
@@ -490,7 +559,9 @@ export default {
                     "SELECT * FROM accounts WHERE email = ?"
                 ).bind(email).first();
                 return jsonResponse(
-                    normalizeAccountRow(updated, true), 200, request
+                    normalizeAccountRow(updated, true, providedAuthHash),
+                    200,
+                    request
                 );
             }
 
@@ -567,6 +638,7 @@ export default {
                     ? JSON.stringify(body.vault)
                     : account.vault_ciphertext;
                 const nextVersion = (Number(account.vault_version) || 1) + 1;
+                const storedNewHash = await hashAuthToken(newAuthHash);
 
                 await env.DB.prepare(`
                     UPDATE accounts
@@ -577,7 +649,7 @@ export default {
                         last_login_at = ?
                     WHERE email = ?
                 `).bind(
-                    newAuthHash,
+                    storedNewHash,
                     newVaultCiphertext,
                     nextVersion,
                     now,
@@ -589,7 +661,9 @@ export default {
                     "SELECT * FROM accounts WHERE email = ?"
                 ).bind(email).first();
                 return jsonResponse(
-                    normalizeAccountRow(updated, true), 200, request
+                    normalizeAccountRow(updated, true, newAuthHash),
+                    200,
+                    request
                 );
             }
 
@@ -665,7 +739,9 @@ export default {
                         id, email, token_hash, code, failed_attempts,
                         status, expires_at, created_at
                     ) VALUES (?, ?, ?, ?, 0, 'active', ?, ?)
-                `).bind(tokenId, email, tokenId, code, expiresAt, nowIso).run();
+                `).bind(
+                    tokenId, email, tokenId, code, expiresAt, nowIso
+                ).run();
 
                 await sendResetOtpEmail(email, code, env);
 
@@ -731,8 +807,8 @@ export default {
 
                 if (!token) {
                     return errorResponse(
-                        "No active reset request found. Please request a new " +
-                        "verification code.",
+                        "No active reset request found. Please request a " +
+                        "new verification code.",
                         400,
                         request
                     );
@@ -741,8 +817,8 @@ export default {
                 // Check expiration (15 minutes)
                 if (new Date(token.expires_at).getTime() < Date.now()) {
                     await env.DB.prepare(
-                        "UPDATE password_reset_tokens SET status = 'expired' " +
-                        "WHERE id = ?"
+                        "UPDATE password_reset_tokens SET status = 'expired' "
+                        + "WHERE id = ?"
                     ).bind(token.id).run();
                     return errorResponse(
                         "Verification code has expired. Please request a " +
@@ -826,6 +902,7 @@ export default {
                 // Atomically wipe encrypted vault and recovery envelope,
                 // set new authHash, preserve subscription & metadata
                 const nowIso = new Date().toISOString();
+                const storedNewHash = await hashAuthToken(newAuthHash);
                 await env.DB.prepare(`
                     UPDATE accounts
                     SET auth_hash = ?,
@@ -836,7 +913,7 @@ export default {
                         last_login_at = ?
                     WHERE email = ?
                 `).bind(
-                    newAuthHash,
+                    storedNewHash,
                     nowIso,
                     nowIso,
                     email
@@ -848,7 +925,9 @@ export default {
                     "SELECT * FROM accounts WHERE email = ?"
                 ).bind(email).first();
                 return jsonResponse(
-                    normalizeAccountRow(updated), 200, request
+                    normalizeAccountRow(updated, true, newAuthHash),
+                    200,
+                    request
                 );
             }
 

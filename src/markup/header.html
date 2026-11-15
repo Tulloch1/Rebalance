@@ -1,0 +1,93 @@
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5
+                            a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Rebalance</h1>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <button
+                    class="account-btn"
+                    id="accountBtn"
+                    title="Account &amp; Security"
+                    onclick="openAccountModal()"
+                    aria-label="Open Account &amp; Security Modal">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="7" r="4"></circle>
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+                        ></path>
+                    </svg>
+                </button>
+                <button
+                    class="info-btn"
+                    id="infoBtn"
+                    title="Information Guide"
+                    onclick="openInfoModal()"
+                    aria-label="Open Information Guide">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </button>
+                <button
+                    class="settings-btn"
+                    id="settingsBtn"
+                    title="Settings &amp; Preferences"
+                    onclick="openSettingsModal()"
+                    aria-label="Open Settings">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06
+                            a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06
+                            a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51
+                            V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09
+                            A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33
+                            l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06
+                            a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3
+                            a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09
+                            A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82
+                            l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06
+                            a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51
+                            V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09
+                            a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33
+                            l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06
+                            a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1
+                            H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09
+                            a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+                <span class="brand-tag" id="brandVersionTag"></span>
+            </div>
+        </header>

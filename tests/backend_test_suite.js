@@ -1,4 +1,5 @@
 const assert = require('assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -156,6 +157,21 @@ async function runAllBackendTests() {
         assert.strictEqual(res.status, 409);
         const data = await res.json();
         assert.ok(data.error.includes("already exists"));
+    });
+
+    await runTest(
+        "D1 stores SHA-256 hash-of-hash (replay immunity)",
+        async () => {
+        const stmt = d1._rawDb.prepare(
+            "SELECT auth_hash FROM accounts WHERE email = ?"
+        );
+        const row = stmt.get(testUser.email);
+        const expectedHashed = crypto.createHash('sha256')
+            .update(testUser.authHash)
+            .digest('hex');
+        assert.ok(row, "Account row must exist in D1");
+        assert.strictEqual(row.auth_hash, expectedHashed);
+        assert.notStrictEqual(row.auth_hash, testUser.authHash);
     });
 
     // --- 4. Account Lookup: GET /api/account ---

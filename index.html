@@ -266,7 +266,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         /* Card Container */
         .card {
             background: var(--surface-card);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-outer);
             padding: 24px;
             box-shadow: var(--card-shadow);
@@ -277,7 +277,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         /* Deposit Input Card */
         .deposit-well {
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 16px 20px;
             display: flex;
@@ -287,8 +287,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             transition: all 0.2s ease;
         }
 
-        .deposit-well:focus-within,
-        .min-buy-well:focus-within,
         .setting-select:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
@@ -356,7 +354,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         /* Complete Rebalance Mode Switcher */
         .mode-toggle-well {
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 12px 18px;
             display: flex;
@@ -468,7 +466,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             align-items: center;
             gap: 8px;
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-input);
             padding: 4px 10px;
             transition: all 0.2s ease;
@@ -529,8 +527,12 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             align-items: center;
         }
 
-        .table-headers > div:not(:first-child):not(.sort-header-cell) {
-            padding-left: 2px;
+        .table-headers > .header-sortable {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%;
         }
 
         .holdings-list {
@@ -545,10 +547,10 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 10px;
             align-items: center;
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 8px 10px;
-            transition: background 0.08s ease-out, border-color 0.08s ease-out;
+            transition: background 0.08s ease-out;
         }
 
         /* 6-Column Share Price & Quantity Grid */
@@ -559,16 +561,96 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         }
 
         .holding-row:hover {
-            border-color: var(--border-hover);
-            background: rgba(255, 255, 255, 0.015);
-            transition: background 0.05s ease-out, border-color 0.05s ease-out;
+            background: var(--surface-elevated);
+            transition: background 0.05s ease-out;
         }
 
-        .holding-row:focus-within {
-            border-color: rgba(16, 185, 129, 0.4);
+        /* Interactive Clickable Table Headers */
+        .header-sortable {
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 4px;
+            border-radius: 4px;
+            outline: none;
+            background: transparent;
+            text-align: center;
+            width: 100%;
+            color: var(--text-secondary);
+            transition: color 0.15s ease;
         }
 
-        /* Holdings Table Sort By Control */
+        .header-sortable:hover {
+            color: var(--text-primary);
+            background: transparent;
+        }
+
+        .header-sortable:focus,
+        .header-sortable:active {
+            outline: none;
+            background: transparent;
+        }
+
+        .header-sortable:focus-visible {
+            outline: 1px dotted var(--accent);
+            outline-offset: 2px;
+        }
+
+        .header-sortable.active {
+            color: var(--text-primary);
+            font-weight: 700;
+            background: transparent;
+        }
+
+        .header-col-label {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-sort-chevrons {
+            position: absolute;
+            right: calc(100% + 5px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 11px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .header-sort-chevrons path {
+            transition: opacity 0.15s ease;
+        }
+
+        .header-sort-chevrons.asc .chevron-up {
+            opacity: 1;
+        }
+
+        .header-sort-chevrons.asc .chevron-down {
+            opacity: 0.35;
+        }
+
+        .header-sort-chevrons.desc .chevron-up {
+            opacity: 0.35;
+        }
+
+        .header-sort-chevrons.desc .chevron-down {
+            opacity: 1;
+        }
+
+        /* Holdings Table Sort By Control (Hidden on Desktop) */
+        @media (min-width: 640px) {
+            .table-headers .sort-header-cell {
+                display: none !important;
+            }
+        }
+
         .sort-header-cell {
             position: relative;
             display: flex;
@@ -681,6 +763,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             font-weight: 500;
             color: var(--text-muted);
             text-align: center;
+            white-space: nowrap;
         }
 
         .input-prefix, .input-suffix {
@@ -787,7 +870,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .weight-meter-wrap {
             margin: 8px 0 20px 0;
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             overflow: hidden;
             display: flex;
@@ -939,12 +1022,31 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             background: var(--accent);
             color: var(--accent-on-text);
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-calc:hover {
             background: var(--accent-hover);
             transform: translateY(-1px) translateZ(0);
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-calc.btn-up-to-date {
+            background: var(--surface-card);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
+            box-shadow: none;
+        }
+
+        .btn-calc.btn-up-to-date:hover {
+            background: var(--surface-input);
+            color: var(--text-primary);
+            border-color: var(--border-focus);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-calc.btn-up-to-date #btnCalcIcon {
+            color: var(--accent);
         }
 
         .btn-calc:active,
@@ -1008,7 +1110,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .stat-box {
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 14px;
             display: flex;
@@ -1017,7 +1119,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         }
 
         .stat-box.highlight {
-            border-color: var(--accent-badge-border);
             background: var(--accent-badge-bg);
         }
 
@@ -1051,25 +1152,26 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .allocation-item {
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 14px 18px;
             display: flex;
             flex-direction: column;
             gap: 10px;
             transition: all 0.15s ease;
+            overflow: hidden;
         }
 
         .allocation-item.has-cut {
-            border-color: var(--accent-badge-border);
             background: linear-gradient(90deg,
-                var(--accent-badge-bg) 0%, var(--surface-input) 100%);
+                var(--accent-badge-bg) 0%, var(--surface-input) 75%);
+            background-repeat: no-repeat;
         }
 
         .allocation-item.has-sell {
-            border-color: rgba(255, 92, 92, 0.3);
             background: linear-gradient(90deg,
-                rgba(255, 92, 92, 0.08) 0%, var(--surface-input) 100%);
+                rgba(255, 92, 92, 0.08) 0%, var(--surface-input) 75%);
+            background-repeat: no-repeat;
         }
 
         .allocation-item-top,
@@ -1081,20 +1183,29 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         }
 
         .ticker-badge {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
             font-family: var(--font-mono);
             font-size: 13px;
             font-weight: 700;
             color: var(--text-primary);
             background: var(--surface-card);
-            border: 1px solid var(--border-subtle);
+            border: none;
             padding: 4px 10px;
             border-radius: 8px;
+            flex-shrink: 0;
         }
 
         .asset-val-preview {
             font-size: 12px;
             color: var(--text-secondary);
             font-family: var(--font-mono);
+            white-space: nowrap;
+        }
+
+        .allocation-tag-wrap {
+            flex-shrink: 0;
         }
 
         .cut-badge {
@@ -1107,6 +1218,46 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             border: none;
             padding: 6px 12px;
             border-radius: var(--radius-pill);
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            gap: 4px;
+        }
+
+        .badge-sep {
+            opacity: 0.5;
+            font-size: 11px;
+            margin: 0 1px;
+            user-select: none;
+        }
+
+        .cut-badge.badge-stacked {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 5px 11px;
+            border-radius: 8px;
+            gap: 2px;
+            text-align: right;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .badge-row-shares {
+            font-size: 13.5px;
+            font-weight: 600;
+            opacity: 0.9;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            white-space: nowrap;
+        }
+
+        .badge-row-money {
+            font-size: 13.5px;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
         .cut-badge.sell {
@@ -1274,18 +1425,19 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .leftover-tile {
             background: linear-gradient(90deg,
-                var(--warning-bg) 0%, var(--surface-input) 100%);
-            border: 1px solid var(--warning-border);
+                var(--warning-bg) 0%, var(--surface-input) 75%);
+            background-repeat: no-repeat;
+            border: none;
             border-radius: var(--radius-card);
             padding: 14px 18px;
             display: flex;
             flex-direction: column;
             gap: 10px;
             transition: all 0.15s ease;
+            overflow: hidden;
         }
 
         .leftover-tile:hover {
-            border-color: var(--warning-border);
             box-shadow: none;
         }
 
@@ -1353,7 +1505,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         /* Collapsible ASCII Terminal Area */
         .terminal-accordion {
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             overflow: hidden;
             background: var(--surface-input);
@@ -2053,7 +2205,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .account-status-card {
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 16px 18px;
             margin-bottom: 18px;
@@ -2130,444 +2282,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             transform: translateY(-1px) translateZ(0);
         }
 
-        /* Workspace Two-Pane & Responsive Architecture */
-        .workspace-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            width: 100%;
-        }
-
-        .workspace-left {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            width: 100%;
-        }
-
-        .workspace-right {
-            width: 100%;
-        }
-
-        /* Portfolio Allocation Donut Visualizer */
-        .visualizer-section {
-            background: var(--surface-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-card);
-            padding: 20px;
-            box-shadow: var(--card-shadow);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .visualizer-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 12px;
-        }
-
-        .visualizer-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-primary);
-            letter-spacing: -0.01em;
-        }
-
-        .visualizer-subtitle {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .donut-charts-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            gap: 12px;
-            position: relative;
-        }
-
-        .donut-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            flex: 1;
-            min-width: 130px;
-        }
-
-        .donut-title-badge {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-secondary);
-        }
-
-        .donut-stage {
-            position: relative;
-            width: 160px;
-            height: 160px;
-        }
-
-        .donut-svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        .donut-slice {
-            cursor: pointer;
-            transition: opacity 0.15s ease, filter 0.15s ease;
-        }
-
-        .donut-slice:hover {
-            opacity: 1 !important;
-            filter: brightness(1.15);
-        }
-
-        .donut-charts-row.has-hover .donut-slice:not(.active) {
-            opacity: 0.35;
-        }
-
-        .donut-center-metric {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            pointer-events: none;
-            width: 86px;
-        }
-
-        .donut-center-val {
-            font-family: var(--font-mono);
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-primary);
-            font-variant-numeric: tabular-nums;
-            line-height: 1.2;
-        }
-
-        .donut-center-sub {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .donut-flow-indicator {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: var(--radius-btn);
-            background: var(--surface-input);
-            color: var(--text-muted);
-            flex-shrink: 0;
-        }
-
-        /* Tabular Interactive Tooltip Banner */
-        .donut-tooltip-banner {
-            background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-input);
-            padding: 8px 12px;
-            font-size: 12px;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 38px;
-            transition: all 0.15s ease;
-        }
-
-        .donut-tooltip-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            width: 100%;
-        }
-
-        .donut-tooltip-ticker {
-            color: var(--text-primary);
-            font-weight: 700;
-        }
-
-        .donut-tooltip-stat {
-            font-family: var(--font-mono);
-            font-variant-numeric: tabular-nums;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        /* Donut Legend */
-        .donut-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            align-items: center;
-            justify-content: center;
-            padding-top: 4px;
-        }
-
-        .legend-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: var(--surface-input);
-            padding: 3px 8px;
-            border-radius: var(--radius-pill);
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            border: none;
-            cursor: pointer;
-            transition: all 0.12s ease;
-        }
-
-        .legend-pill:hover,
-        .legend-pill.active {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-primary);
-        }
-
-        .legend-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            border: none;
-            display: inline-block;
-        }
-
-        .holding-color-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 6px;
-            vertical-align: middle;
-            flex-shrink: 0;
-            border: none;
-        }
-
-        .results-placeholder {
-            display: none;
-            padding: 36px 24px;
-            text-align: center;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 12px;
-            min-height: 280px;
-            background: var(--surface-card);
-            border: 1px dashed var(--border-subtle);
-            border-radius: var(--radius-card);
-        }
-
-        .placeholder-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 8px;
-            background: var(--surface-input);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            margin: 0 auto 4px auto;
-        }
-
-        .placeholder-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .placeholder-desc {
-            font-size: 13px;
-            color: var(--text-secondary);
-            line-height: 1.5;
-            max-width: 300px;
-            margin: 0 auto;
-        }
-
-        @media (min-width: 900px) {
-            .container {
-                max-width: 1080px;
-            }
-            .workspace-grid {
-                display: grid;
-                grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-                gap: 24px;
-                align-items: start;
-            }
-            .workspace-right {
-                position: static;
-            }
-            .workspace-right .results-section {
-                margin-top: 0;
-            }
-            .results-placeholder {
-                display: flex;
-            }
-        }
-
-        @media (max-width: 899px) {
-            .results-placeholder {
-                display: none !important;
-            }
-        }
-
-        @media (max-width: 639px) {
-            body {
-                padding: 16px 8px;
-            }
-            .card {
-                padding: 16px;
-                border-radius: var(--radius-card);
-            }
-            .table-headers {
-                display: flex;
-                justify-content: flex-end;
-                align-items: center;
-                padding: 4px 6px;
-                margin-bottom: 6px;
-            }
-            .table-headers > div:not(.sort-header-cell) {
-                display: none;
-            }
-            .table-headers .sort-header-cell {
-                display: flex;
-                width: auto;
-            }
-            .holding-row {
-                display: grid;
-                grid-template-columns: 28px 1fr 1fr 34px;
-                grid-template-rows: auto auto;
-                gap: 8px;
-                padding: 10px 12px;
-                border-radius: var(--radius-card);
-            }
-            .holding-row .row-index {
-                grid-column: 1;
-                grid-row: 1;
-                align-self: center;
-                font-size: 13px;
-            }
-            .holding-row .input-group:nth-child(2) {
-                grid-column: 2 / 4;
-                grid-row: 1;
-            }
-            .holding-row .btn-remove {
-                grid-column: 4;
-                grid-row: 1;
-                justify-self: end;
-                width: 34px;
-                height: 34px;
-            }
-            /* Value Mode (5 items in row: #, ticker, val, weight, remove) */
-            .holding-row:not(.mode-shares) .input-group:nth-child(3) {
-                grid-column: 1 / 3;
-                grid-row: 2;
-            }
-            .holding-row:not(.mode-shares) .input-group:nth-child(4) {
-                grid-column: 3 / 5;
-                grid-row: 2;
-            }
-            /* Shares Mode (6 items in row: #, ticker, p, q, w, remove) */
-            .holding-row.mode-shares {
-                grid-template-columns: 28px 1.2fr 1fr 1fr 34px;
-                grid-template-rows: auto auto;
-            }
-            .holding-row.mode-shares .row-index {
-                grid-column: 1;
-                grid-row: 1;
-            }
-            .holding-row.mode-shares .input-group:nth-child(2) {
-                grid-column: 2 / 5;
-                grid-row: 1;
-            }
-            .holding-row.mode-shares .btn-remove {
-                grid-column: 5;
-                grid-row: 1;
-            }
-            .holding-row.mode-shares .input-group:nth-child(3) {
-                grid-column: 1 / 3;
-                grid-row: 2;
-            }
-            .holding-row.mode-shares .input-group:nth-child(4) {
-                grid-column: 3 / 4;
-                grid-row: 2;
-            }
-            .holding-row.mode-shares .input-group:nth-child(5) {
-                grid-column: 4 / 6;
-                grid-row: 2;
-            }
-
-            /* Touch ergonomics & iOS Safari auto-zoom prevention */
-            .clean-input,
-            .deposit-input,
-            .min-buy-input {
-                min-height: 42px;
-                font-size: 16px !important;
-            }
-            .clean-input {
-                padding: 10px 10px;
-            }
-            .input-prefix {
-                font-size: 15px;
-            }
-            .input-suffix {
-                font-size: 15px;
-            }
-            .stat-grid {
-                grid-template-columns: 1fr;
-            }
-            .deposit-well {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
-            }
-            .deposit-input {
-                width: 100%;
-            }
-            .deposit-input-wrapper {
-                width: 100%;
-            }
-            .actions-bar {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-            .btn-left-group {
-                width: 100%;
-            }
-            .btn-left-group .btn {
-                flex: 1;
-                justify-content: center;
-            }
-            .calc-btn-container {
-                width: 100%;
-            }
-            .btn-calc {
-                width: 100%;
-                justify-content: center;
-                min-height: 44px;
-            }
-        }
-
         /* Settings Modal Styling */
         .setting-row {
             display: flex;
@@ -2576,10 +2290,10 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 16px;
             padding: 14px 16px;
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             margin-bottom: 12px;
-            transition: border-color 0.2s ease;
+            transition: background 0.2s ease;
         }
 
         .setting-info {
@@ -2617,7 +2331,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .setting-box,
         .csv-guide-box {
             background: var(--surface-input);
-            border: 1px solid var(--border-subtle);
+            border: none;
             border-radius: var(--radius-card);
             padding: 14px 16px;
         }
@@ -3146,6 +2860,449 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 10px;
             margin-top: 4px;
         }
+        /* Workspace Two-Pane & Responsive Architecture */
+        .workspace-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .workspace-left {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .workspace-right {
+            width: 100%;
+        }
+
+        /* Portfolio Allocation Donut Visualizer */
+        .visualizer-section {
+            background: var(--surface-card);
+            border: none;
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .visualizer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+
+        .visualizer-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .visualizer-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .donut-charts-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 12px;
+            position: relative;
+        }
+
+        .donut-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .donut-title-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .donut-stage {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .donut-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .donut-slice {
+            cursor: pointer;
+            transition: opacity 0.15s ease, filter 0.15s ease;
+        }
+
+        .donut-slice:hover {
+            opacity: 1 !important;
+            filter: brightness(1.15);
+        }
+
+        .donut-charts-row.has-hover .donut-slice:not(.active) {
+            opacity: 0.35;
+        }
+
+        .donut-center-metric {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+            width: 86px;
+        }
+
+        .donut-center-val {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+        }
+
+        .donut-center-sub {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .donut-flow-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-btn);
+            background: var(--surface-input);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* Tabular Interactive Tooltip Banner */
+        .donut-tooltip-banner {
+            background: var(--surface-input);
+            border: none;
+            border-radius: var(--radius-input);
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 38px;
+            transition: all 0.15s ease;
+        }
+
+        .donut-tooltip-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .donut-tooltip-ticker {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .donut-tooltip-stat {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Donut Legend */
+        .donut-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            padding-top: 4px;
+        }
+
+        .legend-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--surface-input);
+            padding: 3px 8px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .legend-pill:hover,
+        .legend-pill.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .legend-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: none;
+            display: inline-block;
+        }
+
+        .holding-color-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            vertical-align: middle;
+            flex-shrink: 0;
+            border: none;
+        }
+
+        .results-placeholder {
+            display: none;
+            padding: 36px 24px;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 280px;
+            background: var(--surface-card);
+            border: 1px dashed var(--border-subtle);
+            border-radius: var(--radius-card);
+        }
+
+        .placeholder-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: var(--surface-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            margin: 0 auto 4px auto;
+        }
+
+        .placeholder-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .placeholder-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                max-width: 1080px;
+            }
+            .workspace-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+                gap: 24px;
+                align-items: start;
+            }
+            .workspace-right {
+                position: static;
+            }
+            .workspace-right .results-section {
+                margin-top: 0;
+            }
+            .results-placeholder {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 899px) {
+            .results-placeholder {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 639px) {
+            body {
+                padding: 16px 8px;
+            }
+            .card {
+                padding: 16px;
+                border-radius: var(--radius-card);
+            }
+            .table-headers {
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+                padding: 4px 6px;
+                margin-bottom: 6px;
+            }
+            .table-headers > div:not(.th-action-col):not(.sort-header-cell) {
+                display: none;
+            }
+            .table-headers .th-action-col,
+            .table-headers .sort-header-cell {
+                display: flex !important;
+                position: static;
+                width: auto;
+            }
+            .table-headers .sort-pill-container {
+                position: static;
+            }
+            .holding-row {
+                display: grid;
+                grid-template-columns: 28px 1fr 1fr 34px;
+                grid-template-rows: auto auto;
+                gap: 8px;
+                padding: 10px 12px;
+                border-radius: var(--radius-card);
+            }
+            .holding-row .row-index {
+                grid-column: 1;
+                grid-row: 1;
+                align-self: center;
+                font-size: 13px;
+            }
+            .holding-row .input-group:nth-child(2) {
+                grid-column: 2 / 4;
+                grid-row: 1;
+            }
+            .holding-row .btn-remove {
+                grid-column: 4;
+                grid-row: 1;
+                justify-self: end;
+                width: 34px;
+                height: 34px;
+            }
+            /* Value Mode (5 items in row: #, ticker, val, weight, remove) */
+            .holding-row:not(.mode-shares) .input-group:nth-child(3) {
+                grid-column: 1 / 3;
+                grid-row: 2;
+            }
+            .holding-row:not(.mode-shares) .input-group:nth-child(4) {
+                grid-column: 3 / 5;
+                grid-row: 2;
+            }
+            /* Shares Mode (6 items in row: #, ticker, p, q, w, remove) */
+            .holding-row.mode-shares {
+                grid-template-columns: 28px 1.2fr 1fr 1fr 34px;
+                grid-template-rows: auto auto;
+            }
+            .holding-row.mode-shares .row-index {
+                grid-column: 1;
+                grid-row: 1;
+            }
+            .holding-row.mode-shares .input-group:nth-child(2) {
+                grid-column: 2 / 5;
+                grid-row: 1;
+            }
+            .holding-row.mode-shares .btn-remove {
+                grid-column: 5;
+                grid-row: 1;
+            }
+            .holding-row.mode-shares .input-group:nth-child(3) {
+                grid-column: 1 / 3;
+                grid-row: 2;
+            }
+            .holding-row.mode-shares .input-group:nth-child(4) {
+                grid-column: 3 / 4;
+                grid-row: 2;
+            }
+            .holding-row.mode-shares .input-group:nth-child(5) {
+                grid-column: 4 / 6;
+                grid-row: 2;
+            }
+
+            /* Touch ergonomics & iOS Safari auto-zoom prevention */
+            .clean-input,
+            .deposit-input,
+            .min-buy-input {
+                min-height: 42px;
+                font-size: 16px !important;
+            }
+            .clean-input {
+                padding: 10px 10px;
+            }
+            .input-prefix {
+                font-size: 15px;
+            }
+            .input-suffix {
+                font-size: 15px;
+            }
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+            .deposit-well {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .deposit-input {
+                width: 100%;
+            }
+            .deposit-input-wrapper {
+                width: 100%;
+            }
+            .actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .btn-left-group {
+                width: 100%;
+            }
+            .btn-left-group .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            .calc-btn-container {
+                width: 100%;
+            }
+            .btn-calc {
+                width: 100%;
+                justify-content: center;
+                min-height: 44px;
+            }
+        }
+
     </style>
 </head>
 <!-- =========================================================================
@@ -3348,42 +3505,76 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             </div>
 
             <div class="table-headers" id="tableHeaders">
-                <div style="text-align: center;">#</div>
-                <div>Asset</div>
-                <div>Current Value</div>
-                <div>Target</div>
-                <div class="sort-header-cell">
-                    <div
-                        class="sort-pill-container"
-                        id="sortPillContainer"
-                        title="Sort holdings">
-                        <select
-                            id="sortFieldSelect"
-                            class="sort-select"
-                            onchange="onSortFieldChange(this.value)"
-                            aria-label="Sort holdings by">
-                            <option value="none">--sort by--</option>
-                            <option value="alpha">Alphabetical</option>
-                            <option value="target">Target Weight</option>
-                            <option value="value">Value</option>
-                        </select>
-                        <button
-                            type="button"
-                            id="sortDirBtn"
-                            class="sort-dir-btn disabled"
-                            onclick="onToggleSortDirection()"
-                            title="Select a variable to sort"
-                            disabled
-                            aria-label="Toggle sort direction">
-                            <svg
-                                viewBox="0 0 10 10"
-                                width="8"
-                                height="8"
-                                aria-hidden="true">
-                                <polygon points="1,3 9,3 5,8"
-                                    fill="currentColor"/>
-                            </svg>
-                        </button>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('none')"
+                    onkeydown="onHeaderSortKeyDown(event, 'none')"
+                    title="Reset to original order"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">#</span>
+                </div>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('alpha')"
+                    onkeydown="onHeaderSortKeyDown(event, 'alpha')"
+                    title="Sort alphabetically"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">Asset</span>
+                </div>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('value')"
+                    onkeydown="onHeaderSortKeyDown(event, 'value')"
+                    title="Sort by current value"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">Current Value</span>
+                </div>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('target')"
+                    onkeydown="onHeaderSortKeyDown(event, 'target')"
+                    title="Sort by target weight"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">Target</span>
+                </div>
+                <div class="th-action-col">
+                    <div class="sort-header-cell">
+                        <div
+                            class="sort-pill-container"
+                            id="sortPillContainer"
+                            title="Sort holdings">
+                            <select
+                                id="sortFieldSelect"
+                                class="sort-select"
+                                onchange="onSortFieldChange(this.value)"
+                                aria-label="Sort holdings by">
+                                <option value="none">--sort by--</option>
+                                <option value="alpha">Alphabetical</option>
+                                <option value="target">Target Weight</option>
+                                <option value="value">Value</option>
+                            </select>
+                            <button
+                                type="button"
+                                id="sortDirBtn"
+                                class="sort-dir-btn disabled"
+                                onclick="onToggleSortDirection()"
+                                title="Select a variable to sort"
+                                disabled
+                                aria-label="Toggle sort direction">
+                                <svg
+                                    viewBox="0 0 10 10"
+                                    width="8"
+                                    height="8"
+                                    aria-hidden="true">
+                                    <polygon points="1,3 9,3 5,8"
+                                        fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -3439,8 +3630,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         class="btn btn-calc"
                         id="btnCalc"
                         onclick="calculateRebalance()">
-                        Calculate Allocation
+                        <span id="btnCalcText">Calculate Allocation</span>
                         <svg
+                            id="btnCalcIcon"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -3542,7 +3734,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         </div>
     </div>
 
-    <!-- Workspace Right (Sticky Analytics & Order Ticket) -->
     <div class="workspace-right">
                 <!-- Desktop Results Placeholder -->
                 <div id="resultsPlaceholder" class="results-placeholder card">
@@ -3670,7 +3861,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                     <span
                         id="feedbackEmail"
                     >
-                    rebalancecalculator@gmail.com</span>
+                    support@rebalanceapp.com</span>
                     <span class="email-copy-icon">
                         <svg
                             viewBox="0 0 24 24"
@@ -5345,7 +5536,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     </div>
 
     <script src="config.js"></script>
-    <script>function getAppConfig() {
+    <script>
+function getAppConfig() {
     if (typeof window !== "undefined" && window.REBALANCE_CONFIG) {
         return window.REBALANCE_CONFIG;
     }
@@ -5356,8 +5548,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         brand: {
             appName: "Rebalance",
             version: "v1.2.2",
-            supportEmail: "rebalancecalculator@gmail.com",
-            feedbackEmail: "rebalancecalculator@gmail.com",
+            supportEmail: "support@rebalanceapp.com",
+            feedbackEmail: "support@rebalanceapp.com",
         },
         api: {
             productionUrl:
@@ -6117,14 +6309,18 @@ function setStoredAccounts(accounts) {
 // Provides a single abstraction point for Account & Vault persistence.
 // Defaults to deployed Cloudflare Worker edge backend (D1). Setting apiBaseUrl
 // to empty/offline switches to local storage.
+const appConfig = getAppConfig();
 const DEFAULT_PRODUCTION_API_URL =
-    (getAppConfig().api && getAppConfig().api.productionUrl) ||
-    "https://rebalance-api.portfolio-calculator.workers.dev";
+    appConfig.api && appConfig.api.productionUrl !== undefined
+        ? appConfig.api.productionUrl
+        : "https://rebalance-api.portfolio-calculator.workers.dev";
 
 function getInitialApiBaseUrl() {
     const config = getAppConfig();
     const prodUrl =
-        (config.api && config.api.productionUrl) || DEFAULT_PRODUCTION_API_URL;
+        config.api && config.api.productionUrl !== undefined
+            ? config.api.productionUrl
+            : DEFAULT_PRODUCTION_API_URL;
     const legacyUrls = (config.api && config.api.legacyEndpoints) || [];
     try {
         if (typeof localStorage !== "undefined") {
@@ -6335,7 +6531,11 @@ const RebalanceSync = {
                     body: JSON.stringify(payload),
                 });
                 if (res.ok) {
-                    return await res.json();
+                    const remoteAcc = await res.json();
+                    if (remoteAcc && typeof remoteAcc === "object") {
+                        remoteAcc._cloudSynced = true;
+                    }
+                    return remoteAcc;
                 }
             } catch (netErr) {
                 console.warn(
@@ -6343,6 +6543,9 @@ const RebalanceSync = {
                     netErr,
                 );
             }
+        }
+        if (updatedLocal && typeof updatedLocal === "object") {
+            updatedLocal._cloudSynced = false;
         }
         return updatedLocal;
     },
@@ -6450,10 +6653,18 @@ const RebalanceSync = {
                 }
                 return { success: true, account: data };
             } catch (netErr) {
-                console.warn(
+                console.error(
                     "Cloud backend unreachable during clean slate reset:",
                     netErr,
                 );
+                return {
+                    success: false,
+                    error:
+                        "Unable to reach security server. An active " +
+                        "internet connection is required to verify your " +
+                        "reset authorization and prevent account " +
+                        "desynchronization.",
+                };
             }
         }
         // Local fallback
@@ -7666,7 +7877,9 @@ async function importEncryptedBackupData(
                 keys.encryptionKey,
             );
         } catch (err1) {
-            if (emailGuess !== "guest_backup@rebalance.local") {
+            const isAmbiguous =
+                !backupObj.hint || backupObj.hint === "legacy";
+            if (isAmbiguous && emailGuess !== "guest_backup@rebalance.local") {
                 try {
                     const guestKeys = await RebalanceCrypto.deriveKeys(
                         "guest_backup@rebalance.local",
@@ -8029,6 +8242,67 @@ function onToggleSortDirection() {
     saveFormData();
 }
 
+function getSortIndicatorHtml(field) {
+    if (currentSortField !== field) {
+        return "";
+    }
+    const isAsc = currentSortDirection === "asc";
+    const dirClass = isAsc ? "asc" : "desc";
+    return (
+        `<svg class="header-sort-chevrons ${dirClass}" ` +
+        'viewBox="0 0 8 11" width="8" height="11" aria-hidden="true">' +
+        '<path class="chevron-up" d="M 1.2 4 L 4 1.2 L 6.8 4" ' +
+        'fill="none" stroke="currentColor" stroke-width="1.3" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path class="chevron-down" d="M 1.2 7 L 4 9.8 L 6.8 7" ' +
+        'fill="none" stroke="currentColor" stroke-width="1.3" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/>' +
+        "</svg>"
+    );
+}
+
+function onHeaderSortClick(field) {
+    if (field === "none" || field === "#") {
+        onSortFieldChange("none");
+        return;
+    }
+    if (currentSortField === field) {
+        onToggleSortDirection();
+    } else {
+        onSortFieldChange(field);
+    }
+}
+
+function onHeaderSortKeyDown(e, field) {
+    if (e.key === "Enter" || e.key === " ") {
+        if (typeof e.preventDefault === "function") {
+            e.preventDefault();
+        }
+        onHeaderSortClick(field);
+    }
+}
+
+function getHeaderCellHtml(field, label, title, extraStyle) {
+    const isFieldActive = currentSortField === field;
+    const activeCls = isFieldActive ? " active" : "";
+    const styleAttr = extraStyle ? ` style="${extraStyle}"` : "";
+    const indicator =
+        field === "none" ? "" : getSortIndicatorHtml(field);
+    const ariaSort = isFieldActive
+        ? currentSortDirection === "asc"
+            ? "ascending"
+            : "descending"
+        : "none";
+    return (
+        `<div class="header-sortable${activeCls}"` +
+        ` onclick="onHeaderSortClick('${field}')"` +
+        ` onkeydown="onHeaderSortKeyDown(event, '${field}')"` +
+        ` title="${title}" role="button" tabindex="0"` +
+        ` aria-sort="${ariaSort}"${styleAttr}>` +
+        `<span class="header-col-label">${indicator}${label}</span></div>`
+    );
+}
+
 function onSettingInputModeToggle(isShares) {
     try {
         localStorage.setItem(
@@ -8068,25 +8342,56 @@ function renderTableHeaders() {
     const th = document.getElementById("tableHeaders");
     if (!th) return;
     const isShares = isSharesInputMode();
+    const hashCell = getHeaderCellHtml(
+        "none",
+        "#",
+        "Reset to original order",
+    );
+    const assetCell = getHeaderCellHtml(
+        "alpha",
+        "Asset",
+        "Sort alphabetically",
+    );
+    const targetCell = getHeaderCellHtml(
+        "target",
+        "Target",
+        "Sort by target weight",
+    );
+
     if (isShares) {
         th.classList.add("mode-shares");
-        th.innerHTML = `
-                    <div style="text-align: center;">#</div>
-                    <div>Asset</div>
-                    <div>Share Price</div>
-                    <div>Quantity</div>
-                    <div>Target</div>
-                    ${renderSortControlHtml(true)}
-                `;
+        const priceCell = getHeaderCellHtml(
+            "price",
+            "Share Price",
+            "Sort by share price",
+        );
+        const qtyCell = getHeaderCellHtml(
+            "qty",
+            "Quantity",
+            "Sort by quantity",
+        );
+        th.innerHTML =
+            hashCell +
+            assetCell +
+            priceCell +
+            qtyCell +
+            targetCell +
+            '<div class="th-action-col">' +
+            `${renderSortControlHtml(true)}</div>`;
     } else {
         th.classList.remove("mode-shares");
-        th.innerHTML = `
-                    <div style="text-align: center;">#</div>
-                    <div>Asset</div>
-                    <div>Current Value</div>
-                    <div>Target</div>
-                    ${renderSortControlHtml(false)}
-                `;
+        const valueCell = getHeaderCellHtml(
+            "value",
+            "Current Value",
+            "Sort by current value",
+        );
+        th.innerHTML =
+            hashCell +
+            assetCell +
+            valueCell +
+            targetCell +
+            '<div class="th-action-col">' +
+            `${renderSortControlHtml(false)}</div>`;
     }
 
     const sortPill = document.getElementById("sortPillContainer");
@@ -8451,7 +8756,10 @@ async function handleManualSyncNow() {
             payload,
             currentAccount.keys.encryptionKey,
         );
-        await RebalanceSync.syncVault(currentAccount.email, vault);
+        const syncResult = await RebalanceSync.syncVault(
+            currentAccount.email,
+            vault,
+        );
 
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], {
@@ -8466,11 +8774,25 @@ async function handleManualSyncNow() {
         if (lastSyncEl)
             lastSyncEl.innerText = `Last Synced: Today at ${timeStr}`;
 
-        showFeedback(
-            "settingSyncFeedback",
-            "Portfolio successfully synchronized across devices!",
-            false,
-        );
+        if (syncResult && syncResult._cloudSynced) {
+            showFeedback(
+                "settingSyncFeedback",
+                "Portfolio successfully synchronized with the cloud!",
+                false,
+            );
+        } else if (RebalanceSync.apiBaseUrl) {
+            showFeedback(
+                "settingSyncFeedback",
+                "Saved locally on this device. Cloud sync unreachable.",
+                true,
+            );
+        } else {
+            showFeedback(
+                "settingSyncFeedback",
+                "Portfolio saved to local storage mirror.",
+                false,
+            );
+        }
     } catch (err) {
         console.error("Manual sync failed:", err);
         showFeedback(
@@ -9381,16 +9703,34 @@ class TransactionLedgerAdapter {
         if (Object.prototype.hasOwnProperty.call(this.actionMap, normalized)) {
             return this.actionMap[normalized];
         }
-        // Fuzzy / keyword fallbacks
-        if (normalized.includes("REINVEST")) return 1;
-        if (
-            normalized.includes("BUY") ||
-            normalized.includes("PURCHASE") ||
-            normalized.includes("INVEST")
-        )
+
+        // 1. Reinvestments and DRP always count as buys (+1)
+        if (/\b(REINVEST|REINVESTMENT|DRP)\b/.test(normalized)) {
             return 1;
-        if (normalized.includes("SELL") || normalized.includes("DISPOSAL"))
+        }
+
+        // 2. Disqualify non-trade activities before verb checks
+        // (prevents "INVESTMENT FEE" or "BUY-IN REVERSAL" mutating shares)
+        const isNonTrade =
+            /\b(FEE|INTEREST|DIVIDEND|DISTRIBUTION|DEPOSIT)\b/.test(
+                normalized
+            ) ||
+            /\b(WITHDRAWAL|REVERSAL|CANCEL)\b/.test(normalized);
+        if (isNonTrade) {
+            return 0;
+        }
+
+        // 3. Word-boundary trading verbs
+        if (
+            /\b(BUY|PURCHASE|APPLICATION)\b/.test(normalized) ||
+            /\bAUTO[- ]?INVEST\b/.test(normalized)
+        ) {
+            return 1;
+        }
+        if (/\b(SELL|DISPOSAL|REDEMPTION)\b/.test(normalized)) {
             return -1;
+        }
+
         return 0;
     }
 
@@ -10835,27 +11175,9 @@ async function loadSheetJs() {
         }
         return null;
     }
-    if (!sheetJsLoadingPromise) {
-        sheetJsLoadingPromise = new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src =
-                "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/" +
-                "xlsx.full.min.js";
-            script.async = true;
-            script.onload = () => resolve(window.XLSX);
-            script.onerror = () => {
-                sheetJsLoadingPromise = null;
-                reject(
-                    new Error(
-                        "Unable to load Excel .xls parser. Please check your" +
-                            " internet connection or use .xlsx/.csv format.",
-                    ),
-                );
-            };
-            document.head.appendChild(script);
-        });
-    }
-    return await sheetJsLoadingPromise;
+    // Zero-knowledge & offline integrity guarantee: do not inject remote CDN
+    // scripts into client runtime.
+    return null;
 }
 
 function parseHtmlTableToCsv(html) {
@@ -10914,7 +11236,8 @@ async function parseXlsToCsv(arrayBuffer, rawText) {
     }
 
     throw new Error(
-        "Unable to parse .xls file. Please convert to .xlsx or .csv format.",
+        "Binary Excel (.xls) files are not supported in offline mode. " +
+            "Please convert to modern Excel (.xlsx) or CSV format.",
     );
 }
 
@@ -11236,63 +11559,9 @@ function processCsvText(text, fileName, fileSize) {
     } else {
         result = adapter.parse(text);
         if (!result.success) {
-            if (isGenericMode) {
-                // 2. Fallback: scan remaining registered adapters if generic
-                // failed
-                // IMPORTANT: NEVER auto-detect either generic format
-                // (generic_shares or generic_value)
-                const allAdapters = BrokerRegistry.getAll();
-                for (const candidate of allAdapters) {
-                    if (
-                        candidate.id === formatId ||
-                        candidate.id === "generic_shares" ||
-                        candidate.id === "generic_value"
-                    )
-                        continue;
-                    try {
-                        const res = candidate.parse(text);
-                        if (
-                            res &&
-                            res.success &&
-                            res.holdings &&
-                            res.holdings.length > 0
-                        ) {
-                            autoDetected = candidate;
-                            autoResult = res;
-                            break;
-                        }
-                    } catch (e) {}
-                }
-
-                if (autoDetected && autoResult) {
-                    formatId = autoDetected.id;
-                    adapter = autoDetected;
-                    result = autoResult;
-                    if (select) {
-                        select.value = formatId;
-                    }
-                    updateCsvGuide(formatId);
-
-                    const supportedEl = document.getElementById(
-                        "csvSupportedFormats",
-                    );
-                    if (supportedEl) {
-                        supportedEl.textContent =
-                            `${adapter.name} Format Detected`;
-                        supportedEl.classList.add("detected");
-                    }
-                } else {
-                    showCsvError(result.error || "Failed to parse CSV file.");
-                    resetCsvDropState();
-                    return;
-                }
-            } else {
-                // Explicit broker selected: report this broker's specific
-                // error without switching
-                showCsvError(result.error || "Failed to parse CSV file.");
-                resetCsvDropState();
-                return;
-            }
+            showCsvError(result.error || "Failed to parse CSV file.");
+            resetCsvDropState();
+            return;
         }
     }
 
@@ -11833,6 +12102,7 @@ function updateHolding(index, field, value) {
     saveFormData();
     updateWeightSummary();
     clearError();
+    setCalcButtonUpToDate(false);
     scheduleReactiveCalculation();
 }
 
@@ -11862,6 +12132,7 @@ function addHolding(
     renderRows();
     saveFormData();
     clearError();
+    setCalcButtonUpToDate(false);
 }
 
 function removeHolding(index) {
@@ -11880,6 +12151,8 @@ function removeHolding(index) {
     renderRows();
     saveFormData();
     clearError();
+    setCalcButtonUpToDate(false);
+    scheduleReactiveCalculation();
 }
 
 function updateWeightSummary() {
@@ -12003,6 +12276,7 @@ function onMinBuyInput() {
         }
     }
     clearError();
+    setCalcButtonUpToDate(false);
     scheduleReactiveCalculation();
 }
 
@@ -12078,6 +12352,7 @@ function updateMinBuyState() {
             btnCalc.classList.add("disabled");
             btnCalc.disabled = true;
             if (calcNotice) calcNotice.style.display = "none";
+            setCalcButtonUpToDate(false);
         } else if (isDepositEmptyOrZero) {
             btnCalc.classList.add("disabled");
             btnCalc.disabled = true;
@@ -12086,6 +12361,7 @@ function updateMinBuyState() {
                     "Please enter a deposit/withdrawal amount";
                 calcNotice.style.display = "block";
             }
+            setCalcButtonUpToDate(false);
         } else if (isDepositLessThanMinBuy) {
             btnCalc.classList.add("disabled");
             btnCalc.disabled = true;
@@ -12095,6 +12371,7 @@ function updateMinBuyState() {
                     : "Minimum transaction exceeds deposit";
                 calcNotice.style.display = "block";
             }
+            setCalcButtonUpToDate(false);
         } else {
             btnCalc.classList.remove("disabled");
             btnCalc.disabled = false;
@@ -12105,6 +12382,7 @@ function updateMinBuyState() {
 
 function onToggleCompleteRebalance() {
     clearError();
+    setCalcButtonUpToDate(false);
     saveFormData();
     scheduleReactiveCalculation();
     renderDonutCharts();
@@ -12112,6 +12390,7 @@ function onToggleCompleteRebalance() {
 
 function onDepositInput() {
     clearError();
+    setCalcButtonUpToDate(false);
     scheduleReactiveCalculation();
     renderDonutCharts();
 }
@@ -12183,9 +12462,11 @@ function resetPage() {
     lastComputedRebalanceResult = null;
     initDefaultHoldings();
     renderRows();
+    setCalcButtonUpToDate(false);
 }
 
 function showError(msg) {
+    setCalcButtonUpToDate(false);
     const errEl = document.getElementById("errorMessage");
     if (errEl) {
         if (Array.isArray(msg)) {
@@ -12249,8 +12530,10 @@ function copyFeedbackEmail(e) {
     if (e) e.preventDefault();
     const config = getAppConfig();
     const email =
-        (config.brand && config.brand.feedbackEmail) ||
-        "rebalancecalculator@gmail.com";
+        config.brand && config.brand.feedbackEmail !== undefined
+            ? config.brand.feedbackEmail
+            : "support@rebalanceapp.com";
+    if (!email) return;
     navigator.clipboard
         .writeText(email)
         .then(() => {
@@ -12268,8 +12551,10 @@ function copyFeedbackEmail(e) {
                 const range = document.createRange();
                 range.selectNodeContents(el);
                 const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
+                if (sel) {
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
             }
         });
 }
@@ -12303,7 +12588,7 @@ function formatShareQuantity(qty) {
     return parts.join(".");
 }
 
-function formatSharePillHtml(qty, isSell) {
+function formatSharePillHtml(qty, isSell, moneyStr = "") {
     const absQty = Math.abs(qty);
     const clean = cleanShareQuantity(absQty);
     const unit = absQty === 1 ? "Share" : "Shares";
@@ -12312,12 +12597,46 @@ function formatSharePillHtml(qty, isSell) {
 
     const parts = clean.toString().split(".");
     const hasMoreThan2Decimals = parts[1] && parts[1].length > 2;
+    const badgeClass = isSell ? "cut-badge sell" : "cut-badge";
+
+    if (!moneyStr) {
+        if (!hasMoreThan2Decimals) {
+            return (
+                `<span class="${badgeClass}">` +
+                `<span class="share-qty-text">` +
+                `${sign}${fullFormatted} ${unit}</span></span>`
+            );
+        }
+        const fixedStr = clean.toFixed(2);
+        const fp = fixedStr.split(".");
+        fp[0] = Number(fp[0]).toLocaleString("en-US");
+        const compactFormatted = fp.join(".");
+        const expandableClass = `${badgeClass} share-pill-expandable`;
+        const tooltip = `Exact: ${sign}${fullFormatted} ${unit}`;
+        return (
+            `<span class="${expandableClass}" title="${tooltip}" ` +
+            `onclick="toggleSharePillPrecision(this)" ` +
+            `data-full="${sign}${fullFormatted} ${unit}" ` +
+            `data-compact="${sign}${compactFormatted} ${unit}" ` +
+            `data-expanded="false">` +
+            `<span class="share-qty-text">` +
+            `${sign}${compactFormatted} ${unit}</span>` +
+            `<span class="share-expand-dots">⋮</span>` +
+            `</span>`
+        );
+    }
+
+    const stackedClass = `${badgeClass} badge-stacked`;
+    const moneyRowHtml =
+        `<span class="badge-row-money">${moneyStr}</span>`;
 
     if (!hasMoreThan2Decimals) {
-        const badgeClass = isSell ? "cut-badge sell" : "cut-badge";
         return (
-            `<span class="${badgeClass}">` +
-            `${sign}${fullFormatted} ${unit}</span> `
+            `<span class="${stackedClass}">` +
+            `<span class="badge-row-shares">` +
+            `<span class="share-qty-text">` +
+            `${sign}${fullFormatted} ${unit}</span></span>` +
+            `${moneyRowHtml}</span>`
         );
     }
 
@@ -12325,22 +12644,21 @@ function formatSharePillHtml(qty, isSell) {
     const fp = fixedStr.split(".");
     fp[0] = Number(fp[0]).toLocaleString("en-US");
     const compactFormatted = fp.join(".");
-
-    const badgeClass = isSell
-        ? "cut-badge sell share-pill-expandable"
-        : "cut-badge share-pill-expandable";
+    const expandableStacked =
+        `${stackedClass} share-pill-expandable`;
     const tooltip = `Exact: ${sign}${fullFormatted} ${unit}`;
 
     return (
-        `<span class="${badgeClass}" title="${tooltip}" ` +
+        `<span class="${expandableStacked}" title="${tooltip}" ` +
         `onclick="toggleSharePillPrecision(this)" ` +
         `data-full="${sign}${fullFormatted} ${unit}" ` +
         `data-compact="${sign}${compactFormatted} ${unit}" ` +
         `data-expanded="false">` +
+        `<span class="badge-row-shares">` +
         `<span class="share-qty-text">` +
         `${sign}${compactFormatted} ${unit}</span>` +
-        `<span class="share-expand-dots">⋮</span>` +
-        `</span> `
+        `<span class="share-expand-dots">⋮</span></span>` +
+        `${moneyRowHtml}</span>`
     );
 }
 
@@ -12730,6 +13048,33 @@ function renderDonutCharts(resultData) {
     renderDonutLegend(legendEl, beforeItems);
 }
 
+function setCalcButtonUpToDate(isUpToDate) {
+    const btn = document.getElementById("btnCalc");
+    if (!btn) return;
+    const textEl = document.getElementById("btnCalcText");
+    const iconEl = document.getElementById("btnCalcIcon");
+    if (isUpToDate) {
+        btn.classList.add("btn-up-to-date");
+        if (textEl) {
+            textEl.textContent = "Allocations Up to Date";
+        }
+        if (iconEl) {
+            iconEl.innerHTML =
+                `<polyline points="20 6 9 17 4 12"></polyline>`;
+        }
+    } else {
+        btn.classList.remove("btn-up-to-date");
+        if (textEl) {
+            textEl.textContent = "Calculate Allocation";
+        }
+        if (iconEl) {
+            iconEl.innerHTML =
+                `<line x1="5" y1="12" x2="19" y2="12"></line>` +
+                `<polyline points="12 5 19 12 12 19"></polyline>`;
+        }
+    }
+}
+
 let reactiveCalcTimer = null;
 
 function scheduleReactiveCalculation() {
@@ -12765,12 +13110,12 @@ function scheduleReactiveCalculation() {
             return;
         }
 
-        calculateRebalance();
+        calculateRebalance(true);
     }, 80);
 }
 
 // --- Core Algorithm (Ported directly from dynaReb.c with dynamic minBuy) ---
-function calculateRebalance() {
+function calculateRebalance(isAuto = false) {
     const btnCalc = document.getElementById("btnCalc");
     if (
         btnCalc &&
@@ -12792,7 +13137,12 @@ function calculateRebalance() {
         }
     } else {
         if (depositInput === "" || isNaN(added)) {
-            showError("Please enter a valid deposit or withdrawal amount.");
+            setCalcButtonUpToDate(false);
+            if (!isAuto) {
+                showError(
+                    "Please enter a valid deposit or withdrawal amount.",
+                );
+            }
             return;
         }
     }
@@ -12814,6 +13164,7 @@ function calculateRebalance() {
 
     let validHoldings = [];
     let holdingErrors = [];
+    let hasInvalidRow = false;
     let totalWeightInput = 0;
     const isShares = isSharesInputMode();
 
@@ -12880,25 +13231,26 @@ function calculateRebalance() {
         }
 
         if (invalidFields.length > 0) {
-            /* Disabled for now: holding unfilled/invalid error messages
-            let fieldMsg = "";
-            if (invalidFields.length === 1) {
-                fieldMsg =
-                    `Please fill in a valid ${invalidFields[0]} for ` +
-                    `holding #${i + 1}.`;
-            } else if (invalidFields.length === 2) {
-                fieldMsg =
-                    `Please fill in a valid ${invalidFields[0]} and ` +
-                    `${invalidFields[1]} for holding #${i + 1}.`;
-            } else {
-                const allButLast = invalidFields.slice(0, -1).join(", ");
-                const last = invalidFields[invalidFields.length - 1];
-                fieldMsg =
-                    `Please fill in valid ${allButLast} and ${last} ` +
-                    `values for holding #${i + 1}.`;
+            hasInvalidRow = true;
+            if (!isAuto) {
+                let fieldMsg = "";
+                if (invalidFields.length === 1) {
+                    fieldMsg =
+                        `Please fill in a valid ${invalidFields[0]} for ` +
+                        `holding #${i + 1}.`;
+                } else if (invalidFields.length === 2) {
+                    fieldMsg =
+                        `Please fill in a valid ${invalidFields[0]} and ` +
+                        `${invalidFields[1]} for holding #${i + 1}.`;
+                } else {
+                    const allButLast = invalidFields.slice(0, -1).join(", ");
+                    const last = invalidFields[invalidFields.length - 1];
+                    fieldMsg =
+                        `Please fill in valid ${allButLast} and ${last} ` +
+                        `values for holding #${i + 1}.`;
+                }
+                holdingErrors.push(fieldMsg);
             }
-            holdingErrors.push(fieldMsg);
-            */
             continue;
         }
 
@@ -12914,6 +13266,11 @@ function calculateRebalance() {
         });
     }
 
+    if (isAuto && hasInvalidRow) {
+        setCalcButtonUpToDate(false);
+        return;
+    }
+
     let allErrors = [];
     const roundedWeight = Math.round(totalWeightInput * 10) / 10;
     if (roundedWeight > 100) {
@@ -12922,27 +13279,29 @@ function calculateRebalance() {
                 `${roundedWeight}%). Please adjust weights to 100%.`,
         );
     }
-    /* Disabled for now:
-    if (holdingErrors.length > 0) {
+    if (!isAuto && holdingErrors.length > 0) {
         allErrors.push(...holdingErrors);
     }
-    */
 
     if (allErrors.length > 0) {
-        showError(allErrors);
+        setCalcButtonUpToDate(false);
+        if (!isAuto) {
+            showError(allErrors);
+        }
         return;
     }
 
     if (validHoldings.length === 0) {
-        /* Disabled for now:
-        showError(
-            isShares
-                ? "Please add at least one holding with ticker, share price," +
-                    " quantity, and target weight."
-                : "Please add at least one holding with ticker, value, and" +
-                    " target weight.",
-        );
-        */
+        setCalcButtonUpToDate(false);
+        if (!isAuto) {
+            showError(
+                isShares
+                    ? "Please add at least one holding with ticker, " +
+                        "share price, quantity, and target weight."
+                    : "Please add at least one holding with ticker, " +
+                        "value, and target weight.",
+            );
+        }
         return;
     }
 
@@ -12952,10 +13311,13 @@ function calculateRebalance() {
     }
 
     if (added < 0 && Math.abs(added) > curr_folio_value + 0.0001) {
-        showError(
-            `Withdrawal amount cannot exceed total portfolio value ` +
-                `($${curr_folio_value.toFixed(2)}).`,
-        );
+        setCalcButtonUpToDate(false);
+        if (!isAuto) {
+            showError(
+                `Withdrawal amount cannot exceed total portfolio value ` +
+                    `($${curr_folio_value.toFixed(2)}).`,
+            );
+        }
         return;
     }
 
@@ -12965,10 +13327,13 @@ function calculateRebalance() {
     }
 
     if (isComplete && Math.abs(totalWeight - 1.0) > 0.005) {
-        showError(
-            `Target weights must sum to 100% to perform a Complete ` +
-                `Rebalance (currently ${(totalWeight * 100).toFixed(1)}%).`,
-        );
+        setCalcButtonUpToDate(false);
+        if (!isAuto) {
+            showError(
+                `Target weights must sum to 100% to perform a Complete ` +
+                    `Rebalance (currently ${(totalWeight * 100).toFixed(1)}%).`,
+            );
+        }
         return;
     }
 
@@ -12993,10 +13358,13 @@ function calculateRebalance() {
         if (validSharePrices.length > 0) {
             const lowestSharePrice = Math.min(...validSharePrices);
             if (Math.abs(added) < lowestSharePrice) {
-                showError(
-                    "Transaction amount less than lowest share price, " +
-                        "no transactions could be completed.",
-                );
+                setCalcButtonUpToDate(false);
+                if (!isAuto) {
+                    showError(
+                        "Transaction amount less than lowest share price, " +
+                            "no transactions could be completed.",
+                    );
+                }
                 return;
             }
         }
@@ -13397,23 +13765,19 @@ function calculateRebalance() {
 
         let badgeHtml = "";
         if (isSell) {
-            let sharePill = "";
+            const moneyStr = `SELL -${sym}${fmtCutStr}`;
             if (isShares && a.shareQty && a.shareQty !== 0) {
-                sharePill = formatSharePillHtml(a.shareQty, true);
+                badgeHtml = formatSharePillHtml(a.shareQty, true, moneyStr);
+            } else {
+                badgeHtml = `<span class="cut-badge sell">${moneyStr}</span>`;
             }
-            const moneyPill =
-                `<span class="cut-badge sell">` +
-                `SELL -${sym}${fmtCutStr}</span>`;
-            badgeHtml = sharePill + moneyPill;
         } else if (isBuy) {
-            let sharePill = "";
+            const moneyStr = `${isComplete ? "BUY " : ""}+${sym}${fmtCutStr}`;
             if (isShares && a.shareQty && a.shareQty > 0) {
-                sharePill = formatSharePillHtml(a.shareQty, false);
+                badgeHtml = formatSharePillHtml(a.shareQty, false, moneyStr);
+            } else {
+                badgeHtml = `<span class="cut-badge">${moneyStr}</span>`;
             }
-            const moneyPill =
-                `<span class="cut-badge">${isComplete ? "BUY " : ""}` +
-                `+${sym}${fmtCutStr}</span>`;
-            badgeHtml = sharePill + moneyPill;
         } else {
             badgeHtml =
                 `<span class="cut-badge zero">${isComplete ? "HOLD " : ""}` +
@@ -13523,6 +13887,7 @@ function calculateRebalance() {
         resSec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     renderDonutCharts(res);
+    setCalcButtonUpToDate(true);
 }
 
 function runCompleteRebalanceAlgorithm(added, holdings, minBuy = 0) {
@@ -14313,6 +14678,8 @@ if (typeof window !== "undefined") {
     window.renderRows = renderRows;
     window.onSortFieldChange = onSortFieldChange;
     window.onToggleSortDirection = onToggleSortDirection;
+    window.onHeaderSortClick = onHeaderSortClick;
+    window.onHeaderSortKeyDown = onHeaderSortKeyDown;
     window.applyHoldingsSort = applyHoldingsSort;
     window.ensureHoldingsOriginalIndices = ensureHoldingsOriginalIndices;
     window.getCurrentSortField = getCurrentSortField;

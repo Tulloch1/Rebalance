@@ -1,0 +1,349 @@
+    <!-- Settings & Preferences Modal Overlay -->
+    <div
+        class="modal-overlay"
+        id="settingsModalOverlay"
+        onclick="handleSettingsBackdropClick(event)">
+        <div
+            class="info-modal-card card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settingsModalTitle">
+            <!-- Left Sidebar with Vertical Tabs -->
+            <div class="modal-sidebar">
+                <div class="modal-sidebar-header">
+                    <span class="modal-sidebar-title">Settings</span>
+                </div>
+                <div class="modal-sidebar-tabs" role="tablist">
+                    <button
+                        class="modal-sidebar-tab active"
+                        id="tab-btn-set-pref"
+                        role="tab"
+                        aria-selected="true"
+                        onclick="switchSettingsTab('pref')">
+                        <span class="tab-title">Preferences</span>
+                    </button>
+                    <button
+                        class="modal-sidebar-tab"
+                        id="tab-btn-set-sync"
+                        role="tab"
+                        aria-selected="false"
+                        onclick="switchSettingsTab('sync')">
+                        <span class="tab-title">Cloud Sync</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Content Container -->
+            <div class="modal-content-container">
+                <div class="modal-content-header">
+                    <button
+                        class="modal-close-btn"
+                        id="settingsModalCloseBtn"
+                        title="Close (Esc)"
+                        onclick="closeSettingsModal()"
+                        aria-label="Close settings modal">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Tab Panels Body -->
+                <div class="info-modal-body">
+                <!-- Preferences Pane -->
+                <div
+                    class="tab-pane active"
+                    id="tab-pane-set-pref"
+                    role="tabpanel">
+                    <div class="modal-pane-header">
+                        <h3 id="settingsModalTitle">Application Preferences</h3>
+                        <p
+                            class="modal-pane-desc"
+                        >
+                        Customize theme appearance, currency display, and
+                        calculation precision.</p>
+                    </div>
+
+                    <!-- Theme Setting (Toggle Switch) -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-title">Dark Theme</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Switch between dark mode and light mode</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingThemeToggle"
+                            title="Toggle Dark Theme">
+                            <input
+                                type="checkbox"
+                                id="settingThemeToggle"
+                                onchange="onSettingThemeToggle(this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Base Currency Selector -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-title">Base Currency</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Set display currency symbol for deposits and
+                            holdings</span>
+                        </div>
+                        <select
+                            id="settingCurrencySelect"
+                            class="setting-select"
+                            onchange="onSettingCurrencyChange(this.value)">
+                            <option value="$">$ (USD / AUD / CAD / NZD)</option>
+                            <option value="€">€ (EUR - Euro)</option>
+                            <option value="£">£ (GBP - British Pound)</option>
+                            <option value="¥">¥ (JPY - Japanese Yen)</option>
+                            <option value="CHF">CHF (Swiss Franc)</option>
+                            <option value="₹">₹ (INR - Indian Rupee)</option>
+                        </select>
+                    </div>
+
+                    <!-- Whole Dollar Rounding (Toggle Switch) -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Whole Dollar Rounding</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Round trade cuts to whole dollars while strictly
+                            preserving total portfolio value</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingRoundingToggle"
+                            title="Toggle Whole Dollar Rounding">
+                            <input
+                                type="checkbox"
+                                id="settingRoundingToggle"
+                                onchange="onSettingRoundingToggle(this.checked)"
+                            >
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Share Price &amp; Quantity Input</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Input holdings using share price and number of
+                            shares instead of a single total value</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingInputModeToggle"
+                            title="Toggle Share Price & Quantity Mode">
+                            <input
+                                type="checkbox"
+                                id="settingInputModeToggle"
+                                onchange="
+                                    onSettingInputModeToggle(this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Fractional Shares (Toggle Switch) -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Fractional Shares</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Allow purchasing fractional share quantities
+                            instead of whole shares</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingFractionalSharesToggle"
+                            title="Toggle Fractional Shares">
+                            <input
+                                type="checkbox"
+                                id="settingFractionalSharesToggle"
+                                checked
+                                onchange="
+                                    onSettingFractionalSharesToggle(
+                                        this.checked
+                                    )">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Danger Zone (Bottom, Coral Red) -->
+                    <div class="danger-zone-card">
+                        <div class="danger-zone-header">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3
+                                    h16.94a2 2 0 0 0 1.71-3L13.71 3.86
+                                    a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            <span>Danger Zone</span>
+                        </div>
+                        <p
+                            class="danger-zone-sub"
+                        >
+                        Data operations affect your browser's saved holdings.
+                        Please exercise caution.</p>
+                        <div class="danger-actions-row">
+                            <button
+                                type="button"
+                                class="btn-danger-outline"
+                                onclick="handleResetToExample()"
+                            >
+                            Reset to Example Portfolio</button>
+                            <button
+                                type="button"
+                                class="btn-danger-filled"
+                                onclick="handleClearAllHoldings()"
+                            >
+                            Clear All Holdings</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cloud Sync Pane -->
+                <div class="tab-pane" id="tab-pane-set-sync" role="tabpanel">
+                    <div class="modal-pane-header">
+                        <h3>Cloud Synchronization</h3>
+                        <p
+                            class="modal-pane-desc"
+                        >
+                        End-to-end encrypted synchronization across all your
+                        authorized devices.</p>
+                    </div>
+
+                    <!-- Connection Status & Ping -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Cloud Connection Status</span>
+                            <span
+                                class="setting-sub"
+                                id="settingSyncStatusSub"
+                            >
+                            Checking connection...</span>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center;
+                                gap: 8px;">
+                            <span
+                                id="settingSyncBadge"
+                                class="sync-status-badge offline"
+                            >
+                            Offline</span>
+                            <button
+                                type="button"
+                                class="btn-setting-ping"
+                                id="btnPingServer"
+                                onclick="pingSyncServer()"
+                            >
+                            Test</button>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Sync Switch -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Auto-Sync to Cloud</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Automatically synchronize portfolio across devices
+                            on every change</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingAutoSyncToggle"
+                            title="Toggle Cloud Auto-Sync">
+                            <input
+                                type="checkbox"
+                                id="settingAutoSyncToggle"
+                                onchange="onSettingAutoSyncToggle(this.checked)"
+                            >
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Manual Sync Now Action -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-title">Manual Cloud Sync</span>
+                            <span
+                                class="setting-sub"
+                                id="settingLastSyncLabel"
+                            >
+                            Last Synced: Never</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="btn-setting-pill"
+                            id="btnSettingSyncNow"
+                            onclick="handleManualSyncNow()">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5
+                                    a10 10 0 0 1 18.8-4.3M22 12.5
+                                    a10 10 0 0 1-18.8 4.2"/>
+                            </svg>
+                            <span id="btnSettingSyncNowText">Sync Now</span>
+                        </button>
+                    </div>
+
+                    <div
+                        id="settingSyncFeedback"
+                        class="auth-feedback"
+                        style="display: none; margin-top: 10px;"
+                    >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -982,6 +982,41 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
                 /Decryption failed|incorrect password/
             );
         });
+
+        await runTest(
+            "importEncryptedBackupData() skips guest derivation with hint",
+            async () => {
+                const backup = await env.exportEncryptedBackupData(
+                    "CorrectPassword123!",
+                );
+                backup.hint = "account: investor@example.com";
+                const derivedEmails = [];
+                const origDerive = env.RebalanceCrypto.deriveKeys;
+                env.RebalanceCrypto.deriveKeys = async (email, pass) => {
+                    derivedEmails.push(email);
+                    return origDerive.call(env.RebalanceCrypto, email, pass);
+                };
+                try {
+                    await assert.rejects(
+                        async () =>
+                            await env.importEncryptedBackupData(
+                                backup,
+                                "WrongPassword456!",
+                            ),
+                        /Decryption failed|incorrect password/,
+                    );
+                    assert.strictEqual(
+                        derivedEmails.includes(
+                            "guest_backup@rebalance.local",
+                        ),
+                        false,
+                        "Guest derivation should not be attempted with hint",
+                    );
+                } finally {
+                    env.RebalanceCrypto.deriveKeys = origDerive;
+                }
+            },
+        );
     }
 
     // =========================================================================
@@ -1254,6 +1289,81 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             // Clean up back to clean signed out state
             env.handleSignOut();
         });
+
+        // 15. syncVault distinguishes cloud success vs local fallback
+        await runTest(
+            "syncVault() tags _cloudSynced true on success, false on net fail",
+            async () => {
+                const email = "sync_status@example.com";
+                const stored = {
+                    [email]: {
+                        email,
+                        authHash: "test_auth_hash",
+                        vault: null,
+                        vaultVersion: 1,
+                    },
+                };
+                env.setStoredAccounts(stored);
+                env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+
+                // Failure case: fetch throws network error
+                env.sandbox.fetch = async () => {
+                    throw new Error("Network offline");
+                };
+                const failRes = await env.RebalanceSync.syncVault(
+                    email,
+                    { ciphertext: "v1" },
+                );
+                assert.ok(failRes);
+                assert.strictEqual(failRes._cloudSynced, false);
+
+                // Success case: cloud returns updated record
+                env.sandbox.fetch = async () => ({
+                    ok: true,
+                    json: async () => ({
+                        email,
+                        vault: { ciphertext: "v1" },
+                        vaultVersion: 2,
+                    }),
+                });
+                const okRes = await env.RebalanceSync.syncVault(
+                    email,
+                    { ciphertext: "v1" },
+                );
+                assert.ok(okRes);
+                assert.strictEqual(okRes._cloudSynced, true);
+
+                // Reset apiBaseUrl to offline/local for following tests
+                env.RebalanceSync.apiBaseUrl = "";
+            },
+        );
+
+        // 16. handleManualSyncNow warns when cloud sync is unreachable
+        await runTest(
+            "handleManualSyncNow() reports warning when cloud sync unreachable",
+            async () => {
+                env.getEl("signUpEmail").value = "manual_sync@example.com";
+                env.getEl("signUpPassword").value = "MasterPass123!";
+                env.getEl("signUpConfirmPassword").value = "MasterPass123!";
+                await env.handleSignUpSubmit();
+
+                env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+                env.sandbox.fetch = async () => {
+                    throw new Error("Cloud down");
+                };
+
+                await env.handleManualSyncNow();
+                const fb = env.getEl("settingSyncFeedback");
+                assert.ok(
+                    fb.innerText.includes("Cloud sync unreachable"),
+                    "Feedback should warn that cloud sync is unreachable",
+                );
+
+                // Reset apiBaseUrl and sign out
+                env.RebalanceSync.apiBaseUrl = "";
+                env.handleSignOut();
+            },
+        );
         // =========================================================================
         // PART 8: SETTINGS & PREFERENCES MODAL, CURRENCY & VALUE-CONSERVING ROUNDING
         // =========================================================================
@@ -1514,6 +1624,51 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(accounts["pro_reset@example.com"].recoveryEnvelope, null);
             assert.strictEqual(accounts["pro_reset@example.com"].vaultVersion, 1);
         });
+
+        await runTest(
+            "cleanSlateReset() prevents split-brain when cloud is unreachable",
+            async () => {
+                const email = "split_brain_guard@example.com";
+                const stored = {
+                    [email]: {
+                        email,
+                        authHash: "old_cloud_hash",
+                        vault: { ciphertext: "important_data" },
+                        vaultVersion: 3,
+                    },
+                };
+                env.setStoredAccounts(stored);
+                env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+                env.sandbox.fetch = async () => {
+                    throw new Error("Connection refused");
+                };
+
+                const res = await env.RebalanceSync.cleanSlateReset(
+                    email,
+                    "123456",
+                    "new_hash",
+                );
+                assert.strictEqual(res.success, false);
+                assert.ok(
+                    res.error.includes("Unable to reach security server"),
+                );
+
+                // Verify local storage was NOT wiped
+                const accountsAfter = env.getStoredAccounts();
+                assert.strictEqual(
+                    accountsAfter[email].authHash,
+                    "old_cloud_hash",
+                );
+                assert.strictEqual(
+                    accountsAfter[email].vaultVersion,
+                    3,
+                );
+                assert.ok(accountsAfter[email].vault !== null);
+
+                // Clean up apiBaseUrl
+                env.RebalanceSync.apiBaseUrl = "";
+            },
+        );
     }
 
     // =========================================================================
@@ -2199,6 +2354,32 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.ok(notice.innerText.includes("Successfully imported 2 holdings from Excel"));
         });
 
+        // 25b. parseXlsToCsv rejects binary .xls files in offline mode
+        await runTest(
+            "parseXlsToCsv() rejects binary .xls without script injection",
+            async () => {
+                const binaryXls = Buffer.from([
+                    0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1
+                ]);
+                const ab = binaryXls.buffer.slice(
+                    binaryXls.byteOffset,
+                    binaryXls.byteOffset + binaryXls.byteLength
+                );
+                let thrown = false;
+                try {
+                    await env.parseXlsToCsv(ab);
+                } catch (err) {
+                    thrown = true;
+                    assert.ok(
+                        err.message.includes(
+                            "Binary Excel (.xls) files are not supported"
+                        )
+                    );
+                }
+                assert.strictEqual(thrown, true);
+            }
+        );
+
         // 26. csvSupportedFormats displays supported file formats note
         runTest("csvSupportedFormats note displays supported formats below drop zone", () => {
             const fs = require('fs');
@@ -2465,6 +2646,49 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(eth.q, "3");
             assert.strictEqual(eth.p, "3500");
         });
+
+        // 35b. classifyAction prevents false positive fee/reversal matches
+        runTest(
+            "classifyAction() prevents false positive matches",
+            () => {
+                const adapter = new env.TransactionLedgerAdapter({
+                    id: "test_adapter",
+                    name: "Test Adapter",
+                    actionMap: {}
+                });
+                // False positive checks: must return 0
+                assert.strictEqual(
+                    adapter.classifyAction("INVESTMENT ADVISORY FEE"),
+                    0
+                );
+                assert.strictEqual(
+                    adapter.classifyAction("INTEREST ON UNINVESTED CASH"),
+                    0
+                );
+                assert.strictEqual(
+                    adapter.classifyAction("BUY-IN REVERSAL"),
+                    0
+                );
+                assert.strictEqual(
+                    adapter.classifyAction("CASH DEPOSIT"),
+                    0
+                );
+
+                // Valid trading verbs: must return 1 or -1
+                assert.strictEqual(adapter.classifyAction("BUY SHARES"), 1);
+                assert.strictEqual(adapter.classifyAction("PURCHASE"), 1);
+                assert.strictEqual(adapter.classifyAction("AUTO-INVEST"), 1);
+                assert.strictEqual(
+                    adapter.classifyAction("DISTRIBUTION REINVESTMENT"),
+                    1
+                );
+                assert.strictEqual(adapter.classifyAction("SELL SHARES"), -1);
+                assert.strictEqual(
+                    adapter.classifyAction("DISPOSAL OF SHARES"),
+                    -1
+                );
+            }
+        );
 
         // 36. Betashares Direct aggregates multiple Buy and Auto-Invest transactions
         runTest("Betashares Direct aggregates multiple Buy and Auto-Invest transactions", () => {
@@ -3090,6 +3314,35 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(env.getEl("csvSupportedFormats").textContent, "File formats supported: .csv .xlsx .xlsm .xls .pdf");
         });
 
+        // 60b. Broken generic CSV reports generic error without broker switch
+        runTest(
+            "processCsvText() reports generic error without broker fallback",
+            () => {
+                env.openCsvModal();
+                env.onCsvFormatChange("generic_value");
+                assert.strictEqual(
+                    env.getEl("csvFormatSelect").value,
+                    "generic_value"
+                );
+
+                const brokenCsv =
+                    "UnrelatedHeader1,UnrelatedHeader2\nfoo,bar\n";
+                env.processCsvText(brokenCsv, "broken.csv", 1024);
+
+                // Format must remain strictly on generic_value
+                assert.strictEqual(
+                    env.getEl("csvFormatSelect").value,
+                    "generic_value"
+                );
+                assert.strictEqual(env.getStagedCsvHoldings(), null);
+                assert.ok(env.getEl("csvErrorBanner").innerText.length > 0);
+                assert.strictEqual(
+                    env.getEl("csvSupportedFormats").textContent,
+                    "File formats supported: .csv .xlsx .xlsm .xls .pdf"
+                );
+            }
+        );
+
         // 61. processCsvText auto-detects CommSec CSV when first column is Confirmation Number
         runTest("processCsvText() auto-detects CommSec CSV when first column is Confirmation Number and dropdown is on generic_shares", () => {
             env.openCsvModal();
@@ -3555,6 +3808,103 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(env.getEl("sortDirBtn").classList.contains("disabled"), true);
         });
 
+        // 12. Interactive column header sort click toggles field and direction
+        runTest(
+            "onHeaderSortClick('alpha') sorts A-Z and toggles to Z-A",
+            () => {
+                env.setHoldings([
+                    { t: "VGS", v: "100", w: "20", _originalIndex: 0 },
+                    { t: "A200", v: "200", w: "30", _originalIndex: 1 },
+                ]);
+                env.onHeaderSortClick("alpha");
+                assert.strictEqual(env.getCurrentSortField(), "alpha");
+                assert.strictEqual(env.getCurrentSortDirection(), "asc");
+                let h = env.getHoldings();
+                assert.strictEqual(h[0].t, "A200");
+                const th = env.getEl("tableHeaders").innerHTML;
+                assert.strictEqual(th.includes("header-sortable active"), true);
+                assert.strictEqual(th.includes("header-sort-chevrons asc"), true);
+
+                // Second click toggles to descending
+                env.onHeaderSortClick("alpha");
+                assert.strictEqual(env.getCurrentSortDirection(), "desc");
+                h = env.getHoldings();
+                assert.strictEqual(h[0].t, "VGS");
+                const thDesc = env.getEl("tableHeaders").innerHTML;
+                assert.strictEqual(thDesc.includes("header-sort-chevrons desc"), true);
+            },
+        );
+
+        // 13. onHeaderSortClick on numerical fields defaults to descending
+        runTest(
+            "onHeaderSortClick('value') defaults to desc and toggles to asc",
+            () => {
+                env.setHoldings([
+                    { t: "A", v: "100", w: "20", _originalIndex: 0 },
+                    { t: "B", v: "500", w: "30", _originalIndex: 1 },
+                ]);
+                env.onHeaderSortClick("value");
+                assert.strictEqual(env.getCurrentSortField(), "value");
+                assert.strictEqual(env.getCurrentSortDirection(), "desc");
+                let h = env.getHoldings();
+                assert.strictEqual(h[0].v, "500");
+
+                env.onHeaderSortClick("value");
+                assert.strictEqual(env.getCurrentSortDirection(), "asc");
+                h = env.getHoldings();
+                assert.strictEqual(h[0].v, "100");
+            },
+        );
+
+        // 14. onHeaderSortClick('none') resets sort order
+        runTest(
+            "onHeaderSortClick('none') resets holdings to original order",
+            () => {
+                env.setHoldings([
+                    { t: "Z", v: "100", w: "20", _originalIndex: 0 },
+                    { t: "A", v: "500", w: "30", _originalIndex: 1 },
+                ]);
+                env.onHeaderSortClick("alpha");
+                assert.strictEqual(env.getHoldings()[0].t, "A");
+
+                env.onHeaderSortClick("none");
+                assert.strictEqual(env.getCurrentSortField(), "none");
+                assert.strictEqual(env.getHoldings()[0].t, "Z");
+            },
+        );
+
+        // 15. onHeaderSortKeyDown handles Enter and Space keyboard navigation
+        runTest(
+            "onHeaderSortKeyDown triggers sort on Enter and Space",
+            () => {
+                env.onHeaderSortClick("none");
+                let prevented = false;
+                const fakeEvent = {
+                    key: "Enter",
+                    preventDefault: () => {
+                        prevented = true;
+                    },
+                };
+                env.onHeaderSortKeyDown(fakeEvent, "target");
+                assert.strictEqual(env.getCurrentSortField(), "target");
+                assert.strictEqual(prevented, true);
+
+                let spacePrevented = false;
+                const spaceEvent = {
+                    key: " ",
+                    preventDefault: () => {
+                        spacePrevented = true;
+                    },
+                };
+                env.onHeaderSortKeyDown(spaceEvent, "target");
+                assert.strictEqual(env.getCurrentSortDirection(), "asc");
+                assert.strictEqual(spacePrevented, true);
+
+                // Cleanup
+                env.onHeaderSortClick("none");
+            },
+        );
+
         // =========================================================================
         // PART 13: Brand Configuration & Version Extraction Subsystem
         // =========================================================================
@@ -3603,6 +3953,50 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
             assert.ok(html.includes('<span class="brand-tag" id="brandVersionTag"></span>'), "brandVersionTag element must not contain hardcoded version string in HTML markup");
         });
+
+        // 6. getInitialApiBaseUrl() respects empty productionUrl override
+        runTest(
+            "getInitialApiBaseUrl() respects empty productionUrl override",
+            () => {
+                const cfg = env.sandbox.REBALANCE_CONFIG;
+                const originalProd = cfg.api.productionUrl;
+                try {
+                    cfg.api.productionUrl = "";
+                    const origProc = env.sandbox.process;
+                    delete env.sandbox.process;
+                    const url = env.sandbox.getInitialApiBaseUrl();
+                    env.sandbox.process = origProc;
+                    assert.strictEqual(url, "");
+                } finally {
+                    cfg.api.productionUrl = originalProd;
+                }
+            }
+        );
+
+        // 7. copyFeedbackEmail() respects empty string feedbackEmail override
+        runTest(
+            "copyFeedbackEmail() respects empty feedbackEmail override",
+            () => {
+                const cfg = env.sandbox.REBALANCE_CONFIG;
+                const originalEmail = cfg.brand.feedbackEmail;
+                let copiedText = null;
+                env.sandbox.navigator.clipboard.writeText = (txt) => {
+                    copiedText = txt;
+                    return Promise.resolve();
+                };
+                try {
+                    cfg.brand.feedbackEmail = "";
+                    env.sandbox.copyFeedbackEmail();
+                    assert.strictEqual(
+                        copiedText,
+                        null,
+                        "Should not copy anything when feedbackEmail is empty"
+                    );
+                } finally {
+                    cfg.brand.feedbackEmail = originalEmail;
+                }
+            }
+        );
 
         // =========================================================================
         // PART 14: Spreadsheet-Style 2D Keyboard Grid Navigation Subsystem

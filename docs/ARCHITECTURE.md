@@ -88,7 +88,7 @@ GitHub Pages, or local `file:///`).
 ### A. Modular Structure of `index.html`:
 1. **Embedded CSS Design System (`<style>`):**
    * Uses CSS Custom Properties (`--bg-primary`, `--surface-card`,
-     `--accent: #24dba1`, `--text-primary`, `--radius-pill`).
+     `--accent: #10B981`, `--text-primary`, `--radius-pill`).
    * Seamless light/dark mode theming with smooth transitions
      (`data-theme="light"` / `data-theme="dark"`).
    * Fully responsive layouts utilizing CSS Grid and Flexbox with mobile
@@ -116,7 +116,7 @@ Preferences**:
 flowchart LR
     Toggle{"Input Mode Setting"}
     Toggle -->|Value Mode| ModeVal["5-Col: [Ticker] [Value] [Target %]"]
-    Toggle -->|Shares Mode| ModeShares["6-Col: [Ticker] [Price] [Qty] [Target %]"]
+    Toggle -->|Shares Mode| ModeShares["6-Col: [Ticker] [Price] [Qty] [Target]"]
     ModeShares --> Calc["Auto-Calculation: Value = Price × Quantity"]
     Calc --> Engine["Rebalancing Engine"]
     ModeVal --> Engine
@@ -240,6 +240,58 @@ endpoints are decoupled from `index.html` into a standalone `config.js` file:
   * Cloudflare Worker sync endpoints.
 * **Test Isolation:** Decoupled config is natively inject-able and mockable in
   headless test runners.
+
+### J. Universal Borderless Surface Hierarchy & Consolidated Badges
+The frontend implements an institutional anti-vibe-coding surface hierarchy
+inspired by modern wealth management platforms (such as Betashares Direct):
+* **Zero Hairline Box Borders:** Outer container cards (`.card`,
+  `.visualizer-section`), setup wells, holding rows, stat boxes, and ticker
+  pills are borderless (`border: none;`).
+* **Tactile Surface Elevation:** Depth and separation are communicated strictly
+  through flat surface color steps and ambient drop shadows:
+  * Canvas: `#0F1115` (dark) / `#F8F9FA` (light).
+  * Card Slabs: `#181B20` (dark) / `#FFFFFF` (light) with `--card-shadow`.
+  * Sunken Wells / Tiles: `#121418` (dark) / `#F8F9FA` (light).
+* **Consolidated Stacked Action Badges:** In Shares Mode, trade actions are
+  rendered as consolidated vertical stacked badges (`.cut-badge.badge-stacked`)
+  with the share quantity on top (`+4 Shares`) and monetary amount below
+  (`+$450.00`), completely eliminating horizontal text wrapping.
+* **Input Affordance Protection:** Interactive text inputs (`.clean-input`,
+  `.deposit-input`, `.min-buy-input`) retain crisp 1px borders with active
+  focus rings so data entry points remain clear and accessible.
+
+### K. Interactive Clickable Table Headers & Decoupled Chevron System
+The holdings ledger replaces the legacy desktop dropdown sort control with an
+institutional, Bloomberg-inspired interactive column header system:
+* **Interactive Headers on Desktop ($\ge 640\text{px}$):**
+  * Column headers (`#`, `Asset`, `Current Value` / `Share Price`, `Quantity`,
+    `Target`) function as clickable sort controls (`role="button"`,
+    `tabindex="0"`, `aria-sort`).
+  * `Asset` defaults to ascending (A $\rightarrow$ Z); numerical fields default
+    to descending (highest value first). Secondary clicks toggle direction.
+  * Clicking `#` resets the sort to the original user insertion order (`none`).
+* **Decoupled Centering & Stacked Chevron SVG:**
+  * Column title text is horizontally centered over its respective column input
+    via `.table-headers > .header-sortable`.
+  * The sort indicator is a dual stacked hollow chevron SVG
+    (`.header-sort-chevrons`, 8px $\times$ 11px) positioned absolutely to the
+    left of the centered title (`right: calc(100% + 5px); top: 50%;`).
+  * Because the chevron is taken out of document flow, its visibility does not
+    shift or off-center the title text.
+  * Selected direction renders in bright white (1.0 opacity); unselected
+    direction is subtly dimmed (0.35 opacity).
+  * Only the actively sorted column renders a symbol; unselected columns display
+    zero symbols to eliminate visual clutter. Active column text highlights in
+    crisp white (`var(--text-primary)`).
+* **Responsive Architecture & Test Preservation:**
+  * Desktop media query (`@media (min-width: 640px)`) suppresses
+    `.sort-header-cell`, granting 100% width and clearance to the `Target`
+    column without overlap.
+  * Mobile viewports ($< 640\text{px}$) preserve the right-aligned dropdown sort
+    pill above touch cards for optimal touch ergonomics.
+  * `#tableHeaders`, `#sortPillContainer`, `#sortFieldSelect`, and `#sortDirBtn`
+    remain in the DOM and are bidirectionally synchronized with header clicks,
+    preserving 100% test suite compatibility.
 
 ---
 

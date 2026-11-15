@@ -1,0 +1,488 @@
+// =========================================================================
+// SUB-SYSTEM 6: MATHEMATICAL CORE REBALANCING ENGINE
+// - DynaReb Allocation Algorithm (runDynaRebAlgorithm)
+// - Complete Rebalancing (runCompleteRebalanceAlgorithm - buy/sell arbitrage)
+// - Share Price & Quantity Mode (Integer Shares, Residual Cash Redistribution)
+// - Dynamic Minimum Buy Thresholds & Real-Time Calculation Orchestration
+// =========================================================================
+
+const padLeft = (s, len) => String(s).padStart(len, " ");
+const padRight = (s, len) => String(s).padEnd(len, " ");
+
+function cleanShareQuantity(qty) {
+    if (typeof qty !== "number" || isNaN(qty) || !isFinite(qty)) {
+        return 0;
+    }
+    const clean = Math.round(qty * 1e8) / 1e8;
+    if (Math.abs(clean - Math.round(clean)) < 1e-6) {
+        return Math.round(clean);
+    }
+    return parseFloat(clean.toFixed(6));
+}
+
+function formatShareQuantity(qty) {
+    const clean = cleanShareQuantity(qty);
+    const parts = clean.toString().split(".");
+    parts[0] = Number(parts[0]).toLocaleString("en-US");
+    return parts.join(".");
+}
+
+function formatSharePillHtml(qty, isSell, moneyStr = "") {
+    const absQty = Math.abs(qty);
+    const clean = cleanShareQuantity(absQty);
+    const unit = absQty === 1 ? "Share" : "Shares";
+    const sign = isSell ? "-" : "+";
+    const fullFormatted = formatShareQuantity(clean);
+
+    const parts = clean.toString().split(".");
+    const hasMoreThan2Decimals = parts[1] && parts[1].length > 2;
+    const badgeClass = isSell ? "cut-badge sell" : "cut-badge";
+
+    if (!moneyStr) {
+        if (!hasMoreThan2Decimals) {
+            return (
+                `<span class="${badgeClass}">` +
+                `<span class="share-qty-text">` +
+                `${sign}${fullFormatted} ${unit}</span></span>`
+            );
+        }
+        const fixedStr = clean.toFixed(2);
+        const fp = fixedStr.split(".");
+        fp[0] = Number(fp[0]).toLocaleString("en-US");
+        const compactFormatted = fp.join(".");
+        const expandableClass = `${badgeClass} share-pill-expandable`;
+        const tooltip = `Exact: ${sign}${fullFormatted} ${unit}`;
+        return (
+            `<span class="${expandableClass}" title="${tooltip}" ` +
+            `onclick="toggleSharePillPrecision(this)" ` +
+            `data-full="${sign}${fullFormatted} ${unit}" ` +
+            `data-compact="${sign}${compactFormatted} ${unit}" ` +
+            `data-expanded="false">` +
+            `<span class="share-qty-text">` +
+            `${sign}${compactFormatted} ${unit}</span>` +
+            `<span class="share-expand-dots">⋮</span>` +
+            `</span>`
+        );
+    }
+
+    const stackedClass = `${badgeClass} badge-stacked`;
+    const moneyRowHtml =
+        `<span class="badge-row-money">${moneyStr}</span>`;
+
+    if (!hasMoreThan2Decimals) {
+        return (
+            `<span class="${stackedClass}">` +
+            `<span class="badge-row-shares">` +
+            `<span class="share-qty-text">` +
+            `${sign}${fullFormatted} ${unit}</span></span>` +
+            `${moneyRowHtml}</span>`
+        );
+    }
+
+    const fixedStr = clean.toFixed(2);
+    const fp = fixedStr.split(".");
+    fp[0] = Number(fp[0]).toLocaleString("en-US");
+    const compactFormatted = fp.join(".");
+    const expandableStacked =
+        `${stackedClass} share-pill-expandable`;
+    const tooltip = `Exact: ${sign}${fullFormatted} ${unit}`;
+
+    return (
+        `<span class="${expandableStacked}" title="${tooltip}" ` +
+        `onclick="toggleSharePillPrecision(this)" ` +
+        `data-full="${sign}${fullFormatted} ${unit}" ` +
+        `data-compact="${sign}${compactFormatted} ${unit}" ` +
+        `data-expanded="false">` +
+        `<span class="badge-row-shares">` +
+        `<span class="share-qty-text">` +
+        `${sign}${compactFormatted} ${unit}</span>` +
+        `<span class="share-expand-dots">⋮</span></span>` +
+        `${moneyRowHtml}</span>`
+    );
+}
+
+function toggleSharePillPrecision(el) {
+    if (!el) return;
+    const isExpanded = el.getAttribute("data-expanded") === "true";
+    const fullText = el.getAttribute("data-full");
+    const compactText = el.getAttribute("data-compact");
+    const textSpan = el.querySelector(".share-qty-text");
+    const dotsSpan = el.querySelector(".share-expand-dots");
+
+    if (isExpanded) {
+        el.setAttribute("data-expanded", "false");
+        if (textSpan) textSpan.innerText = compactText;
+        if (dotsSpan) dotsSpan.innerText = "⋮";
+        el.classList.remove("expanded");
+    } else {
+        el.setAttribute("data-expanded", "true");
+        if (textSpan) textSpan.innerText = fullText;
+        if (dotsSpan) dotsSpan.innerText = "";
+        el.classList.add("expanded");
+    }
+}
+
+// --- Portfolio Allocation Donut Visualizer Subsystem ---
+const CHART_PALETTE = [
+    "#3B82F6", "#10B981", "#F59E0B", "#8B5CF6",
+    "#06B6D4", "#EC4899", "#6366F1", "#14B8A6",
+    "#F97316", "#64748B", "#84CC16", "#A855F7"
+];
+
+let activeDonutHoverIndex = null;
+let lastComputedRebalanceResult = null;
+
+function getHoldingColor(index) {
+    const idx = typeof index === "number" ? Math.abs(index) : 0;
+    return CHART_PALETTE[idx % CHART_PALETTE.length];
+}
+
+function getPolarPoint(cx, cy, r, deg) {
+    const rad = (deg * Math.PI) / 180;
+    return {
+        x: cx + r * Math.sin(rad),
+        y: cy - r * Math.cos(rad)
+    };
+}
+
+function buildDonutSlicePath(cx, cy, R, r, a1, a2) {
+    const span = a2 - a1;
+    if (span >= 359.99) {
+        const mid = a1 + 180;
+        const p1 = getPolarPoint(cx, cy, R, a1);
+        const p2 = getPolarPoint(cx, cy, R, mid);
+        const p3 = getPolarPoint(cx, cy, r, mid);
+        const p4 = getPolarPoint(cx, cy, r, a1);
+        const p5 = getPolarPoint(cx, cy, R, a2);
+        const p6 = getPolarPoint(cx, cy, r, a2);
+        const d1 = `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} ` +
+            `A ${R} ${R} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} ` +
+            `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} ` +
+            `A ${r} ${r} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+        const d2 = `M ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} ` +
+            `A ${R} ${R} 0 0 1 ${p5.x.toFixed(2)} ${p5.y.toFixed(2)} ` +
+            `L ${p6.x.toFixed(2)} ${p6.y.toFixed(2)} ` +
+            `A ${r} ${r} 0 0 0 ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} Z`;
+        return d1 + " " + d2;
+    }
+
+    const gap = span > 4 ? 1.2 : 0;
+    const sa = a1 + gap / 2;
+    const ea = a2 - gap / 2;
+    const isLarge = (ea - sa) > 180 ? 1 : 0;
+
+    const oStart = getPolarPoint(cx, cy, R, sa);
+    const oEnd = getPolarPoint(cx, cy, R, ea);
+    const iEnd = getPolarPoint(cx, cy, r, ea);
+    const iStart = getPolarPoint(cx, cy, r, sa);
+
+    return `M ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)} ` +
+        `A ${R} ${R} 0 ${isLarge} 1 ` +
+        `${oEnd.x.toFixed(2)} ${oEnd.y.toFixed(2)} ` +
+        `L ${iEnd.x.toFixed(2)} ${iEnd.y.toFixed(2)} ` +
+        `A ${r} ${r} 0 ${isLarge} 0 ` +
+        `${iStart.x.toFixed(2)} ${iStart.y.toFixed(2)} Z`;
+}
+
+function formatCompactCurrency(val) {
+    if (isNaN(val) || val <= 0) return "0.00";
+    if (val >= 1000000) {
+        return (val / 1000000).toFixed(2) + "M";
+    }
+    if (val >= 10000) {
+        return (val / 1000).toFixed(1) + "k";
+    }
+    return val.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
+    if (!svgEl) return;
+    svgEl.innerHTML = "";
+
+    const createSvgEl = (tag) => {
+        return (typeof document !== "undefined" && document.createElementNS)
+            ? document.createElementNS("http://www.w3.org/2000/svg", tag)
+            : document.createElement(tag);
+    };
+
+    const positive = items.filter((it) => it.val > 0.0001);
+    if (totalVal <= 0 || positive.length === 0) {
+        const circle = createSvgEl("circle");
+        circle.setAttribute("cx", String(cx));
+        circle.setAttribute("cy", String(cy));
+        circle.setAttribute("r", "58");
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", "var(--track-bg)");
+        circle.setAttribute("stroke-width", "24");
+        svgEl.appendChild(circle);
+        return;
+    }
+
+    if (positive.length === 1) {
+        const p = positive[0];
+        const circle = createSvgEl("circle");
+        circle.setAttribute("cx", String(cx));
+        circle.setAttribute("cy", String(cy));
+        circle.setAttribute("r", "58");
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", p.color);
+        circle.setAttribute("stroke-width", "24");
+        circle.setAttribute("class", `donut-slice slice-asset-${p.index}`);
+        circle.setAttribute("data-asset-idx", String(p.index));
+        circle.onmouseenter = () => highlightDonutAsset(p.index);
+        circle.onmouseleave = () => resetDonutHighlight();
+        svgEl.appendChild(circle);
+        return;
+    }
+
+    let curAngle = 0;
+    positive.forEach((item) => {
+        const frac = item.val / totalVal;
+        const sliceAngle = frac * 360;
+        const endAngle = curAngle + sliceAngle;
+        const pathData = buildDonutSlicePath(
+            cx, cy, R, r, curAngle, endAngle
+        );
+
+        const path = createSvgEl("path");
+        path.setAttribute("d", pathData);
+        path.setAttribute("fill", item.color);
+        path.setAttribute("class", `donut-slice slice-asset-${item.index}`);
+        path.setAttribute("data-asset-idx", String(item.index));
+        path.onmouseenter = () => highlightDonutAsset(item.index);
+        path.onmouseleave = () => resetDonutHighlight();
+        svgEl.appendChild(path);
+
+        curAngle = endAngle;
+    });
+}
+
+function renderDonutLegend(legendEl, beforeItems) {
+    if (!legendEl) return;
+    legendEl.innerHTML = "";
+    beforeItems.forEach((b) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "legend-pill";
+        pill.setAttribute("data-asset-idx", String(b.index));
+        pill.setAttribute("aria-label", `Highlight ${b.ticker}`);
+        pill.innerHTML =
+            `<span class="legend-dot" ` +
+            `style="background: ${b.color};"></span>` +
+            `<span>${b.ticker}</span>`;
+        pill.onmouseenter = () => highlightDonutAsset(b.index);
+        pill.onmouseleave = () => resetDonutHighlight();
+        pill.onclick = () => {
+            if (activeDonutHoverIndex === b.index) {
+                resetDonutHighlight();
+            } else {
+                highlightDonutAsset(b.index);
+            }
+        };
+        legendEl.appendChild(pill);
+    });
+}
+
+function highlightDonutAsset(idx) {
+    activeDonutHoverIndex = idx;
+    const rowWrap = document.getElementById("donutChartsRow");
+    if (rowWrap) rowWrap.classList.add("has-hover");
+
+    document.querySelectorAll(".donut-slice").forEach((el) => {
+        if (el.getAttribute("data-asset-idx") === String(idx)) {
+            el.classList.add("active");
+        } else {
+            el.classList.remove("active");
+        }
+    });
+
+    document.querySelectorAll(".legend-pill").forEach((el) => {
+        if (el.getAttribute("data-asset-idx") === String(idx)) {
+            el.classList.add("active");
+        } else {
+            el.classList.remove("active");
+        }
+    });
+
+    updateDonutTooltip(idx);
+}
+
+function resetDonutHighlight() {
+    activeDonutHoverIndex = null;
+    const rowWrap = document.getElementById("donutChartsRow");
+    if (rowWrap) rowWrap.classList.remove("has-hover");
+
+    document.querySelectorAll(".donut-slice").forEach((el) => {
+        el.classList.remove("active");
+    });
+    document.querySelectorAll(".legend-pill").forEach((el) => {
+        el.classList.remove("active");
+    });
+
+    const tip = document.getElementById("donutTooltipInfo");
+    if (tip) {
+        tip.innerHTML = `<span>Hover or tap a slice to inspect drift</span>`;
+    }
+}
+
+function updateDonutTooltip(idx) {
+    const tip = document.getElementById("donutTooltipInfo");
+    if (!tip || !holdingsData || !holdingsData[idx]) return;
+
+    const sym = getCurrencySymbol();
+    const h = holdingsData[idx];
+    const ticker = (h.t || "").trim() || `Asset ${idx + 1}`;
+    const color = getHoldingColor(idx);
+    let currVal = parseFloat(h.v) || 0;
+    if (currVal <= 0 && isSharesInputMode()) {
+        const p = parseFloat(h.p) || 0;
+        const q = parseFloat(h.q) || 0;
+        if (p > 0 && q > 0) currVal = p * q;
+    }
+    const targetW = parseFloat(h.w) || 0;
+
+    let totalCurr = 0;
+    holdingsData.forEach((it) => {
+        let v = parseFloat(it.v);
+        if ((isNaN(v) || v <= 0) && isSharesInputMode()) {
+            const p = parseFloat(it.p) || 0;
+            const q = parseFloat(it.q) || 0;
+            if (p > 0 && q > 0) v = p * q;
+        }
+        if (!isNaN(v) && v > 0) totalCurr += v;
+    });
+
+    const currPct = totalCurr > 0
+        ? ((currVal / totalCurr) * 100).toFixed(1)
+        : "0.0";
+
+    let deltaHtml = "";
+    const res = lastComputedRebalanceResult;
+    if (res && Array.isArray(res.assets)) {
+        const a = res.assets.find((item, itemIdx) => {
+            const matchIdx = item.origIndex !== undefined
+                ? item.origIndex
+                : itemIdx;
+            return matchIdx === idx;
+        });
+        if (a) {
+            const cut = a.cut || 0;
+            if (cut > 0.005) {
+                deltaHtml = ` <strong style="color: var(--accent);">` +
+                    `+${sym}${cut.toFixed(2)} BUY</strong>`;
+            } else if (cut < -0.005) {
+                deltaHtml = ` <strong style="color: var(--danger);">` +
+                    `-${sym}${Math.abs(cut).toFixed(2)} SELL</strong>`;
+            } else {
+                deltaHtml = ` <strong style="color: ` +
+                    `var(--text-muted);">HOLD</strong>`;
+            }
+        }
+    }
+
+    tip.innerHTML =
+        `<span class="legend-dot" style="background: ${color};"></span>` +
+        `<span class="donut-tooltip-ticker">${ticker}</span>` +
+        `<span class="donut-tooltip-stat">` +
+        `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) ` +
+        `→ Target: ${targetW.toFixed(1)}%${deltaHtml}</span>`;
+}
+
+function renderDonutCharts(resultData) {
+    if (resultData) {
+        lastComputedRebalanceResult = resultData;
+    }
+    const beforeSvg = document.getElementById("donutBeforeSvg");
+    const afterSvg = document.getElementById("donutAfterSvg");
+    const beforeValEl = document.getElementById("donutBeforeVal");
+    const afterValEl = document.getElementById("donutAfterVal");
+    const legendEl = document.getElementById("donutLegend");
+    if (!beforeSvg || !afterSvg) return;
+
+    const sym = getCurrencySymbol();
+    const cx = 80, cy = 80, R = 70, r = 46;
+
+    let beforeItems = [];
+    let totalBeforeVal = 0;
+    if (Array.isArray(holdingsData)) {
+        holdingsData.forEach((h, idx) => {
+            let v = parseFloat(h.v);
+            if ((isNaN(v) || v <= 0) && isSharesInputMode()) {
+                const p = parseFloat(h.p) || 0;
+                const q = parseFloat(h.q) || 0;
+                if (p > 0 && q > 0) v = p * q;
+            }
+            const val = (!isNaN(v) && v > 0) ? v : 0;
+            const ticker = (h.t || "").trim() || `Asset ${idx + 1}`;
+            const color = getHoldingColor(idx);
+            beforeItems.push({
+                index: idx,
+                ticker,
+                val,
+                color,
+                targetWeight: parseFloat(h.w) || 0
+            });
+            totalBeforeVal += val;
+        });
+    }
+
+    let afterItems = [];
+    let totalAfterVal = 0;
+    const res = lastComputedRebalanceResult;
+
+    if (res && Array.isArray(res.assets) && res.assets.length > 0) {
+        totalAfterVal = res.new_folio_value || 0;
+        res.assets.forEach((a, idx) => {
+            const initialVal = a.value !== undefined ? a.value : (a.val || 0);
+            const finalVal = Math.max(0, initialVal + (a.cut || 0));
+            const assetIdx = a.origIndex !== undefined ? a.origIndex : idx;
+            const color = getHoldingColor(assetIdx);
+            const rawTarget = a.raw_targ_weight !== undefined
+                ? a.raw_targ_weight
+                : (a.targ_weight || 0);
+            afterItems.push({
+                index: assetIdx,
+                ticker: a.name || `Asset ${assetIdx + 1}`,
+                val: finalVal,
+                color,
+                targetWeight: rawTarget * 100,
+                cut: a.cut || 0
+            });
+        });
+    } else {
+        const depEl = document.getElementById("deposit");
+        const dep = depEl ? parseFloat(depEl.value) || 0 : 0;
+        totalAfterVal = Math.max(0, totalBeforeVal + dep);
+        let sumTargetW = 0;
+        beforeItems.forEach((b) => { sumTargetW += b.targetWeight; });
+
+        beforeItems.forEach((b) => {
+            const normW = sumTargetW > 0 ? (b.targetWeight / sumTargetW) : 0;
+            const projectedVal = totalAfterVal * normW;
+            afterItems.push({
+                index: b.index,
+                ticker: b.ticker,
+                val: projectedVal,
+                color: b.color,
+                targetWeight: b.targetWeight,
+                cut: projectedVal - b.val
+            });
+        });
+    }
+
+    if (beforeValEl) {
+        beforeValEl.innerText =
+            `${sym}${formatCompactCurrency(totalBeforeVal)}`;
+    }
+    if (afterValEl) {
+        afterValEl.innerText =
+            `${sym}${formatCompactCurrency(totalAfterVal)}`;
+    }
+
+    renderDonutSvg(beforeSvg, beforeItems, totalBeforeVal, cx, cy, R, r);
+    renderDonutSvg(afterSvg, afterItems, totalAfterVal, cx, cy, R, r);
+    renderDonutLegend(legendEl, beforeItems);
+}

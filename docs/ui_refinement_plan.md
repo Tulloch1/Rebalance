@@ -147,3 +147,84 @@ fc.exe /b "c:\Users\willi\Desktop\Rebalancing\index.html" "c:\Users\willi\Deskto
 
 All tasks in this plan are non-breaking, backwards-compatible, and mathematically verified. Upon user approval, execution proceeds sequentially through Phase 1, Phase 2, and Phase 3.
 
+---
+
+## 6. Phase 4: Borderless Surface Hierarchy & Anti-Vibecoding Polish (Completed)
+
+Following user feedback and reference analysis of the **Betashares Direct** interface:
+
+### Task 4.1: Consolidated Stacked Action Badges
+* Replaced side-by-side pill pairs with a unified stacked action badge (`.cut-badge.badge-stacked`).
+* Upper row: Share quantity (`+4 Shares` or `SELL -2 Shares`) with subtle opacity.
+* Lower row: Trade outlay (`+$450.00` or `SELL -$200.00`) with bold tabular figures.
+* Eliminated badge wrapping on narrow desktop and tablet viewports.
+* Widened desktop workspace grid to `minmax(0, 1.15fr) minmax(0, 1fr)`.
+
+### Task 4.2: Leftover Cash Tile Ergonomics & Glow Removal
+* Repositioned `#leftoverTile` directly above the first portfolio position.
+* Removed yellow glow outline on hover (`box-shadow: none`), eliminating vibe-coded neon effects.
+* Retained clear whole-share transaction warning and unallocated cash amount.
+
+### Task 4.3: Universal Borderless Surface Hierarchy
+* Removed all box-in-box hairline borders (`border: none`) across:
+  * Outer container cards (`.card`, `.visualizer-section`).
+  * Setup wells (`.deposit-well`, `.mode-toggle-well`, `.min-buy-well`).
+  * Table rows and footers (`.holding-row`, `.weight-meter-wrap`).
+  * Results breakdown tiles (`.stat-box`, `.allocation-item`, `.leftover-tile`, `.ticker-badge`).
+  * Settings & Account cards (`.setting-row`, `.csv-guide-box`, `.account-status-card`).
+* Retained crisp 1px borders exclusively on interactive form inputs (`.clean-input`, `.deposit-input`, `.min-buy-input`, `.setting-select`) for unambiguous data-entry affordance.
+
+### Task 4.4: State-Aware Calculate Button Transformation (Option 1)
+* Resolved desktop live-reactive UX tension where `#btnCalc` appeared
+  redundant after auto-calculation.
+* Implemented `setCalcButtonUpToDate(isUpToDate)`:
+  * **Up to Date State (`.btn-up-to-date`):** Displays a calm, satisfied
+    state with text `"Allocations Up to Date"` and a crisp green checkmark
+    SVG (`✓`). Uses subdued surface styling (`var(--surface-card)`) with
+    subtle borders to signal that live calculations match current inputs.
+  * **Uncalculated / Error State:** When any input is modified or in an
+    invalid state, immediately reverts to `"Calculate Allocation"` with the
+    primary emerald call-to-action styling and arrow SVG (`→`), inviting the
+    user to calculate or click to diagnose errors.
+  * Remains fully active and interactive on both desktop and mobile viewports.
+
+### Task 4.5: Interactive Clickable Column Headers (Option 3)
+* Solved the cramped, overlapping "Sort By" dropdown pill in the holdings
+  table headers on desktop viewports (>= 640px).
+* **Desktop Headers (>= 640px):**
+  * Converted table column headers (`#`, `Asset`, `Current Value` /
+    `Share Price`, `Quantity`, `Target`) into interactive, keyboard-accessible
+    sort controls (`role="button"`, `tabindex="0"`, `aria-sort`).
+  * Clicking any header sorts by that field (alphabetical defaults to `asc`
+    A-Z; numerical fields default to `desc` highest-first). Clicking again
+    toggles direction.
+  * Clicking `#` resets the table to original insertion order (`none`).
+  * Inactive headers display subtle `⇅` arrows on hover. Active headers display
+    prominent `▲` (ascending) or `▼` (descending) in institutional accent color
+    (`var(--accent)`).
+  * Hid `.sort-header-cell` on desktop via media query, giving the `Target`
+    header 100% full width and clearance with zero overlap.
+* **Mobile Viewports (< 640px):**
+  * Preserved the dropdown sort control pill above touch cards for optimal
+    touch ergonomics.
+* **Visual Polish & Ergonomic Alignment:**
+  * Centered all column titles (`#`, `Asset`, `Current Value` / `Share Price`,
+    `Quantity`, `Target`) horizontally over their respective column inputs.
+  * Replaced solid arrows and hover indicators with a stacked hollow chevron
+    SVG indicator (`.header-sort-chevrons`) placed immediately to the left
+    of the centered text (`right: calc(100% + 5px)`).
+  * Selected direction is rendered bright white (opacity 1.0) while the
+    opposite direction is subtly dimmed (opacity 0.35).
+  * Only the actively sorted column renders the direction chevrons; unselected
+    columns display zero symbols, preserving clean alignment.
+  * Selected column text renders in crisp white (`var(--text-primary)`),
+    retiring the mint green highlight.
+  * Decoupled text centering from the chevron position via absolute layout so
+    the header text remains exactly centered in its column without shifting.
+* **Full Invariant Preservation:**
+  * Retained `#sortPillContainer`, `#sortFieldSelect`, and `#sortDirBtn` in the
+    DOM, synchronized 100% bidirectionally with column header clicks.
+  * 248 master tests, 3,000 fuzz simulations, and 27 backend tests passing.
+
+
+

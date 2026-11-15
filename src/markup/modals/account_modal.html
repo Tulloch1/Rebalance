@@ -1,0 +1,822 @@
+    <!-- Account & Security Modal Overlay -->
+    <div
+        class="modal-overlay"
+        id="accountModalOverlay"
+        onclick="handleAccountBackdropClick(event)">
+        <div
+            class="info-modal-card card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="accountModalTitle">
+            <!-- Account Modal Header -->
+            <div class="account-modal-header">
+                <div class="account-modal-title-group">
+                    <h3 id="accountModalTitle">Account &amp; Security</h3>
+                </div>
+                <button
+                    class="modal-close-btn"
+                    id="accountModalCloseBtn"
+                    title="Close (Esc)"
+                    onclick="closeAccountModal()"
+                    aria-label="Close account modal">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Segmented Tab Bar (When Logged Out) -->
+            <div class="account-tab-bar" id="accountTabBar" role="tablist">
+                <button
+                    class="account-tab active"
+                    id="tab-btn-acc-status"
+                    role="tab"
+                    aria-selected="true"
+                    onclick="switchAccountTab('status')">
+                    <span class="tab-title">Status / Guest</span>
+                </button>
+                <button
+                    class="account-tab"
+                    id="tab-btn-acc-signin"
+                    role="tab"
+                    aria-selected="false"
+                    onclick="switchAccountTab('signin')">
+                    <span class="tab-title">Sign In</span>
+                </button>
+                <button
+                    class="account-tab"
+                    id="tab-btn-acc-signup"
+                    role="tab"
+                    aria-selected="false"
+                    onclick="switchAccountTab('signup')">
+                    <span class="tab-title">Create Account</span>
+                </button>
+            </div>
+
+            <!-- Tab Panels Body -->
+            <div class="info-modal-body">
+                <!-- Status / Guest Pane -->
+                <div
+                    class="tab-pane active"
+                    id="tab-pane-acc-status"
+                    role="tabpanel">
+                    
+                    <div class="account-status-card">
+                        <div
+                            style="display: flex;
+                                justify-content: space-between;
+                                align-items: center;">
+                            <span
+                                style="font-size: 11px; font-weight: 700;
+                                    text-transform: uppercase;
+                                    letter-spacing: 0.05em;
+                                    color: var(--text-muted);"
+                            >
+                            Current Mode</span>
+                            <div
+                                style="display: flex; gap: 6px;
+                                    align-items: center; flex-wrap: wrap;
+                                    justify-content: flex-end;">
+                                <span
+                                    class="brand-tag"
+                                    id="accTierBadge"
+                                    style="display: none; margin: 0;
+                                        background: var(--accent-badge-bg);
+                                        border: none;
+                                        color: var(--accent);"
+                                >
+                                Free Plan</span>
+                                <span
+                                    class="brand-tag"
+                                    id="accSyncBadge"
+                                    style="margin: 0; font-size: 11px;"
+                                >
+                                Not Synced</span>
+                                <span
+                                    class="brand-tag"
+                                    id="accStatusBadge"
+                                    style="margin: 0;"
+                                >
+                                Stored Locally</span>
+                            </div>
+                        </div>
+                        <div
+                            id="accUserDisplay"
+                            style="font-size: 15px; font-weight: 600;
+                                color: var(--text-primary);"
+                        >
+                        Guest Mode (Browser Storage)</div>
+                        <p
+                            id="accStatusDesc"
+                            style="margin: 0; font-size: 13px;
+                                color: var(--text-secondary);
+                                line-height: 1.45;">
+                            Your portfolio data is stored locally in your
+                            browser. Create an account or sign in to save and
+                            sync your portfolio across all your devices
+                            securely.
+                        </p>
+
+                        <!-- Emergency Recovery Key Card -->
+                        <div
+                            id="recoveryKeyDisplayBox"
+                            style="display: none; margin-top: 6px;
+                                padding: 12px;
+                                background: var(--surface-card);
+                                border: 1px solid var(--accent-badge-border);
+                                border-radius: var(--radius-card);">
+                            <div
+                                style="display: flex;
+                                    justify-content: space-between;
+                                    align-items: center; margin-bottom: 6px;">
+                                <span
+                                    style="font-size: 11px; font-weight: 700;
+                                        color: var(--text-primary);
+                                        text-transform: uppercase;
+                                        letter-spacing: 0.04em;"
+                                >
+                                Emergency Recovery Key</span>
+                                <span
+                                    style="font-size: 10.5px;
+                                        color: var(--accent);
+                                        font-weight: 600;"
+                                >
+                                Saved</span>
+                            </div>
+                            <code
+                                id="recoveryKeyCode"
+                                style="display: block;
+                                    font-family: var(--font-mono);
+                                    font-size: 12px; color: var(--accent);
+                                    padding: 4px 0 8px 0;
+                                    word-break: break-all;
+                                    letter-spacing: 0.05em;"
+                            >
+                            </code>
+                            <div style="display: flex; gap: 8px;">
+                                <button
+                                    type="button"
+                                    class="btn-account-secondary"
+                                    style="flex: 1; padding: 6px 10px;
+                                        font-size: 11.5px;"
+                                    onclick="copyRecoveryKey()">
+                                    Copy Key
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn-account-secondary"
+                                    style="flex: 1; padding: 6px 10px;
+                                        font-size: 11.5px;"
+                                    onclick="downloadRecoveryKit()">
+                                    Download (.txt)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stay Signed In on this Device Toggle (When
+                             Authenticated) -->
+                        <div
+                            id="statusRememberMeRow"
+                            style="display: none; align-items: center;
+                                justify-content: space-between;
+                                margin-top: 10px; padding-top: 10px;
+                                border-top: 1px solid var(--border-subtle);">
+                            <div>
+                                <div
+                                    style="font-size: 12px; font-weight: 600;
+                                        color: var(--text-primary);"
+                                >
+                                Stay signed in on this device</div>
+                                <div
+                                    style="font-size: 11px;
+                                        color: var(--text-muted);"
+                                >
+                                Keep session active across browser
+                                restarts</div>
+                            </div>
+                            <label
+                                class="toggle-switch"
+                                for="statusRememberMeToggle"
+                                title="Toggle Stay Signed In">
+                                <input
+                                    type="checkbox"
+                                    id="statusRememberMeToggle"
+                                    onchange="
+                                        onToggleStatusRememberMe(this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div
+                        style="display: flex; flex-direction: column;
+                            gap: 10px;">
+                        <button
+                            type="button"
+                            class="btn-account-secondary"
+                            id="btnGenRecoveryKey"
+                            style="display: none; width: 100%;"
+                            onclick="handleGenerateRecoveryKey()">
+                            </rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4">
+                            </path>
+                            </svg>
+                            <rect
+                                x="3"
+                                y="11"
+                                width="18"
+                                height="11"
+                                rx="2"
+                                ry="2">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                            Generate Emergency Recovery Key
+                        </button>
+                        <input
+                            type="file"
+                            id="importBackupInput"
+                            accept=".json,.enc.json"
+                            style="display: none;"
+                            onchange="handleBackupFileSelect(event)">
+                        <div
+                            style="display: grid;
+                                grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button
+                                type="button"
+                                class="btn-account-secondary"
+                                id="btnExportBackup"
+                                onclick="exportEncryptedBackup()"
+                                title="Download an AES-256 encrypted JSON copy
+                                    of your portfolio">
+                                </path>
+                                <polyline points="7 10 12 15 17 10">
+                                </polyline>
+                                <line x1="12" y1="15" x2="12" y2="3">
+                                </line>
+                                </svg>
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5
+                                    a2 2 0 0 1-2-2v-4">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                Export Backup
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-account-secondary"
+                                id="btnImportBackup"
+                                onclick="
+                                    document.getElementById(
+                                        'importBackupInput').click()"
+                                title="Restore portfolio from an encrypted
+                                    JSON backup">
+                                </path>
+                                <polyline points="17 8 12 3 7 8">
+                                </polyline>
+                                <line x1="12" y1="3" x2="12" y2="15">
+                                </line>
+                                </svg>
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5
+                                    a2 2 0 0 1-2-2v-4">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                Import Backup
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            class="btn-account-danger"
+                            id="btnSignOut"
+                            style="display: none; width: 100%;"
+                            onclick="handleSignOut()">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4">
+                            </path>
+                            <polyline points="16 17 21 12 16 7">
+                            </polyline>
+                            <line x1="21" y1="12" x2="9" y2="12">
+                            </line>
+                            </svg>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sign In Pane -->
+                <div class="tab-pane" id="tab-pane-acc-signin" role="tabpanel">
+                    <h3>Sign In to Your Account</h3>
+                    <div class="account-notice">
+                        Zero-Knowledge Security: Decryption keys are derived in
+                        browser memory. Your master password is never sent
+                        anywhere in plaintext.
+                    </div>
+                    <form id="signInForm" onsubmit="handleSignInSubmit(event)">
+                        <div class="account-field-group">
+                            <label
+                                class="account-label"
+                                for="signInEmail"
+                            >
+                            Email Address</label>
+                            <input
+                                type="email"
+                                class="account-input"
+                                id="signInEmail"
+                                placeholder="you@example.com"
+                                autocomplete="username"
+                                required>
+                        </div>
+                        <div class="account-field-group">
+                            <label
+                                class="account-label"
+                                for="signInPassword"
+                            >
+                            Password</label>
+                            <input
+                                type="password"
+                                class="account-input"
+                                id="signInPassword"
+                                placeholder="••••••••••••"
+                                autocomplete="current-password"
+                                required>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: flex-end;
+                                margin-top: -6px; margin-bottom: 12px;">
+                            <button
+                                type="button"
+                                onclick="toggleRecoverySection()"
+                                id="btnForgotPass"
+                                style="background: none; border: none;
+                                    padding: 0; color: var(--accent);
+                                    font-size: 11.5px; cursor: pointer;
+                                    text-decoration: underline;">
+                                Forgot Password?
+                            </button>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center;
+                                gap: 8px; margin-top: -4px;
+                                margin-bottom: 12px;">
+                            <input
+                                type="checkbox"
+                                id="signInRememberMe"
+                                class="account-checkbox"
+                                checked
+                                style="accent-color: var(--accent);
+                                    cursor: pointer; width: 15px;
+                                    height: 15px;">
+                            <label
+                                for="signInRememberMe"
+                                style="font-size: 12px;
+                                    color: var(--text-secondary);
+                                    cursor: pointer; user-select: none;"
+                            >
+                            Keep me signed in on this device</label>
+                        </div>
+                        <div
+                            id="signInFeedback"
+                            class="auth-feedback"
+                            style="display: none; padding: 10px 14px;
+                                border-radius: var(--radius-card);
+                                font-size: 12px; margin-bottom: 12px;
+                                line-height: 1.45;"
+                        >
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn-account-primary"
+                            id="btnSignInSubmit">
+                            Sign In
+                        </button>
+
+                        <!-- Collapsible Emergency Recovery Section -->
+                        <div
+                            id="recoverySection"
+                            style="display: none; margin-top: 14px;
+                                padding-top: 14px;
+                                border-top: 1px dashed var(--border-subtle);">
+                            <div
+                                style="font-size: 12px; font-weight: 700;
+                                    color: var(--text-primary);
+                                    margin-bottom: 4px;"
+                            >
+                            Recover Account with Emergency Key</div>
+                            <p
+                                style="font-size: 11.5px;
+                                    color: var(--text-secondary);
+                                    margin: 0 0 10px 0; line-height: 1.4;">
+                                Enter your 24-character Emergency Recovery Key
+                                to reset your password and restore account
+                                access:
+                            </p>
+                            <div class="account-field-group">
+                                <label
+                                    class="account-label"
+                                    for="recoveryKeyInput"
+                                >
+                                Emergency Recovery Key</label>
+                                <input
+                                    type="text"
+                                    class="account-input"
+                                    id="recoveryKeyInput"
+                                    placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+                                    style="font-family: var(--font-mono);
+                                        letter-spacing: 0.04em;">
+                            </div>
+                            <div class="account-field-group">
+                                <label
+                                    class="account-label"
+                                    for="recoveryNewPassword"
+                                >
+                                New Password (min. 8 characters)</label>
+                                <input
+                                    type="password"
+                                    class="account-input"
+                                    id="recoveryNewPassword"
+                                    placeholder="••••••••••••"
+                                    minlength="8">
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-account-secondary"
+                                onclick="handleRecoverAccount()"
+                                style="width: 100%;">
+                                Reset Password with Key
+                            </button>
+
+                            <!-- Lost Recovery Key? Clean Slate Link -->
+                            <div style="text-align: center; margin-top: 12px;">
+                                <button
+                                    type="button"
+                                    id="btnToggleCleanSlate"
+                                    onclick="toggleCleanSlateSection()"
+                                    style="background: none; border: none;
+                                        padding: 0; color: var(--accent);
+                                        font-size: 11.5px; cursor: pointer;
+                                        text-decoration: underline;">
+                                    Lost Recovery Key? Reset via Email &amp;
+                                    Billing (Clean Slate)
+                                </button>
+                            </div>
+
+                            <!-- Dedicated Clean Slate Feedback Alert -->
+                            <div
+                                id="cleanSlateFeedback"
+                                class="auth-feedback"
+                                style="display: none; padding: 10px 14px;
+                                    border-radius: var(--radius-card);
+                                    font-size: 12px; margin-top: 10px;
+                                    margin-bottom: 2px; line-height: 1.45;"
+                            >
+                            </div>
+
+                            <!-- Clean Slate Account Reset Section (Option
+                                 B) -->
+                            <div
+                                id="cleanSlateSection"
+                                style="display: none; margin-top: 14px;
+                                    padding: 12px;
+                                    background: var(--surface-card);
+                                    border: 1px solid var(--danger-border);
+                                    border-radius: var(--radius-card);">
+                                <div
+                                    style="display: flex; align-items: center;
+                                        gap: 6px; margin-bottom: 6px;">
+                                    </path>
+                                    <line x1="12" y1="9" x2="12" y2="13">
+                                    </line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17">
+                                    </line>
+                                    </svg>
+                                    <path d="M10.29 3.86L1.82 18
+                                        a2 2 0 0 0 1.71 3h16.94
+                                        a2 2 0 0 0 1.71-3L13.71 3.86
+                                        a2 2 0 0 0-3.42 0z">
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--danger)"
+                                        stroke-width="2.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                    <span
+                                        style="font-size: 12px;
+                                            font-weight: 700;
+                                            color: var(--danger);
+                                            text-transform: uppercase;
+                                            letter-spacing: 0.04em;"
+                                    >
+                                    Clean Slate Reset</span>
+                                </div>
+                                <p
+                                    style="font-size: 11px;
+                                        color: var(--text-secondary);
+                                        margin: 0 0 10px 0; line-height: 1.4;">
+                                    Due to zero-knowledge encryption, your
+                                    portfolio cannot be decrypted without your
+                                    password or recovery key. A <strong>Clean
+                                    Slate Reset</strong> wipes unreadable vault
+                                    data while preserving your account and
+                                    active Pro subscription.
+                                </p>
+
+                                <!-- Step 1: Request Code -->
+                                <div id="cleanSlateStep1">
+                                    <div
+                                        class="account-field-group"
+                                        style="margin-bottom: 10px;">
+                                        <label
+                                            class="account-label"
+                                            for="cleanSlateEmail"
+                                        >
+                                        Account Email Address</label>
+                                        <input
+                                            type="email"
+                                            class="account-input"
+                                            id="cleanSlateEmail"
+                                            placeholder="you@example.com"
+                                            autocomplete="email">
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn-account-secondary"
+                                        id="btnSendResetCode"
+                                        onclick="handleRequestResetCode(false)"
+                                        style="width: 100%; font-size: 12px;">
+                                        Send 6-Digit Reset Code to Email
+                                    </button>
+                                </div>
+
+                                <!-- Step 2: Enter Code, Billing Challenge
+                                     (if Pro), and New Password -->
+                                <div
+                                    id="cleanSlateStep2"
+                                    style="display: none;">
+                                    <div
+                                        id="cleanSlateEmailNotice"
+                                        style="font-size: 11px;
+                                            color: var(--text-muted);
+                                            margin-bottom: 10px;
+                                            text-align: center; display: none;"
+                                    >
+                                    </div>
+                                    <div class="account-field-group">
+                                        <label
+                                            class="account-label"
+                                            for="cleanSlateCode"
+                                        >
+                                        6-Digit Verification Code</label>
+                                        <input
+                                            type="text"
+                                            class="account-input"
+                                            id="cleanSlateCode"
+                                            placeholder="123456"
+                                            maxlength="6"
+                                            style="
+                                                font-family: var(--font-mono);
+                                                letter-spacing: 0.15em;
+                                                font-size: 14px;
+                                                text-align: center;">
+                                    </div>
+
+                                    <!-- Pro Tier Billing Challenge (Option
+                                         B) -->
+                                    <div
+                                        id="cleanSlateBillingChallenge"
+                                        style="display: none;
+                                            background: var(--surface-input);
+                                            border: 1px solid
+                                                var(--accent-badge-border);
+                                            border-radius: var(--radius-card);
+                                            padding: 10px 14px;
+                                            margin-bottom: 12px;">
+                                        <label
+                                            class="account-label"
+                                            for="cleanSlateCardLast4"
+                                            style="color: var(--accent);
+                                                font-weight: 600;">
+                                            💳 Security Check: Last 4 Digits of
+                                            Card on File
+                                        </label>
+                                        <input
+                                            type="text"
+                                            class="account-input"
+                                            id="cleanSlateCardLast4"
+                                            placeholder="••••"
+                                            maxlength="4"
+                                            style="
+                                                font-family: var(--font-mono);
+                                                letter-spacing: 0.15em;
+                                                text-align: center;
+                                                margin-top: 4px;">
+                                        <span
+                                            style="font-size: 10.5px;
+                                                color: var(--text-muted);
+                                                display: block;
+                                                margin-top: 4px;">
+                                            Required to verify account ownership
+                                            and protect your Pro subscription.
+                                            Max 3 attempts.
+                                        </span>
+                                    </div>
+
+                                    <div class="account-field-group">
+                                        <label
+                                            class="account-label"
+                                            for="cleanSlateNewPassword"
+                                        >
+                                        New Password (min. 8 chars)</label>
+                                        <input
+                                            type="password"
+                                            class="account-input"
+                                            id="cleanSlateNewPassword"
+                                            placeholder="••••••••••••"
+                                            minlength="8">
+                                    </div>
+
+                                    <div class="account-field-group">
+                                        <label
+                                            class="account-label"
+                                            for="cleanSlateConfirmPassword"
+                                        >
+                                        Confirm New Password</label>
+                                        <input
+                                            type="password"
+                                            class="account-input"
+                                            id="cleanSlateConfirmPassword"
+                                            placeholder="••••••••••••"
+                                            minlength="8">
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="btn-account-danger"
+                                        id="btnExecuteCleanSlate"
+                                        onclick="handleExecuteCleanSlate()"
+                                        style="width: 100%; margin-top: 4px;">
+                                        Wipe Vault &amp; Reset Password
+                                    </button>
+
+                                    <div
+                                        style="display: flex;
+                                            justify-content: center;
+                                            align-items: center; gap: 8px;
+                                            margin-top: 10px;
+                                            text-align: center;">
+                                        <button
+                                            type="button"
+                                            id="btnResendResetCode"
+                                            onclick="
+                                                handleRequestResetCode(true)"
+                                            style="background: none;
+                                                border: none; padding: 0;
+                                                color: var(--accent);
+                                                font-size: 11.5px;
+                                                cursor: pointer;
+                                                text-decoration: underline;">
+                                            Resend Code
+                                        </button>
+                                        <span
+                                            id="cleanSlateCooldown"
+                                            style="font-size: 11px;
+                                                color: var(--text-muted);
+                                                display: none;"
+                                        >
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Create Account Pane -->
+                <div class="tab-pane" id="tab-pane-acc-signup" role="tabpanel">
+                    <h3>Create an Account</h3>
+                    <div class="account-notice">
+                        Client-side encrypted: your portfolio is protected with
+                        PBKDF2 + AES-256. Lost passwords cannot be reset without
+                        an Emergency Recovery Key.
+                    </div>
+                    <form id="signUpForm" onsubmit="handleSignUpSubmit(event)">
+                        <div class="account-field-group">
+                            <label
+                                class="account-label"
+                                for="signUpEmail"
+                            >
+                            Email Address</label>
+                            <input
+                                type="email"
+                                class="account-input"
+                                id="signUpEmail"
+                                placeholder="you@example.com"
+                                autocomplete="username"
+                                required>
+                        </div>
+                        <div class="account-field-group">
+                            <label
+                                class="account-label"
+                                for="signUpPassword"
+                            >
+                            Password (min. 8 characters)</label>
+                            <input
+                                type="password"
+                                class="account-input"
+                                id="signUpPassword"
+                                placeholder="••••••••••••"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+                        </div>
+                        <div class="account-field-group">
+                            <label
+                                class="account-label"
+                                for="signUpConfirmPassword"
+                            >
+                            Confirm Password</label>
+                            <input
+                                type="password"
+                                class="account-input"
+                                id="signUpConfirmPassword"
+                                placeholder="••••••••••••"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center;
+                                gap: 8px; margin-top: 2px;
+                                margin-bottom: 12px;">
+                            <input
+                                type="checkbox"
+                                id="signUpRememberMe"
+                                class="account-checkbox"
+                                checked
+                                style="accent-color: var(--accent);
+                                    cursor: pointer; width: 15px;
+                                    height: 15px;">
+                            <label
+                                for="signUpRememberMe"
+                                style="font-size: 12px;
+                                    color: var(--text-secondary);
+                                    cursor: pointer; user-select: none;"
+                            >
+                            Keep me signed in on this device</label>
+                        </div>
+                        <div
+                            id="signUpFeedback"
+                            class="auth-feedback"
+                            style="display: none; padding: 10px 14px;
+                                border-radius: var(--radius-card);
+                                font-size: 12px; margin-bottom: 12px;
+                                line-height: 1.45;"
+                        >
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn-account-primary"
+                            id="btnSignUpSubmit">
+                            Create Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>

@@ -30,6 +30,21 @@ these tropes destroy user trust and willingness to pay.
     (`box-shadow: 0 0 12px var(--accent-glow)`).
   * Ban dark-mode-only exclusivity. A first-class, high-contrast Light Mode is
     mandatory for serious self-directed investors.
+* **No AI Design Slop & Trendy Tropes:**
+  * Ban divider abuse: do not divide every element with hairline borders. Group
+    related financial metrics using consistent spatial whitespace (4px/8px grid)
+    rather than stacking 1px horizontal and vertical borders everywhere.
+  * Ban negative kerning (`letter-spacing: -0.04em` to `-0.06em`) on body text
+    or tight headings. It degrades legibility on high-DPI displays.
+  * Ban random italicized buzzwords or decorative cursive in headings.
+  * Ban fashionable editorial serif fonts (e.g. Instrument Serif) on analytical
+    dashboards. Use clean, high-performance grotesque sans or system fonts.
+  * Ban gradient blob backgrounds, purple aurora blurs, and mesh gradients.
+  * Ban floating 3D glossy spheres, glassmorphic cards with extreme backdrop
+    blurs, and unnecessary bento grids for simple linear workflows.
+  * Ban 3-word buzzword headlines ("Precision. Growth. Simplified.") that
+    convey zero functional meaning. Every headline must state the concrete
+    user utility.
 * **No Fidget-Spinner Micro-Animations:**
   * Ban spinning gear icons (`rotate(45deg)` on hover), tilting info buttons
     (`rotate(15deg)`), and bouncing transforms (`scale(1.05)`).
@@ -61,7 +76,7 @@ these tropes destroy user trust and willingness to pay.
 
 ---
 
-## 2. Institutional Design System & Token Architecture
+## 2. Institutional Design System & Mathematical Geometry
 
 Institutional tools (Linear, Wealthfront, Stripe Dashboard, FactSet) project
 restraint, legibility, and mathematical rigor.
@@ -74,17 +89,40 @@ restraint, legibility, and mathematical rigor.
   * Hairline Borders: Crisp `1px solid rgba(255, 255, 255, 0.08)`.
   * Primary Accent: Institutional emerald (`#10B981` / `#059669`) or disciplined
     slate-blue (`#2563EB`). Calm, authoritative, and legible.
-  * Elevation: Sharp, flat 1px borders with tight, subtle drop-shadows
-    (`0 4px 12px rgba(0, 0, 0, 0.2)`). Zero neon blur glows.
 * **Light Mode Palette (First-Class Citizen):**
   * Primary Base: `#F8F9FA` / `#F4F5F7`.
   * Card Surfaces: Pure `#FFFFFF`.
   * Hairline Borders: Crisp `1px solid #E2E8F0` / `#CBD5E1`.
   * High-Contrast Text: Deep slate `#0F172A` (headers) and `#334155` (body).
 
-### B. Typography & Number Alignment Standards
+### B. Concentric Corners Mathematical Invariant
+When nesting a rounded child element inside a rounded parent container (e.g.
+an input field inside a card, or a badge inside a button), the corner radii
+must satisfy the concentric curvature formula:
+
+$$
+R_{\text{inner}} = \max\left(0, R_{\text{outer}} - P\right)
+$$
+
+* **Rule Violation:** If outer card radius is `12px` and padding is `8px`, an
+  inner element with `12px` radius creates visually disjointed, bulging corners.
+  Its radius must be mathematically clamped to
+  $12\text{px} - 8\text{px} = 4\text{px}$.
+* **Flat Child Threshold:** If $\text{Padding} \ge R_{\text{outer}}$,
+  the inner child element's corners must be square
+  (`border-radius: 0;` or `2px`).
+
+### C. Ambient Shadow & Elevation Physics
+* Ban harsh, pitch-black drop shadows (`rgba(0, 0, 0, 0.8)`).
+* Use multi-layered ambient shadows tinted subtly by the background surface:
+  * Layer 1 (Direct Key Light): `0 1px 2px rgba(0, 0, 0, 0.06)`
+  * Layer 2 (Ambient Occlusion): `0 4px 12px rgba(0, 0, 0, 0.12)`
+* In dark mode, favor 1px subtle surface borders (`rgba(255, 255, 255, 0.07)`)
+  over blurry drop shadows to establish visual hierarchy.
+
+### D. Typography, Optical Alignment & Number Standards
 * **Dual-Font Role Separation:**
-  * **System / UI Font:** Crisp sans-serif (Plus Jakarta Sans, Inter, or Geist)
+  * **System / UI Font:** Crisp sans-serif (Plus Jakarta Sans, Inter, Geist)
     for labels, section headers, instructions, and navigation.
   * **Numeric / Data Font:** High-legibility monospace (JetBrains Mono) for all
     financial values, share prices, quantities, target weights, and ticker tags.
@@ -96,6 +134,19 @@ restraint, legibility, and mathematical rigor.
   * Monetary numbers, prices, and weights must be **right-aligned**.
   * Tickers and descriptions must be **left-aligned**.
   * Status badges and row indices must be **centered**.
+* **Optical Alignment:**
+  * Asymmetric icons (e.g. play triangles, directional chevrons) must be
+    optically adjusted by 1px–2px rather than relying solely on geometric
+    bounding boxes.
+  * Form inputs must feature a crisp, high-contrast focus ring
+    (`outline: 2px solid var(--accent); outline-offset: 1px;`).
+
+### E. Discrete OTP & Recovery Input Ergonomics
+* When collecting multi-digit verification codes (e.g. 6-digit Clean Slate OTP):
+  * Render discrete, borderless digit tiles with clear active focus outlines.
+  * Provide automatic cursor advancement on digit input.
+  * Support full string paste (`Ctrl+V` / `Cmd+V`) distributing chars to slots.
+  * Trigger automated submission upon entry of the final digit.
 
 ---
 
@@ -175,6 +226,6 @@ When implementing front-end refactors under this skill:
    must be mirrored byte-for-byte to
    `c:\Users\willi\Desktop\Rebalancing\index.html` and verified
    with `fc.exe /b`.
-5. **Deterministic Testing:** Run `node tests/run_all.js` before completing any
-   task. All 239 tests and 3,000 fuzz simulations must pass.
-
+5. **Deterministic Testing:** Run `node tests/run_all.js` before completing
+   any task. All 257+ master tests, 3,000 fuzz simulations, and 28 Cloudflare
+   backend tests must pass.

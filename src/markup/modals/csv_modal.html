@@ -1,0 +1,245 @@
+    <!-- CSV Import Modal Overlay -->
+    <div
+        class="modal-overlay"
+        id="csvModalOverlay"
+        onclick="handleCsvBackdropClick(event)">
+        <div
+            class="csv-modal-card card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="csvModalTitle">
+            <div class="csv-modal-header">
+                <h3
+                    class="csv-modal-title"
+                    id="csvModalTitle"
+                >
+                Upload Portfolio CSV / Excel</h3>
+                <button
+                    type="button"
+                    class="modal-close-btn"
+                    id="csvModalCloseBtn"
+                    title="Close (Esc)"
+                    onclick="closeCsvModal()"
+                    aria-label="Close CSV upload modal">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Broker / CSV Format Selector -->
+            <div class="csv-select-group">
+                <div class="csv-select-header-row">
+                    <label
+                        for="csvFormatSelect"
+                        class="csv-label"
+                    >
+                    Format / Broker</label>
+                    <a
+                        href="javascript:void(0)"
+                        id="csvTemplateLink"
+                        class="csv-template-link"
+                        onclick="downloadCsvTemplate(event)"
+                        style="display: none;"
+                        title="Download sample CSV template">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="13"
+                            height="13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                            ></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span
+                            id="csvTemplateLinkText"
+                        >
+                        Download Template (.csv)</span>
+                    </a>
+                </div>
+                <select
+                    id="csvFormatSelect"
+                    class="setting-select"
+                    onchange="onCsvFormatChange(this.value)">
+                    <!-- Populated dynamically by BrokerRegistry -->
+                </select>
+            </div>
+
+            <!-- Outlook-style Drag & Drop Zone -->
+            <div
+                class="csv-drop-zone"
+                id="csvDropZone"
+                onclick="triggerCsvFileInput(event)"
+                ondragover="handleCsvDragOver(event)"
+                ondragleave="handleCsvDragLeave(event)"
+                ondrop="handleCsvDrop(event)">
+                <input
+                    type="file"
+                    id="csvFileInput"
+                    accept=".csv,text/csv,.xlsx,.xlsm,.xls,.pdf,
+                        application/vnd.openxmlformats-
+                            officedocument.spreadsheetml.sheet,
+                        application/vnd.ms-excel,application/pdf"
+                    style="display:none;"
+                    onchange="handleCsvFileChange(event)">
+                
+                <div id="csvDropIdleState" class="csv-drop-idle">
+                    <div class="csv-drop-icon">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M21.44 11.05l-9.19 9.19
+                                a6 6 0 0 1-8.49-8.49l9.19-9.19
+                                a4 4 0 0 1 5.66 5.66l-9.2 9.19
+                                a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                    </div>
+                    <div
+                        class="csv-drop-main-text"
+                    >
+                    Drag &amp; drop your CSV, Excel, or PDF file here</div>
+                    <div
+                        class="csv-drop-sub-text"
+                    >
+                    or <span class="csv-browse-link">browse files</span> from
+                    your device</div>
+                </div>
+
+                <div
+                    id="csvDropActiveState"
+                    class="csv-drop-active"
+                    style="display:none;">
+                    <div class="csv-file-info-row">
+                        <div class="csv-file-icon">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16
+                                    a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="csv-file-details">
+                            <div
+                                id="csvFileName"
+                                class="csv-file-name"
+                            >
+                            holdings.csv</div>
+                            <div
+                                id="csvFileSize"
+                                class="csv-file-size"
+                            >
+                            0 B</div>
+                        </div>
+                        <button
+                            type="button"
+                            class="csv-file-remove-btn"
+                            onclick="removeSelectedCsv(event)"
+                            title="Choose another file"
+                        >
+                        &times;</button>
+                    </div>
+                    <div id="csvHoldingBadge" class="csv-holding-badge">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="13"
+                            height="13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span
+                            id="csvHoldingCountText"
+                        >
+                        0 holdings ready to import</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supported formats note -->
+            <div
+                class="csv-supported-formats"
+                id="csvSupportedFormats"
+            >
+            File formats supported: .csv .xlsx .xlsm .xls .pdf</div>
+
+            <!-- Error Banner -->
+            <div
+                id="csvErrorBanner"
+                class="csv-error-banner"
+                style="display: none;"
+            >
+            </div>
+
+            <!-- Guide Section (Changes dynamically with selected format) -->
+            <div class="csv-guide-box">
+                <div class="csv-guide-header">Guide</div>
+                <div id="csvGuideContent" class="csv-guide-content">
+                    <!-- Populated dynamically by active adapter -->
+                </div>
+            </div>
+
+            <!-- Strategy / Ledger Note (Visible when transaction-strategy
+                 formats are selected) -->
+            <div
+                id="csvStrategyNote"
+                style="display: none; margin-top: 10px; padding: 10px 14px;
+                    background: var(--accent-badge-bg);
+                    border: 1px solid var(--accent-badge-border);
+                    border-radius: var(--radius-card); font-size: 0.8rem;
+                    color: var(--accent); line-height: 1.45;">
+                💡 <strong>Note on Share Prices:</strong> This format calculates
+                holdings from transaction history and pre-fills share prices
+                from your latest transaction execution price. We recommend
+                checking and updating share prices to current market rates for
+                the most accurate rebalance.
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="csv-modal-actions">
+                <button
+                    type="button"
+                    class="btn btn-calc"
+                    id="btnImportCsv"
+                    onclick="executeCsvImport()"
+                    disabled>
+                    Import Holdings
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>

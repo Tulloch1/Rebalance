@@ -1,0 +1,112 @@
+        /* =================================================================
+           SUB-SYSTEM 1: CSS DESIGN SYSTEM & THEME ENGINE
+           - Design tokens, CSS variables, Dark & Light theme definitions
+           - Layout, Typography, Modal overlays, Drag-and-drop zones,
+             Responsive CSS
+           ================================================================= */
+
+        :root[data-theme="dark"] {
+            --bg-base: #0F1115;
+            --surface-card: #181B20;
+            --surface-elevated: #1F232B;
+            --surface-input: #121418;
+            
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --border-focus: #10B981;
+            
+            --text-primary: #F4F5F7;
+            --text-secondary: #8E95A2;
+            --text-muted: #575E6A;
+            
+            --primary: #10B981;
+            --accent: #10B981;
+            --accent-hover: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.10);
+            --accent-badge-bg: rgba(16, 185, 129, 0.12);
+            --accent-badge-border: transparent;
+            --accent-on-text: #FFFFFF;
+            
+            --danger: #EF4444;
+            --danger-bg: rgba(239, 68, 68, 0.10);
+            --danger-border: transparent;
+            
+            --warning: #F59E0B;
+            --warning-bg: rgba(245, 158, 11, 0.10);
+            --warning-border: transparent;
+
+            --track-bg: rgba(255, 255, 255, 0.06);
+            --card-shadow:
+                0 4px 16px rgba(0, 0, 0, 0.25),
+                0 1px 2px rgba(255, 255, 255, 0.02) inset;
+        }
+
+        :root[data-theme="light"] {
+            --bg-base: #F8F9FA;
+            --surface-card: #FFFFFF;
+            --surface-elevated: #F1F3F5;
+            --surface-input: #F8F9FA;
+            
+            --border-subtle: #E2E8F0;
+            --border-hover: #CBD5E1;
+            --border-focus: #059669;
+            
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            
+            --primary: #059669;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-glow: rgba(5, 150, 105, 0.10);
+            --accent-badge-bg: rgba(5, 150, 105, 0.10);
+            --accent-badge-border: transparent;
+            --accent-on-text: #FFFFFF;
+            
+            --danger: #DC2626;
+            --danger-bg: rgba(220, 38, 38, 0.08);
+            --danger-border: transparent;
+            
+            --warning: #D97706;
+            --warning-bg: rgba(217, 119, 6, 0.08);
+            --warning-border: transparent;
+
+            --track-bg: rgba(0, 0, 0, 0.06);
+            --card-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.05),
+                0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        :root {
+            --radius-outer: 8px;
+            --radius-card: 8px;
+            --radius-input: 6px;
+            --radius-btn: 6px;
+            --radius-sm: 6px;
+            --radius-pill: 9999px;
+            
+            --font-sans: 'Plus Jakarta Sans', -apple-system,
+                BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            /* Institutional Categorical Chart Palette */
+            --chart-c1: #3B82F6;
+            --chart-c2: #10B981;
+            --chart-c3: #F59E0B;
+            --chart-c4: #8B5CF6;
+            --chart-c5: #06B6D4;
+            --chart-c6: #EC4899;
+            --chart-c7: #6366F1;
+            --chart-c8: #14B8A6;
+            --chart-c9: #F97316;
+            --chart-c10: #64748B;
+            --chart-c11: #84CC16;
+            --chart-c12: #A855F7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }

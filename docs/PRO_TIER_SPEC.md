@@ -26,15 +26,16 @@ complete, privacy-respecting, and exceptionally useful on its own.
 
 | Feature | Free | Pro | Rationale |
 | :--- | :---: | :---: | :--- |
-| **Math Engine** | **Full** | **Full** | Pure client math; builds trust. |
+| **Math Engine** | Full | Full | Pure client math; builds trust. |
 | **Input Modes** | Both | Both | Whole rounding & fractional division. |
-| **Rebalance Types** | Both | Both | Core rebalance is unrestricted. |
-| **Client Privacy** | PBKDF2/AES | PBKDF2/AES | Fundamental human right. |
+| **Rebalance** | Both | Both | Core rebalance is unrestricted. |
+| **Privacy** | PBKDF2/AES | PBKDF2/AES | Zero-knowledge security standard. |
 | **Portfolios** | 1 | Unlimited | Multi-portfolio isolation. |
 | **Holdings** | Up to 8 | Unlimited | Simple vs complex portfolios. |
-| **Market Data** | Manual | Live Feeds | External API costs require sub. |
-| **Monitoring** | Manual | Daily Crons | Daily worker crons & email alerts. |
-| **Cloud Sync** | 1 Device | Multi-Device | Cross-device encrypted sync. |
+| **Prices** | Core ETFs | Core + Manual | Free quotes build user trust. |
+| **Drift Radar** | Manual | Daily 5 PM | Automated email alerts on drift. |
+| **Cloud Sync** | 1 Portfolio | Unlimited | Syncs across all devices cleanly. |
+| **Household** | None | Consolidated | Bird's-eye aggregated allocation. |
 
 ---
 

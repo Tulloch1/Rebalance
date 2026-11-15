@@ -1,0 +1,79 @@
+        <!-- Allocation Donut Visualizer Card -->
+        <div id="visualizerSection" class="visualizer-section card">
+            <div class="visualizer-header">
+                <div>
+                    <span class="visualizer-title">Allocation Drift</span>
+                </div>
+                <div>
+                    <span class="visualizer-subtitle">Current vs Target</span>
+                </div>
+            </div>
+
+            <div class="donut-charts-row" id="donutChartsRow">
+                <!-- Before (Current) Donut -->
+                <div class="donut-card">
+                    <span class="donut-title-badge">Current</span>
+                    <div class="donut-stage">
+                        <svg
+                            id="donutBeforeSvg"
+                            class="donut-svg"
+                            viewBox="0 0 160 160"
+                            aria-label="Current Portfolio Allocation Chart"
+                        ></svg>
+                        <div class="donut-center-metric">
+                            <span class="donut-center-sub">Initial</span>
+                            <span
+                                class="donut-center-val"
+                                id="donutBeforeVal"
+                            >$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Directional Flow Indicator -->
+                <div class="donut-flow-indicator" aria-hidden="true">
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+
+                <!-- After (Rebalanced) Donut -->
+                <div class="donut-card">
+                    <span class="donut-title-badge">Target</span>
+                    <div class="donut-stage">
+                        <svg
+                            id="donutAfterSvg"
+                            class="donut-svg"
+                            viewBox="0 0 160 160"
+                            aria-label="Target Rebalanced Allocation Chart"
+                        ></svg>
+                        <div class="donut-center-metric">
+                            <span class="donut-center-sub">Rebalanced</span>
+                            <span
+                                class="donut-center-val"
+                                id="donutAfterVal"
+                            >$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabular Interactive Tooltip Banner -->
+            <div id="donutTooltip" class="donut-tooltip-banner">
+                <div class="donut-tooltip-info" id="donutTooltipInfo">
+                    <span>Hover or tap a slice to inspect drift</span>
+                </div>
+            </div>
+
+            <!-- Compact Legend -->
+            <div id="donutLegend" class="donut-legend"></div>
+        </div>

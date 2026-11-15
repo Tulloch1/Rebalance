@@ -1,0 +1,240 @@
+                <!-- Main Form Card -->
+                <div class="card">
+            
+            <!-- Deposit Well -->
+            <div class="deposit-well">
+                <div class="deposit-label-wrap">
+                    <label for="deposit">Deposit/ Withdraw Capital</label>
+                    <span>Funds available to allocate, enter negative value for
+                    withdrawal</span>
+                </div>
+                <div class="deposit-input-wrapper">
+                    <span class="deposit-currency">$</span>
+                    <input
+                        type="number"
+                        step="any"
+                        class="deposit-input"
+                        id="deposit"
+                        placeholder="0.00"
+                        autocomplete="off"
+                        oninput="onDepositInput(); saveFormData()">
+                </div>
+            </div>
+
+            <!-- Complete Rebalance Mode Switcher -->
+            <div class="mode-toggle-well">
+                <div class="mode-toggle-info">
+                    <span class="mode-toggle-title">Complete Rebalance</span>
+                    <span
+                        class="mode-toggle-sub"
+                    >
+                    Sell down overweight holdings to reach exact target
+                    weights</span>
+                </div>
+                <label
+                    class="toggle-switch"
+                    for="completeRebalance"
+                    title="Toggle Complete Rebalance">
+                    <input
+                        type="checkbox"
+                        id="completeRebalance"
+                        onchange="onToggleCompleteRebalance()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <!-- Holdings Section -->
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <span class="section-title">Portfolio Holdings</span>
+                    <button
+                        type="button"
+                        class="csv-upload-btn"
+                        id="csvUploadBtn"
+                        title="Upload Portfolio CSV or Excel"
+                        onclick="openCsvModal()"
+                        aria-label="Upload Portfolio CSV or Excel">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                            ></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Right-anchored Minimum Transaction Input -->
+                <div class="min-buy-container">
+                    <div class="min-buy-well" id="minBuyWell">
+                        <label for="minBuy">Minimum Transaction</label>
+                        <div class="min-buy-input-wrapper">
+                            <span class="min-buy-currency">$</span>
+                            <input
+                                type="number"
+                                step="any"
+                                min="0"
+                                class="min-buy-input"
+                                id="minBuy"
+                                placeholder="0"
+                                value="0"
+                                autocomplete="off"
+                                onkeydown="preventNegativeInput(event)"
+                                oninput="onMinBuyInput(); saveFormData()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-headers" id="tableHeaders">
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('none')"
+                    onkeydown="onHeaderSortKeyDown(event, 'none')"
+                    title="Reset to original order"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">#</span>
+                </div>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('alpha')"
+                    onkeydown="onHeaderSortKeyDown(event, 'alpha')"
+                    title="Sort alphabetically"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">Asset</span>
+                </div>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('value')"
+                    onkeydown="onHeaderSortKeyDown(event, 'value')"
+                    title="Sort by current value"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">Current Value</span>
+                </div>
+                <div
+                    class="header-sortable"
+                    onclick="onHeaderSortClick('target')"
+                    onkeydown="onHeaderSortKeyDown(event, 'target')"
+                    title="Sort by target weight"
+                    role="button"
+                    tabindex="0">
+                    <span class="header-col-label">Target</span>
+                </div>
+                <div class="th-action-col">
+                    <div class="sort-header-cell">
+                        <div
+                            class="sort-pill-container"
+                            id="sortPillContainer"
+                            title="Sort holdings">
+                            <select
+                                id="sortFieldSelect"
+                                class="sort-select"
+                                onchange="onSortFieldChange(this.value)"
+                                aria-label="Sort holdings by">
+                                <option value="none">--sort by--</option>
+                                <option value="alpha">Alphabetical</option>
+                                <option value="target">Target Weight</option>
+                                <option value="value">Value</option>
+                            </select>
+                            <button
+                                type="button"
+                                id="sortDirBtn"
+                                class="sort-dir-btn disabled"
+                                onclick="onToggleSortDirection()"
+                                title="Select a variable to sort"
+                                disabled
+                                aria-label="Toggle sort direction">
+                                <svg
+                                    viewBox="0 0 10 10"
+                                    width="8"
+                                    height="8"
+                                    aria-hidden="true">
+                                    <polygon points="1,3 9,3 5,8"
+                                        fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="portfolioContainer" class="holdings-list">
+                <!-- Holding rows injected dynamically -->
+            </div>
+
+            <!-- Target Weight Table Footer Bar -->
+            <div class="weight-meter-wrap">
+                <div class="weight-meter-content">
+                    <span class="weight-meter-title">Target Weight Total</span>
+                    <div class="weight-meter-label" id="meterLabel">
+                        Target Sum: <span>0%</span> / 100%
+                    </div>
+                </div>
+                <div class="weight-meter-bar-bg">
+                    <div
+                        id="meterFill"
+                        class="weight-meter-bar-fill"
+                        style="width: 0%;"
+                    ></div>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="error-banner"></div>
+
+            <!-- Action Bar -->
+            <div class="actions-bar">
+                <div class="btn-left-group">
+                    <button class="btn btn-add" onclick="addHolding()">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Add Asset
+                    </button>
+                    <button
+                        class="btn btn-reset"
+                        onclick="resetPage()"
+                    >
+                    Reset</button>
+                </div>
+
+                <div class="calc-btn-container">
+                    <button
+                        class="btn btn-calc"
+                        id="btnCalc"
+                        onclick="calculateRebalance()">
+                        <span id="btnCalcText">Calculate Allocation</span>
+                        <svg
+                            id="btnCalcIcon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                    <span
+                        class="calc-error-sub"
+                        id="calcNotice"
+                        style="display: none;"
+                    >
+                    Please enter a deposit/withdrawal amount</span>
+                </div>
+            </div>
+        </div>

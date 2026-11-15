@@ -107,6 +107,7 @@ function createTestEnv() {
         DataView,
         Response: typeof Response !== 'undefined' ? Response : undefined,
         DecompressionStream: typeof DecompressionStream !== 'undefined' ? DecompressionStream : undefined,
+        process: typeof process !== 'undefined' ? process : undefined,
         Buffer: typeof Buffer !== 'undefined' ? Buffer : undefined,
         require: typeof require !== 'undefined' ? require : undefined,
         btoa,
@@ -267,6 +268,8 @@ function createTestEnv() {
         renderRows: sandbox.renderRows,
         onSortFieldChange: sandbox.onSortFieldChange,
         onToggleSortDirection: sandbox.onToggleSortDirection,
+        onHeaderSortClick: sandbox.onHeaderSortClick,
+        onHeaderSortKeyDown: sandbox.onHeaderSortKeyDown,
         initBrandConfig: sandbox.initBrandConfig,
         initFeedbackConfig: sandbox.initFeedbackConfig,
         getAppConfig: sandbox.getAppConfig,
@@ -303,7 +306,8 @@ function createTestEnv() {
             getOrCreateElement("completeRebalance").checked = Boolean(complete);
             if (typeof sandbox.clearError === "function") {
                 sandbox.clearError();
-            } else {
+            }
+            if (typeof sandbox.updateMinBuyState === "function") {
                 sandbox.updateMinBuyState();
             }
         },

@@ -1,0 +1,167 @@
+    <div class="workspace-right">
+                <!-- Desktop Results Placeholder -->
+                <div id="resultsPlaceholder" class="results-placeholder card">
+                    <div class="placeholder-icon">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="28"
+                            height="28"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                    </div>
+                    <div class="placeholder-title">
+                        Rebalance Target Analytics
+                    </div>
+                    <div class="placeholder-desc">
+                        Enter your portfolio holdings and capital, then click
+                        Calculate to generate allocation targets and broker
+                        order tickets.
+                    </div>
+                </div>
+
+                <!-- Modern Result Dashboard -->
+                <div id="resultsSection" class="results-section card">
+                    
+                    <div class="section-header">
+                        <span class="section-title">Rebalance Breakdown</span>
+                    </div>
+
+                    <!-- Stat Grid -->
+                    <div class="stat-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">Initial Value</span>
+                            <span
+                                class="stat-value"
+                                id="statInitial"
+                            >$0.00</span>
+                        </div>
+                        <div class="stat-box">
+                            <span
+                                class="stat-label"
+                                id="statDepositLabel"
+                            >Deposit</span>
+                            <span
+                                class="stat-value"
+                                id="statDeposit"
+                            >$0.00</span>
+                        </div>
+                        <div class="stat-box highlight">
+                            <span class="stat-label">New Total Value</span>
+                            <span
+                                class="stat-value"
+                                id="statNewTotal"
+                            >$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Threshold Warning (Low Deposit) -->
+                    <div id="thresholdWarning" class="threshold-warning">
+                        <!-- Dynamically populated with minBuy amount -->
+                    </div>
+
+                    <!-- Proportional Normalization Notice (weights < 100%) -->
+                    <div id="normNotice" class="norm-notice">
+                        <!-- Populated with normalization summary -->
+                    </div>
+
+                    <!-- Dynamic Allocation List with Comparative Bars -->
+                    <div id="allocationList" class="allocation-list">
+                        <!-- Allocation items injected dynamically -->
+                    </div>
+
+                    <!-- Status Pills -->
+                    <div class="info-pill-container">
+                        <div class="info-pill" id="pillUnderweight">
+                            <span>Most Underweight:</span> <strong
+                            id="valUnderweight">-</strong>
+                        </div>
+                        <div class="info-pill" id="pillOverweight">
+                            <span>Most Overweight:</span> <strong
+                            id="valOverweight">-</strong>
+                        </div>
+                        <div class="info-pill" id="pillBalanced">
+                            <span>-</span>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Broker Order Ticket Slip -->
+                    <div class="terminal-accordion">
+                        <button class="terminal-toggle"
+                            onclick="toggleTerminal()">
+                            <span>Broker Order Ticket Slip</span>
+                            <span id="toggleIcon">▼ View</span>
+                        </button>
+                        <div id="terminalContent" class="terminal-content">
+                            <button
+                                class="btn-copy-raw"
+                                id="btnCopyRaw"
+                                onclick="copyOutput()"
+                            >
+                            Copy Ticket</button>
+                            <pre id="outputArea"></pre>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <!-- Feedback Footer -->
+        <footer class="feedback-footer">
+            <div>
+                <span>Have feedback? Please send any thoughts or bugs you find
+                to </span>
+                <span
+                    class="email-copy-btn"
+                    onclick="copyFeedbackEmail(event)"
+                    title="Click to copy email">
+                    <span
+                        id="feedbackEmail"
+                    >
+                    support@rebalanceapp.com</span>
+                    <span class="email-copy-icon">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="13"
+                            height="13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect
+                                x="9"
+                                y="9"
+                                width="13"
+                                height="13"
+                                rx="2"
+                                ry="2"
+                            >
+                            </rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9
+                                a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </span>
+                    <span class="email-toast" id="emailToast">Copied!</span>
+                </span>
+            </div>
+            <div class="footer-disclaimer-note">
+                <span>Rebalance is a portfolio calculation tool for
+                informational purposes only and does not provide financial
+                advice.</span>
+                <span class="footer-disclaimer-separator">&bull;</span>
+                <button
+                    type="button"
+                    class="footer-disclaimer-link"
+                    onclick="openInfoModal('disclaimers')"
+                >
+                Disclaimers</button>
+            </div>
+        </footer>

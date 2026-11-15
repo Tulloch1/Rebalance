@@ -77,7 +77,7 @@
   7. **Dual-Tier Session Persistence & UI Theming:**
      * "Stay signed in on this device" persistent authentication in
        `localStorage` vs ephemeral single-tab session in `sessionStorage`.
-     * Styled checkbox accents using native CSS `--accent` (#24dba1) mint green.
+     * Styled checkbox accents using native CSS `--accent` (#10B981) emerald.
   8. **Rebalancing Engines:**
      * **Cash Injection:** Buys only, prioritizing underweight holdings,
        respecting `minBuy`.
@@ -105,6 +105,45 @@
       * Every line of code across `index.html`, `config.js`,
         `backend/src/index.js`, and `backend/schema.sql` is strictly $\le 80$
         characters.
+  13. **Universal Borderless Surface Hierarchy (Betashares Direct Paradigm):**
+      * Strict anti-vibe-coding elevation model removing hairline borders and
+        glow halos across cards, wells, rows, stat boxes, and ticker pills.
+      * Surfaces communicate depth purely through disciplined background tones
+        (`var(--surface-input)` on `var(--surface-card)`) and soft ambient
+        shadows (`var(--card-shadow)`).
+      * Form inputs (`.clean-input`, `.deposit-input`, `.min-buy-input`) retain
+        crisp 1px borders for intuitive typing affordance.
+  14. **Consolidated Stacked Action Badges & Leftover Cash Ergonomics:**
+      * Rebalance Breakdown displays clean stacked action badges with exact
+        share counts on top (`+X Shares`) and trade value below (`+$$$...`),
+        eliminating badge text-wrapping and horizontal crowding.
+      * Leftover Cash notice repositioned directly above the first portfolio
+        position with borderless warning tint and hover glow removed.
+      * Expandable precision toggle (`...`) for share quantities with $>2$
+        decimal places.
+      * Desktop 2-column workspace split widened to `1.15fr:1fr` for optimal
+        breathing room.
+      * Automated live reactive calculation on input across desktop viewports.
+  15. **Interactive Clickable Table Headers & Decoupled Chevron System:**
+      * Solved cramped sort dropdown pill and `Target` header overlap on
+        desktop viewports ($\ge 640\text{px}$).
+      * All column titles (`#`, `Asset`, `Current Value` / `Share Price`,
+        `Quantity`, `Target`) are clickable sort buttons (`role="button"`,
+        `tabindex="0"`, `aria-sort`, `Enter`/`Space`).
+      * Titles are mathematically centered in each column.
+      * Active sort direction uses an absolute-positioned dual stacked hollow
+        chevron SVG to the left of the text (`right: calc(100% + 5px)`),
+        guaranteeing true centering without shifting.
+      * Selected direction renders in bright white (1.0 opacity); opposite
+        direction renders dimmed (0.35 opacity).
+      * Unselected columns display 0 arrows to eliminate visual noise; active
+        column highlights in crisp white text (`var(--text-primary)`).
+      * `#` resets table to original user insertion order (`none`).
+      * Mobile viewports ($< 640\text{px}$) retain the right-aligned dropdown
+        sort pill above touch cards for optimal touch ergonomics.
+      * Full bidirectional synchronization with DOM fallback elements
+        (`#sortPillContainer`, `#sortFieldSelect`, `#sortDirBtn`), maintaining
+        100% passing test suites (248 master tests).
 
 ---
 
@@ -150,12 +189,11 @@
 
 ## 4. Technical Roadmap & Immediate Next Tasks
 
-1. **Rebalance Breakdown for Shares Mode:**
-   * Currently, the rebalance output displays dollar amounts to buy (e.g.,
-     `+$500.00`).
-   * When in **Share Price & Quantity Mode**, update the breakdown to also
-     display **exact shares to buy** (e.g., `+5 shares @ $100.00`) alongside
-     leftover cash.
+1. **Rebalance Breakdown for Shares Mode (Completed):**
+   * Rebalance output features consolidated stacked action badges displaying
+     exact share quantities on top and currency trade values below.
+   * Whole-share leftover cash tile placed before first position without glow.
+   * Expandable decimal precision pill for fractional shares.
 2. **Lemon Squeezy Integration:**
    * Frontend: Add `lemon.js` overlay checkout modal to `index.html`.
    * Backend: Implement webhook endpoint `POST /api/webhooks/lemonsqueezy` in
