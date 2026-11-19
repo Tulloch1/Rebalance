@@ -14,7 +14,12 @@ function renderRows() {
     holdingsData.forEach((holding, index) => {
         const rowNum = index + 1;
         const row = document.createElement("div");
-        row.className = isShares ? "holding-row mode-shares" : "holding-row";
+        const isDup = isHoldingDuplicate(index);
+        let baseClass = isShares
+            ? "holding-row mode-shares"
+            : "holding-row";
+        if (isDup) baseClass += " row-duplicate";
+        row.className = baseClass;
         row.id = `row_${rowNum}`;
 
         const holdT = holding.t || "";
@@ -146,6 +151,7 @@ function renderRows() {
 
     updateWeightSummary();
     renderDonutCharts();
+    checkDuplicateHoldings();
 }
 
 function updateHolding(index, field, value) {
@@ -177,6 +183,7 @@ function updateHolding(index, field, value) {
     updateWeightSummary();
     clearError();
     setCalcButtonUpToDate(false);
+    checkDuplicateHoldings();
     scheduleReactiveCalculation();
 }
 
@@ -187,6 +194,15 @@ function addHolding(
     price = "",
     quantity = "",
 ) {
+    let prevTop = null;
+    const addBtn = typeof document !== "undefined"
+        ? (document.getElementById("btnAddAsset") ||
+           document.querySelector(".btn-add"))
+        : null;
+    if (addBtn && typeof addBtn.getBoundingClientRect === "function") {
+        prevTop = addBtn.getBoundingClientRect().top;
+    }
+
     ensureHoldingsOriginalIndices();
     const nextIdx =
         holdingsData.length > 0
@@ -207,6 +223,32 @@ function addHolding(
     saveFormData();
     clearError();
     setCalcButtonUpToDate(false);
+
+    if (
+        prevTop !== null &&
+        addBtn &&
+        typeof addBtn.getBoundingClientRect === "function"
+    ) {
+        const newTop = addBtn.getBoundingClientRect().top;
+        const delta = newTop - prevTop;
+        if (delta > 0) {
+            if (
+                typeof window !== "undefined" &&
+                typeof window.scrollBy === "function"
+            ) {
+                try {
+                    window.scrollBy({ top: delta, behavior: "instant" });
+                } catch (e) {
+                    window.scrollBy(0, delta);
+                }
+            } else if (
+                typeof document !== "undefined" &&
+                document.documentElement
+            ) {
+                document.documentElement.scrollTop += delta;
+            }
+        }
+    }
 }
 
 function removeHolding(index) {
@@ -534,6 +576,11 @@ function resetPage() {
     if (normNotice) normNotice.style.display = "none";
     localStorage.removeItem("rebalancer_state");
     lastComputedRebalanceResult = null;
+    ignoredDuplicateTickers.clear();
+    currentDuplicateList = [];
+    currentDuplicateInfo = null;
+    clearDuplicateHighlight();
+    hideDuplicateNotice();
     initDefaultHoldings();
     renderRows();
     setCalcButtonUpToDate(false);
@@ -631,4 +678,277 @@ function copyFeedbackEmail(e) {
                 }
             }
         });
+}
+
+let ignoredDuplicateTickers = new Set();
+let currentDuplicateList = [];
+let currentDuplicateInfo = null;
+
+function isHoldingDuplicate(index) {
+    if (
+        typeof isAllowDuplicatesEnabled === "function" &&
+        isAllowDuplicatesEnabled()
+    ) {
+        return false;
+    }
+    if (!Array.isArray(holdingsData) || !holdingsData[index]) return false;
+    const rawT = (holdingsData[index].t || "").trim().toUpperCase();
+    if (!rawT || ignoredDuplicateTickers.has(rawT)) return false;
+    return holdingsData.some(
+        (h, idx) => idx !== index && (h.t || "").trim().toUpperCase() === rawT
+    );
+}
+
+function checkDuplicateHoldings() {
+    if (
+        typeof isAllowDuplicatesEnabled === "function" &&
+        isAllowDuplicatesEnabled()
+    ) {
+        clearDuplicateHighlight();
+        hideDuplicateNotice();
+        currentDuplicateList = [];
+        currentDuplicateInfo = null;
+        return null;
+    }
+
+    if (!Array.isArray(holdingsData) || holdingsData.length < 2) {
+        clearDuplicateHighlight();
+        hideDuplicateNotice();
+        currentDuplicateList = [];
+        currentDuplicateInfo = null;
+        return null;
+    }
+
+    const tickerMap = new Map();
+    holdingsData.forEach((h, idx) => {
+        const rawT = (h && h.t ? String(h.t) : "").trim().toUpperCase();
+        if (!rawT) return;
+        if (!tickerMap.has(rawT)) {
+            tickerMap.set(rawT, []);
+        }
+        tickerMap.get(rawT).push(idx);
+    });
+
+    const duplicates = [];
+    const allIndices = [];
+    for (const [ticker, indices] of tickerMap.entries()) {
+        if (indices.length > 1 && !ignoredDuplicateTickers.has(ticker)) {
+            duplicates.push({ ticker, indices });
+            allIndices.push(...indices);
+        }
+    }
+
+    if (duplicates.length > 0) {
+        currentDuplicateList = duplicates;
+        currentDuplicateInfo = duplicates[0];
+        applyDuplicateHighlight(allIndices);
+        renderDuplicateNotices(duplicates);
+        return {
+            ticker: duplicates[0].ticker,
+            indices: allIndices,
+            duplicates: duplicates,
+        };
+    } else {
+        clearDuplicateHighlight();
+        hideDuplicateNotice();
+        currentDuplicateList = [];
+        currentDuplicateInfo = null;
+        return null;
+    }
+}
+
+function applyDuplicateHighlight(indices) {
+    if (typeof document === "undefined") return;
+    const rows = typeof document.querySelectorAll === "function"
+        ? document.querySelectorAll(".holding-row")
+        : [];
+    if (!rows || !rows.forEach) return;
+    rows.forEach((row, idx) => {
+        if (indices.includes(idx)) {
+            row.classList.add("row-duplicate");
+        } else {
+            row.classList.remove("row-duplicate");
+        }
+    });
+}
+
+function clearDuplicateHighlight() {
+    if (typeof document === "undefined") return;
+    const rows = typeof document.querySelectorAll === "function"
+        ? document.querySelectorAll(".holding-row.row-duplicate")
+        : [];
+    if (!rows || !rows.forEach) return;
+    rows.forEach((row) => row.classList.remove("row-duplicate"));
+}
+
+function renderDuplicateNotices(duplicates) {
+    if (typeof document === "undefined") return;
+    const notice = document.getElementById("duplicateNotice");
+    if (!notice) return;
+
+    if (!duplicates || duplicates.length === 0) {
+        notice.style.display = "none";
+        notice.innerHTML = "";
+        return;
+    }
+
+    const html = duplicates
+        .map((dup, dIdx) => {
+            const idAttr = dIdx === 0 ? ' id="duplicateNoticeText"' : "";
+            const safeTicker = String(dup.ticker)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+            return `
+            <div class="duplicate-notice-line" data-ticker="${safeTicker}">
+                <div class="duplicate-notice-content">
+                    <svg
+                        class="duplicate-notice-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span class="duplicate-notice-text"${idAttr}>
+                        Duplicate holding detected. Merge: ${safeTicker}?
+                    </span>
+                </div>
+                <div class="duplicate-notice-actions">
+                    <button
+                        type="button"
+                        class="btn-dup-merge"
+                        data-ticker="${safeTicker}"
+                        onclick="handleMergeDuplicate('${safeTicker}')">
+                        Merge
+                    </button>
+                    <button
+                        type="button"
+                        class="btn-dup-ignore"
+                        data-ticker="${safeTicker}"
+                        onclick="handleIgnoreDuplicate('${safeTicker}')">
+                        Ignore
+                    </button>
+                    <button
+                        type="button"
+                        class="btn-dup-allow"
+                        onclick="handleAllowDuplicates()">
+                        Allow Duplicates
+                    </button>
+                </div>
+            </div>`;
+        })
+        .join("");
+
+    notice.innerHTML = html;
+    notice.style.display = "flex";
+
+    const textEl = document.getElementById("duplicateNoticeText");
+    if (textEl && duplicates[0]) {
+        textEl.textContent =
+            `Duplicate holding detected. Merge: ${duplicates[0].ticker}?`;
+    }
+}
+
+function showDuplicateNotice(ticker) {
+    if (typeof document === "undefined") return;
+    renderDuplicateNotices([{ ticker, indices: [] }]);
+}
+
+function hideDuplicateNotice() {
+    if (typeof document === "undefined") return;
+    const notice = document.getElementById("duplicateNotice");
+    if (notice) {
+        notice.style.display = "none";
+        notice.innerHTML = "";
+    }
+}
+
+function handleMergeDuplicate(targetTicker) {
+    if (!currentDuplicateList || currentDuplicateList.length === 0) return;
+    const target = targetTicker
+        ? currentDuplicateList.find(
+            (d) => d.ticker === String(targetTicker).trim().toUpperCase()
+        )
+        : currentDuplicateList[0];
+    if (!target || !target.indices || target.indices.length < 2) return;
+
+    const indices = target.indices;
+    const primaryIdx = indices[0];
+    const isShares = isSharesInputMode();
+
+    let totalVal = parseFloat(holdingsData[primaryIdx].v) || 0;
+    let totalQty = parseFloat(holdingsData[primaryIdx].q) || 0;
+    let totalWeight = parseFloat(holdingsData[primaryIdx].w) || 0;
+    let price = parseFloat(holdingsData[primaryIdx].p) || 0;
+
+    const otherIndices = indices.slice(1).sort((a, b) => b - a);
+
+    otherIndices.forEach((idx) => {
+        const h = holdingsData[idx];
+        const v = parseFloat(h.v) || 0;
+        const q = parseFloat(h.q) || 0;
+        const w = parseFloat(h.w) || 0;
+        const p = parseFloat(h.p) || 0;
+
+        totalVal += v;
+        totalQty += q;
+        totalWeight += w;
+        if (!price && p > 0) price = p;
+        holdingsData.splice(idx, 1);
+    });
+
+    holdingsData[primaryIdx].v = totalVal > 0
+        ? String(Math.round(totalVal * 100) / 100)
+        : "";
+    holdingsData[primaryIdx].w = totalWeight > 0
+        ? String(Math.round(totalWeight * 100) / 100)
+        : "";
+
+    if (isShares) {
+        holdingsData[primaryIdx].q = totalQty > 0
+            ? String(cleanShareQuantity(totalQty))
+            : "";
+        if (totalQty > 0 && totalVal > 0) {
+            const avgP = totalVal / totalQty;
+            holdingsData[primaryIdx].p = String(
+                Math.round(avgP * 10000) / 10000
+            );
+        } else if (price > 0) {
+            holdingsData[primaryIdx].p = String(price);
+        }
+    }
+
+    renderRows();
+    saveFormData();
+    updateWeightSummary();
+    clearError();
+    setCalcButtonUpToDate(false);
+    scheduleReactiveCalculation();
+}
+
+function handleIgnoreDuplicate(targetTicker) {
+    let tickerToIgnore = targetTicker;
+    if (!tickerToIgnore && currentDuplicateList && currentDuplicateList[0]) {
+        tickerToIgnore = currentDuplicateList[0].ticker;
+    }
+    if (tickerToIgnore) {
+        ignoredDuplicateTickers.add(
+            String(tickerToIgnore).trim().toUpperCase()
+        );
+    }
+    checkDuplicateHoldings();
+}
+
+function handleAllowDuplicates() {
+    if (typeof setAllowDuplicates === "function") {
+        setAllowDuplicates(true);
+    }
+    checkDuplicateHoldings();
 }

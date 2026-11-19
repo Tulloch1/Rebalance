@@ -116,7 +116,7 @@
             align-items: center;
             background: var(--surface-input);
             border: none;
-            border-radius: var(--radius-card);
+            border-radius: var(--radius-well);
             padding: 8px 10px;
             transition: background 0.08s ease-out;
         }
@@ -131,6 +131,23 @@
         .holding-row:hover {
             background: var(--surface-elevated);
             transition: background 0.05s ease-out;
+        }
+
+        .holding-row.row-duplicate {
+            outline: none;
+            border: none;
+        }
+
+        .holding-row.row-duplicate .input-ticker {
+            background: var(--danger-input-bg);
+            border-color: var(--danger-input-border);
+        }
+
+        .holding-row.row-duplicate .input-ticker:focus {
+            background: var(--danger-input-bg);
+            border-color: var(--danger-input-border);
+            outline: 1px solid var(--danger-input-border);
+            box-shadow: none;
         }
 
         /* Interactive Clickable Table Headers */
@@ -304,18 +321,21 @@
             border-radius: 4px;
             cursor: pointer;
             color: var(--text-primary);
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .sort-dir-btn:not(.disabled):hover {
             color: var(--text-primary);
             background: var(--accent-badge-bg);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
 
         .sort-dir-btn:not(.disabled):active {
-            transform: scale(0.88) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .sort-dir-btn.disabled {
@@ -410,9 +430,9 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-remove svg,
@@ -427,11 +447,14 @@
             color: var(--danger);
             background: var(--danger-bg);
             border-color: var(--danger-border);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
         .btn-remove:active,
         .csv-file-remove-btn:active {
-            transform: scale(0.90) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Integrated Target Weight Table Footer */
@@ -572,18 +595,23 @@
 
         .btn-reset {
             background: transparent;
-            color: var(--text-muted);
+            color: var(--danger);
+            opacity: 0.75;
             border-color: transparent;
         }
 
         .btn-reset:hover {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.04);
+            opacity: 1;
+            color: var(--danger);
+            background: var(--danger-bg);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
         .btn-reset:active {
-            transform: scale(0.96) translateZ(0);
-            opacity: 0.8;
+            opacity: 1;
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .btn-calc {
@@ -625,8 +653,14 @@
         .btn-setting-ping:active,
         .btn-danger-outline:active,
         .btn-danger-filled:active,
-        .csv-upload-btn:active {
+        .csv-upload-btn:active,
+        .btn-reset:active,
+        .btn-remove:active,
+        .settings-btn:active,
+        .account-btn:active,
+        .info-btn:active {
             transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .btn-calc.disabled, .btn-calc:disabled {
@@ -634,6 +668,88 @@
             pointer-events: none;
             filter: grayscale(0.5);
             cursor: not-allowed;
+        }
+
+        /* Duplicate Holdings Notice Banner */
+        .duplicate-notice {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .duplicate-notice-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 14px;
+            background: var(--danger-bg);
+            border: none;
+            border-radius: var(--radius-well);
+            color: var(--text-primary);
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .duplicate-notice-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .duplicate-notice-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--danger);
+            flex-shrink: 0;
+        }
+
+        .duplicate-notice-text {
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .duplicate-notice-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-dup-merge,
+        .btn-dup-ignore,
+        .btn-dup-allow {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid transparent;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .btn-dup-merge:hover,
+        .btn-dup-ignore:hover,
+        .btn-dup-allow:hover {
+            filter: brightness(1.15);
+            border-color: var(--border-hover);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-dup-merge:active,
+        .btn-dup-ignore:active,
+        .btn-dup-allow:active {
+            filter: none;
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Error Banners */
@@ -883,8 +999,8 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
-            padding-top: 4px;
-            border-top: 1px dashed var(--border-subtle);
+            padding-top: 6px;
+            margin-top: 2px;
         }
 
         .allocation-progress-track {
@@ -1059,7 +1175,6 @@
 
         .leftover-note.shares-whole-warning {
             display: block;
-            border-top: 1px dashed var(--warning-border);
             padding-top: 8px;
             margin: 0;
             font-size: 12px;
@@ -1134,17 +1249,22 @@
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.12s ease;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-copy-raw:hover {
             background: var(--accent-badge-bg);
             border-color: var(--accent);
             color: var(--accent);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
 
         .btn-copy-raw:active {
-            transform: scale(0.96) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Feedback Footer */
@@ -1186,14 +1306,11 @@
         .email-copy-icon {
             display: inline-flex;
             align-items: center;
-            opacity: 0.85;
-            transform: scale(1) translateZ(0);
-            backface-visibility: hidden;
-            transition: transform 0.15s ease, opacity 0.15s ease;
+            opacity: 0.75;
+            transition: opacity 0.1s ease;
         }
 
         .email-copy-btn:hover .email-copy-icon {
-            transform: scale(1.1) translateZ(0);
             opacity: 1;
         }
 

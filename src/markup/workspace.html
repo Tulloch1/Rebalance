@@ -90,6 +90,13 @@
                 </div>
             </div>
 
+            <!-- Duplicate Holdings Resolution Banner -->
+            <div
+                id="duplicateNotice"
+                class="duplicate-notice"
+                style="display: none;">
+            </div>
+
             <div class="table-headers" id="tableHeaders">
                 <div
                     class="header-sortable"
@@ -191,7 +198,10 @@
             <!-- Action Bar -->
             <div class="actions-bar">
                 <div class="btn-left-group">
-                    <button class="btn btn-add" onclick="addHolding()">
+                    <button
+                        class="btn btn-add"
+                        id="btnAddAsset"
+                        onclick="addHolding()">
                         <svg
                             viewBox="0 0 24 24"
                             fill="none"

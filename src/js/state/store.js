@@ -39,6 +39,13 @@ function openSettingsModal() {
             fracToggle.checked = isFractionalSharesEnabled();
         }
 
+        const dupToggle = document.getElementById(
+            "settingAllowDuplicatesToggle",
+        );
+        if (dupToggle) {
+            dupToggle.checked = isAllowDuplicatesEnabled();
+        }
+
         const syncInput = document.getElementById("settingSyncUrl");
         if (syncInput) {
             syncInput.value = RebalanceSync.apiBaseUrl || "";
@@ -64,6 +71,7 @@ function openSettingsModal() {
 
         hideFeedback("settingSyncFeedback");
         pingSyncServer();
+        initBrandConfig();
     });
 }
 

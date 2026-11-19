@@ -112,6 +112,39 @@ function onSettingFractionalSharesToggle(isEnabled) {
     }
 }
 
+function isAllowDuplicatesEnabled() {
+    try {
+        return (
+            typeof localStorage !== "undefined" &&
+            localStorage.getItem("rebalancer_allow_duplicates") === "true"
+        );
+    } catch (e) {
+        return false;
+    }
+}
+
+function setAllowDuplicates(isEnabled) {
+    try {
+        if (typeof localStorage !== "undefined") {
+            localStorage.setItem(
+                "rebalancer_allow_duplicates",
+                isEnabled ? "true" : "false",
+            );
+        }
+    } catch (e) {}
+    const toggle = document.getElementById("settingAllowDuplicatesToggle");
+    if (toggle) {
+        toggle.checked = !!isEnabled;
+    }
+    if (typeof checkDuplicateHoldings === "function") {
+        checkDuplicateHoldings();
+    }
+}
+
+function onSettingAllowDuplicatesToggle(isEnabled) {
+    setAllowDuplicates(isEnabled);
+}
+
 let currentSortField = "none";
 let currentSortDirection = "desc";
 

@@ -91,13 +91,18 @@
             transition: opacity 0.15s ease, filter 0.15s ease;
         }
 
-        .donut-slice:hover {
+        .donut-slice:hover,
+        .donut-slice.active {
             opacity: 1 !important;
             filter: brightness(1.15);
         }
 
         .donut-charts-row.has-hover .donut-slice:not(.active) {
             opacity: 0.35;
+        }
+
+        .donut-charts-row.has-hover .legend-pill:not(.active) {
+            opacity: 0.45;
         }
 
         .donut-center-metric {
@@ -241,7 +246,8 @@
             gap: 12px;
             min-height: 280px;
             background: var(--surface-card);
-            border: 1px dashed var(--border-subtle);
+            border: none;
+            box-shadow: var(--card-shadow);
             border-radius: var(--radius-card);
         }
 

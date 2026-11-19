@@ -70,6 +70,7 @@ const ModalManager = {
 function openInfoModal(tabId) {
     ModalManager.open("infoModalOverlay", () => {
         if (tabId) switchInfoTab(tabId);
+        if (typeof initBrandConfig === "function") initBrandConfig();
     });
 }
 

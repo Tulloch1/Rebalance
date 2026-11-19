@@ -29,12 +29,11 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             
             --text-primary: #F4F5F7;
             --text-secondary: #8E95A2;
-            --text-muted: #575E6A;
+            --text-muted: #828B99;
             
             --primary: #10B981;
             --accent: #10B981;
             --accent-hover: #059669;
-            --accent-glow: rgba(16, 185, 129, 0.10);
             --accent-badge-bg: rgba(16, 185, 129, 0.12);
             --accent-badge-border: transparent;
             --accent-on-text: #FFFFFF;
@@ -42,6 +41,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             --danger: #EF4444;
             --danger-bg: rgba(239, 68, 68, 0.10);
             --danger-border: transparent;
+            --danger-input-bg: rgba(239, 68, 68, 0.12);
+            --danger-input-border: rgba(239, 68, 68, 0.38);
             
             --warning: #F59E0B;
             --warning-bg: rgba(245, 158, 11, 0.10);
@@ -49,8 +50,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
             --track-bg: rgba(255, 255, 255, 0.06);
             --card-shadow:
-                0 4px 16px rgba(0, 0, 0, 0.25),
-                0 1px 2px rgba(255, 255, 255, 0.02) inset;
+                0 1px 3px rgba(0, 0, 0, 0.12),
+                0 6px 16px rgba(0, 0, 0, 0.18);
         }
 
         :root[data-theme="light"] {
@@ -70,7 +71,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             --primary: #059669;
             --accent: #059669;
             --accent-hover: #047857;
-            --accent-glow: rgba(5, 150, 105, 0.10);
             --accent-badge-bg: rgba(5, 150, 105, 0.10);
             --accent-badge-border: transparent;
             --accent-on-text: #FFFFFF;
@@ -78,23 +78,27 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             --danger: #DC2626;
             --danger-bg: rgba(220, 38, 38, 0.08);
             --danger-border: transparent;
+            --danger-input-bg: rgba(220, 38, 38, 0.06);
+            --danger-input-border: rgba(220, 38, 38, 0.32);
             
-            --warning: #D97706;
+            --warning: #B45309;
             --warning-bg: rgba(217, 119, 6, 0.08);
             --warning-border: transparent;
 
             --track-bg: rgba(0, 0, 0, 0.06);
             --card-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.05),
-                0 1px 2px rgba(0, 0, 0, 0.03);
+                0 1px 3px rgba(0, 0, 0, 0.05),
+                0 4px 12px rgba(0, 0, 0, 0.04);
         }
 
         :root {
-            --radius-outer: 8px;
-            --radius-card: 8px;
+            --radius-outer: 12px;
+            --radius-card: 12px;
+            --radius-well: 8px;
             --radius-input: 6px;
             --radius-btn: 6px;
-            --radius-sm: 6px;
+            --radius-badge: 4px;
+            --radius-sm: 4px;
             --radius-pill: 9999px;
             
             --font-sans: 'Plus Jakarta Sans', -apple-system,
@@ -226,8 +230,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 0.1s ease, color 0.1s ease,
-                border-color 0.1s ease;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .settings-btn svg,
@@ -246,6 +251,15 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             color: var(--text-primary);
             border-color: var(--border-hover);
             background: var(--surface-elevated);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .settings-btn:active,
+        .account-btn:active,
+        .info-btn:active {
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .account-btn {
@@ -261,6 +275,11 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             height: 6px;
             border-radius: var(--radius-pill);
             background: var(--accent);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
         /* Card Container */
@@ -548,7 +567,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             align-items: center;
             background: var(--surface-input);
             border: none;
-            border-radius: var(--radius-card);
+            border-radius: var(--radius-well);
             padding: 8px 10px;
             transition: background 0.08s ease-out;
         }
@@ -563,6 +582,23 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .holding-row:hover {
             background: var(--surface-elevated);
             transition: background 0.05s ease-out;
+        }
+
+        .holding-row.row-duplicate {
+            outline: none;
+            border: none;
+        }
+
+        .holding-row.row-duplicate .input-ticker {
+            background: var(--danger-input-bg);
+            border-color: var(--danger-input-border);
+        }
+
+        .holding-row.row-duplicate .input-ticker:focus {
+            background: var(--danger-input-bg);
+            border-color: var(--danger-input-border);
+            outline: 1px solid var(--danger-input-border);
+            box-shadow: none;
         }
 
         /* Interactive Clickable Table Headers */
@@ -736,18 +772,21 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             border-radius: 4px;
             cursor: pointer;
             color: var(--text-primary);
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .sort-dir-btn:not(.disabled):hover {
             color: var(--text-primary);
             background: var(--accent-badge-bg);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
 
         .sort-dir-btn:not(.disabled):active {
-            transform: scale(0.88) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .sort-dir-btn.disabled {
@@ -842,9 +881,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-remove svg,
@@ -859,11 +898,14 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             color: var(--danger);
             background: var(--danger-bg);
             border-color: var(--danger-border);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
         .btn-remove:active,
         .csv-file-remove-btn:active {
-            transform: scale(0.90) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Integrated Target Weight Table Footer */
@@ -1004,18 +1046,23 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .btn-reset {
             background: transparent;
-            color: var(--text-muted);
+            color: var(--danger);
+            opacity: 0.75;
             border-color: transparent;
         }
 
         .btn-reset:hover {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.04);
+            opacity: 1;
+            color: var(--danger);
+            background: var(--danger-bg);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
         .btn-reset:active {
-            transform: scale(0.96) translateZ(0);
-            opacity: 0.8;
+            opacity: 1;
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .btn-calc {
@@ -1057,8 +1104,14 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .btn-setting-ping:active,
         .btn-danger-outline:active,
         .btn-danger-filled:active,
-        .csv-upload-btn:active {
+        .csv-upload-btn:active,
+        .btn-reset:active,
+        .btn-remove:active,
+        .settings-btn:active,
+        .account-btn:active,
+        .info-btn:active {
             transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .btn-calc.disabled, .btn-calc:disabled {
@@ -1066,6 +1119,88 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             pointer-events: none;
             filter: grayscale(0.5);
             cursor: not-allowed;
+        }
+
+        /* Duplicate Holdings Notice Banner */
+        .duplicate-notice {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .duplicate-notice-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 14px;
+            background: var(--danger-bg);
+            border: none;
+            border-radius: var(--radius-well);
+            color: var(--text-primary);
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .duplicate-notice-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .duplicate-notice-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--danger);
+            flex-shrink: 0;
+        }
+
+        .duplicate-notice-text {
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .duplicate-notice-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-dup-merge,
+        .btn-dup-ignore,
+        .btn-dup-allow {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid transparent;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .btn-dup-merge:hover,
+        .btn-dup-ignore:hover,
+        .btn-dup-allow:hover {
+            filter: brightness(1.15);
+            border-color: var(--border-hover);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-dup-merge:active,
+        .btn-dup-ignore:active,
+        .btn-dup-allow:active {
+            filter: none;
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Error Banners */
@@ -1315,8 +1450,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             display: flex;
             flex-direction: column;
             gap: 4px;
-            padding-top: 4px;
-            border-top: 1px dashed var(--border-subtle);
+            padding-top: 6px;
+            margin-top: 2px;
         }
 
         .allocation-progress-track {
@@ -1491,7 +1626,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .leftover-note.shares-whole-warning {
             display: block;
-            border-top: 1px dashed var(--warning-border);
             padding-top: 8px;
             margin: 0;
             font-size: 12px;
@@ -1566,17 +1700,22 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.12s ease;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-copy-raw:hover {
             background: var(--accent-badge-bg);
             border-color: var(--accent);
             color: var(--accent);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
 
         .btn-copy-raw:active {
-            transform: scale(0.96) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Feedback Footer */
@@ -1618,14 +1757,11 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .email-copy-icon {
             display: inline-flex;
             align-items: center;
-            opacity: 0.85;
-            transform: scale(1) translateZ(0);
-            backface-visibility: hidden;
-            transition: transform 0.15s ease, opacity 0.15s ease;
+            opacity: 0.75;
+            transition: opacity 0.1s ease;
         }
 
         .email-copy-btn:hover .email-copy-icon {
-            transform: scale(1.1) translateZ(0);
             opacity: 1;
         }
 
@@ -1767,7 +1903,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             background: transparent;
             border: 1px solid transparent;
             border-bottom: none;
-            border-radius: 9px 9px 0 0;
+            border-radius: var(--radius-well) var(--radius-well) 0 0;
             padding: 8px 13px;
             font-family: var(--font-sans);
             font-size: 12.5px;
@@ -1797,7 +1933,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             color: var(--accent-on-text);
             border-color: var(--accent);
             font-weight: 700;
-            box-shadow: 0 0 12px var(--accent-glow);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
         }
 
         /* Modal Close Button (Coral Red X) */
@@ -1813,19 +1949,22 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .modal-close-btn:hover {
             background: var(--danger-bg);
             border-color: var(--danger-border);
-            transform: scale(1.08) translateZ(0);
+            color: var(--danger);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
         .modal-close-btn:active {
-            transform: scale(0.92) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Modal Content Body */
@@ -1899,7 +2038,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             color: var(--text-secondary);
             background: transparent;
             border: 1px solid transparent;
-            border-radius: 9px;
+            border-radius: var(--radius-well);
             cursor: pointer;
             transition: all 0.15s ease;
             white-space: nowrap;
@@ -1953,7 +2092,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .modal-sidebar-tab {
             background: transparent;
             border: 1px solid transparent;
-            border-radius: 9px;
+            border-radius: var(--radius-well);
             padding: 10px 14px;
             font-family: var(--font-sans);
             font-size: 13px;
@@ -1976,7 +2115,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             color: var(--accent);
             border-color: var(--accent);
             font-weight: 700;
-            box-shadow: 0 0 0 2px var(--accent-glow);
+            box-shadow: none;
         }
 
         .modal-content-container {
@@ -2164,7 +2303,38 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .account-input:focus {
             border-color: var(--accent);
             background: var(--surface-card);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        /* Discrete 6-Digit OTP Verification Tiles */
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0 12px 0;
+        }
+
+        .otp-digit {
+            width: 44px;
+            height: 52px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            background: var(--surface-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-input);
+            transition: border-color 0.12s ease, background 0.12s ease;
+        }
+
+        .otp-digit:focus {
+            border-color: var(--accent);
+            background: var(--surface-card);
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
         }
 
         .account-checkbox {
@@ -2236,7 +2406,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .btn-account-primary:hover {
             background: var(--accent-hover);
             transform: translateY(-1px) translateZ(0);
-            box-shadow: 0 4px 14px var(--accent-glow);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
         }
 
         .btn-account-secondary,
@@ -2525,6 +2695,27 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             transform: translateY(-1px) translateZ(0);
         }
 
+        /* Version Footer */
+        .info-version-footer,
+        .settings-version-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
+            user-select: none;
+        }
+
+        .info-version-label,
+        .settings-version-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
         /* Sync Status Badges */
         .sync-status-badge {
             display: inline-flex;
@@ -2572,7 +2763,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.12s ease;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             padding: 0;
         }
 
@@ -2580,6 +2773,13 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             color: var(--text-primary);
             border-color: var(--border-hover);
             background: var(--surface-elevated);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .csv-upload-btn:active {
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* CSV Import Modal */
@@ -2651,7 +2851,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .csv-drop-zone:hover {
             border-style: solid;
             border-color: var(--accent);
-            box-shadow: 0 0 0 2px var(--accent-glow);
+            box-shadow: none;
             background: var(--surface-input);
         }
 
@@ -2790,14 +2990,21 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             padding: 2px 6px;
             border-radius: var(--radius-pill);
             line-height: 1;
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .csv-file-remove-btn:hover {
             color: var(--danger);
             background: var(--danger-bg);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .csv-file-remove-btn:active {
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .csv-holding-badge {
@@ -2953,13 +3160,18 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             transition: opacity 0.15s ease, filter 0.15s ease;
         }
 
-        .donut-slice:hover {
+        .donut-slice:hover,
+        .donut-slice.active {
             opacity: 1 !important;
             filter: brightness(1.15);
         }
 
         .donut-charts-row.has-hover .donut-slice:not(.active) {
             opacity: 0.35;
+        }
+
+        .donut-charts-row.has-hover .legend-pill:not(.active) {
+            opacity: 0.45;
         }
 
         .donut-center-metric {
@@ -3103,7 +3315,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 12px;
             min-height: 280px;
             background: var(--surface-card);
-            border: 1px dashed var(--border-subtle);
+            border: none;
+            box-shadow: var(--card-shadow);
             border-radius: var(--radius-card);
         }
 
@@ -3405,7 +3618,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                             a1.65 1.65 0 0 0-1.51 1z"></path>
                     </svg>
                 </button>
-                <span class="brand-tag" id="brandVersionTag"></span>
             </div>
         </header>
 
@@ -3502,6 +3714,13 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Duplicate Holdings Resolution Banner -->
+            <div
+                id="duplicateNotice"
+                class="duplicate-notice"
+                style="display: none;">
             </div>
 
             <div class="table-headers" id="tableHeaders">
@@ -3605,7 +3824,10 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             <!-- Action Bar -->
             <div class="actions-bar">
                 <div class="btn-left-group">
-                    <button class="btn btn-add" onclick="addHolding()">
+                    <button
+                        class="btn btn-add"
+                        id="btnAddAsset"
+                        onclick="addHolding()">
                         <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -3996,6 +4218,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         provides an overview of how the tool calculates asset
                         weights, optimizes deposit allocations, and minimizes
                         taxable events.</p>
+                        <div class="info-version-footer">
+                            <span class="brand-tag" id="brandVersionTag"></span>
+                        </div>
                     </div>
 
                     <div class="tab-pane" id="tab-pane-dynamic" role="tabpanel">
@@ -4342,17 +4567,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                             id="btnGenRecoveryKey"
                             style="display: none; width: 100%;"
                             onclick="handleGenerateRecoveryKey()">
-                            </rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4">
-                            </path>
-                            </svg>
-                            <rect
-                                x="3"
-                                y="11"
-                                width="18"
-                                height="11"
-                                rx="2"
-                                ry="2">
                             <svg
                                 width="14"
                                 height="14"
@@ -4362,6 +4576,17 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 stroke-width="2.2"
                                 stroke-linecap="round"
                                 stroke-linejoin="round">
+                                <rect
+                                    x="3"
+                                    y="11"
+                                    width="18"
+                                    height="11"
+                                    rx="2"
+                                    ry="2">
+                                </rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4">
+                                </path>
+                            </svg>
                             Generate Emergency Recovery Key
                         </button>
                         <input
@@ -4378,16 +4603,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 class="btn-account-secondary"
                                 id="btnExportBackup"
                                 onclick="exportEncryptedBackup()"
-                                title="Download an AES-256 encrypted JSON copy
-                                    of your portfolio">
-                                </path>
-                                <polyline points="7 10 12 15 17 10">
-                                </polyline>
-                                <line x1="12" y1="15" x2="12" y2="3">
-                                </line>
-                                </svg>
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5
-                                    a2 2 0 0 1-2-2v-4">
+                                title="Download an AES-256 encrypted JSON
+                                    copy of your portfolio">
                                 <svg
                                     width="14"
                                     height="14"
@@ -4397,6 +4614,15 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                     stroke-width="2.2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round">
+                                    <path
+                                        d="M21 15v4a2 2 0 0 1-2 2H5
+                                            a2 2 0 0 1-2-2v-4">
+                                    </path>
+                                    <polyline points="7 10 12 15 17 10">
+                                    </polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3">
+                                    </line>
+                                </svg>
                                 Export Backup
                             </button>
                             <button
@@ -4408,14 +4634,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                         'importBackupInput').click()"
                                 title="Restore portfolio from an encrypted
                                     JSON backup">
-                                </path>
-                                <polyline points="17 8 12 3 7 8">
-                                </polyline>
-                                <line x1="12" y1="3" x2="12" y2="15">
-                                </line>
-                                </svg>
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5
-                                    a2 2 0 0 1-2-2v-4">
                                 <svg
                                     width="14"
                                     height="14"
@@ -4425,6 +4643,15 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                     stroke-width="2.2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round">
+                                    <path
+                                        d="M21 15v4a2 2 0 0 1-2 2H5
+                                            a2 2 0 0 1-2-2v-4">
+                                    </path>
+                                    <polyline points="17 8 12 3 7 8">
+                                    </polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15">
+                                    </line>
+                                </svg>
                                 Import Backup
                             </button>
                         </div>
@@ -4434,13 +4661,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                             id="btnSignOut"
                             style="display: none; width: 100%;"
                             onclick="handleSignOut()">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4">
-                            </path>
-                            <polyline points="16 17 21 12 16 7">
-                            </polyline>
-                            <line x1="21" y1="12" x2="9" y2="12">
-                            </line>
-                            </svg>
                             <svg
                                 width="14"
                                 height="14"
@@ -4450,6 +4670,15 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 stroke-width="2.2"
                                 stroke-linecap="round"
                                 stroke-linejoin="round">
+                                <path
+                                    d="M9 21H5a2 2 0 0 1-2-2V5
+                                        a2 2 0 0 1 2-2h4">
+                                </path>
+                                <polyline points="16 17 21 12 16 7">
+                                </polyline>
+                                <line x1="21" y1="12" x2="9" y2="12">
+                                </line>
+                            </svg>
                             Sign Out
                         </button>
                     </div>
@@ -4547,7 +4776,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                             id="recoverySection"
                             style="display: none; margin-top: 14px;
                                 padding-top: 14px;
-                                border-top: 1px dashed var(--border-subtle);">
+                                border-top: 1px solid var(--border-subtle);">
                             <div
                                 style="font-size: 12px; font-weight: 700;
                                     color: var(--text-primary);
@@ -4635,16 +4864,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 <div
                                     style="display: flex; align-items: center;
                                         gap: 6px; margin-bottom: 6px;">
-                                    </path>
-                                    <line x1="12" y1="9" x2="12" y2="13">
-                                    </line>
-                                    <line x1="12" y1="17" x2="12.01" y2="17">
-                                    </line>
-                                    </svg>
-                                    <path d="M10.29 3.86L1.82 18
-                                        a2 2 0 0 0 1.71 3h16.94
-                                        a2 2 0 0 0 1.71-3L13.71 3.86
-                                        a2 2 0 0 0-3.42 0z">
                                     <svg
                                         width="14"
                                         height="14"
@@ -4654,6 +4873,21 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                         stroke-width="2.2"
                                         stroke-linecap="round"
                                         stroke-linejoin="round">
+                                        <path
+                                            d="M10.29 3.86L1.82 18
+                                                a2 2 0 0 0 1.71 3h16.94
+                                                a2 2 0 0 0 1.71-3L13.71 3.86
+                                                a2 2 0 0 0-3.42 0z">
+                                        </path>
+                                        <line x1="12" y1="9" x2="12" y2="13">
+                                        </line>
+                                        <line
+                                            x1="12"
+                                            y1="17"
+                                            x2="12.01"
+                                            y2="17">
+                                        </line>
+                                    </svg>
                                     <span
                                         style="font-size: 12px;
                                             font-weight: 700;
@@ -4721,17 +4955,56 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                             for="cleanSlateCode"
                                         >
                                         6-Digit Verification Code</label>
-                                        <input
-                                            type="text"
-                                            class="account-input"
-                                            id="cleanSlateCode"
-                                            placeholder="123456"
-                                            maxlength="6"
-                                            style="
-                                                font-family: var(--font-mono);
-                                                letter-spacing: 0.15em;
-                                                font-size: 14px;
-                                                text-align: center;">
+                                        <div
+                                            class="otp-container"
+                                            id="otpTileContainer">
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                class="otp-digit"
+                                                maxlength="1"
+                                                data-index="0"
+                                                autocomplete="one-time-code"
+                                                aria-label="Digit 1">
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                class="otp-digit"
+                                                maxlength="1"
+                                                data-index="1"
+                                                aria-label="Digit 2">
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                class="otp-digit"
+                                                maxlength="1"
+                                                data-index="2"
+                                                aria-label="Digit 3">
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                class="otp-digit"
+                                                maxlength="1"
+                                                data-index="3"
+                                                aria-label="Digit 4">
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                class="otp-digit"
+                                                maxlength="1"
+                                                data-index="4"
+                                                aria-label="Digit 5">
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                class="otp-digit"
+                                                maxlength="1"
+                                                data-index="5"
+                                                aria-label="Digit 6">
+                                            <input
+                                                type="hidden"
+                                                id="cleanSlateCode">
+                                        </div>
                                     </div>
 
                                     <!-- Pro Tier Billing Challenge (Option
@@ -5131,6 +5404,34 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 checked
                                 onchange="
                                     onSettingFractionalSharesToggle(
+                                        this.checked
+                                    )">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Allow Duplicate Holdings (Toggle Switch) -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Allow Duplicate Holdings</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Treat holdings with identical names as separate
+                            positions without merge prompts</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingAllowDuplicatesToggle"
+                            title="Toggle Allow Duplicate Holdings">
+                            <input
+                                type="checkbox"
+                                id="settingAllowDuplicatesToggle"
+                                onchange="
+                                    onSettingAllowDuplicatesToggle(
                                         this.checked
                                     )">
                             <span class="toggle-slider"></span>
@@ -5983,7 +6284,7 @@ function initBrandConfig() {
     const versionEl =
         document.getElementById("brandVersionTag") ||
         document.getElementById("brandVersion") ||
-        document.querySelector(".header-controls .brand-tag");
+        document.querySelector(".info-version-footer .brand-tag");
     if (versionEl && config.brand && config.brand.version) {
         versionEl.textContent = config.brand.version;
     }
@@ -6002,6 +6303,9 @@ window.addEventListener("DOMContentLoaded", () => {
     loadFormData();
     restoreSession();
     initBrandConfig();
+    if (typeof initOtpInputs === "function") {
+        initOtpInputs();
+    }
 });
 
 // Prevent mouse wheel from incrementing/decrementing number inputs when
@@ -6084,6 +6388,7 @@ const ModalManager = {
 function openInfoModal(tabId) {
     ModalManager.open("infoModalOverlay", () => {
         if (tabId) switchInfoTab(tabId);
+        if (typeof initBrandConfig === "function") initBrandConfig();
     });
 }
 
@@ -7408,6 +7713,74 @@ async function handleRecoverAccount() {
 
 let cleanSlateCooldownTimer = null;
 
+function initOtpInputs() {
+    if (typeof document === "undefined") return;
+    const container = document.getElementById("otpTileContainer");
+    if (!container) return;
+    const digits = typeof container.querySelectorAll === "function"
+        ? container.querySelectorAll(".otp-digit")
+        : typeof document.querySelectorAll === "function"
+          ? document.querySelectorAll(".otp-digit")
+          : [];
+    if (!digits || typeof digits.forEach !== "function") return;
+    const hiddenCode = document.getElementById("cleanSlateCode");
+
+    function syncHiddenCode() {
+        if (!hiddenCode) return;
+        let code = "";
+        digits.forEach((d) => {
+            code += (d && d.value ? d.value : "");
+        });
+        hiddenCode.value = code;
+    }
+
+    digits.forEach((input, idx) => {
+        if (!input || typeof input.addEventListener !== "function") return;
+        input.addEventListener("input", (e) => {
+            const val = e.target.value.replace(/[^0-9]/g, "");
+            e.target.value = val ? val[val.length - 1] : "";
+            syncHiddenCode();
+            if (val && idx < digits.length - 1 && digits[idx + 1]) {
+                if (typeof digits[idx + 1].focus === "function") {
+                    digits[idx + 1].focus();
+                }
+                if (typeof digits[idx + 1].select === "function") {
+                    digits[idx + 1].select();
+                }
+            }
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !e.target.value && idx > 0) {
+                if (digits[idx - 1]) {
+                    if (typeof digits[idx - 1].focus === "function") {
+                        digits[idx - 1].focus();
+                    }
+                    digits[idx - 1].value = "";
+                }
+                syncHiddenCode();
+            }
+        });
+
+        input.addEventListener("paste", (e) => {
+            e.preventDefault();
+            const pasteData = (e.clipboardData || window.clipboardData)
+                ?.getData("text") || "";
+            const numOnly = pasteData.replace(/[^0-9]/g, "");
+            if (!numOnly) return;
+            for (let i = 0; i < digits.length; i++) {
+                if (digits[i]) digits[i].value = numOnly[i] || "";
+            }
+            syncHiddenCode();
+            const nextIdx = Math.min(numOnly.length, digits.length - 1);
+            if (digits[nextIdx] &&
+                typeof digits[nextIdx].focus === "function") {
+                digits[nextIdx].focus();
+            }
+        });
+    });
+}
+
 function resetCleanSlateForm() {
     const csSec = document.getElementById("cleanSlateSection");
     if (csSec) csSec.style.display = "none";
@@ -7431,6 +7804,14 @@ function resetCleanSlateForm() {
     }
     const codeIn = document.getElementById("cleanSlateCode");
     if (codeIn) codeIn.value = "";
+    if (typeof document !== "undefined") {
+        const otpDigits = document.querySelectorAll(".otp-digit");
+        if (otpDigits) {
+            otpDigits.forEach((d) => {
+                d.value = "";
+            });
+        }
+    }
     const cardIn = document.getElementById("cleanSlateCardLast4");
     if (cardIn) cardIn.value = "";
     const p1 = document.getElementById("cleanSlateNewPassword");
@@ -7550,6 +7931,18 @@ async function handleRequestResetCode(isResend = false) {
             codeInput.value = "";
             if (typeof codeInput.focus === "function") codeInput.focus();
         }
+        try {
+            initOtpInputs();
+            if (typeof document !== "undefined" &&
+                typeof document.querySelector === "function") {
+                const firstDigit = document.querySelector(
+                    ".otp-digit[data-index='0']"
+                );
+                if (firstDigit && typeof firstDigit.focus === "function") {
+                    firstDigit.focus();
+                }
+            }
+        } catch (e) {}
 
         showFeedback(
             "cleanSlateFeedback",
@@ -8076,6 +8469,39 @@ function onSettingFractionalSharesToggle(isEnabled) {
     }
 }
 
+function isAllowDuplicatesEnabled() {
+    try {
+        return (
+            typeof localStorage !== "undefined" &&
+            localStorage.getItem("rebalancer_allow_duplicates") === "true"
+        );
+    } catch (e) {
+        return false;
+    }
+}
+
+function setAllowDuplicates(isEnabled) {
+    try {
+        if (typeof localStorage !== "undefined") {
+            localStorage.setItem(
+                "rebalancer_allow_duplicates",
+                isEnabled ? "true" : "false",
+            );
+        }
+    } catch (e) {}
+    const toggle = document.getElementById("settingAllowDuplicatesToggle");
+    if (toggle) {
+        toggle.checked = !!isEnabled;
+    }
+    if (typeof checkDuplicateHoldings === "function") {
+        checkDuplicateHoldings();
+    }
+}
+
+function onSettingAllowDuplicatesToggle(isEnabled) {
+    setAllowDuplicates(isEnabled);
+}
+
 let currentSortField = "none";
 let currentSortDirection = "desc";
 
@@ -8561,6 +8987,13 @@ function openSettingsModal() {
             fracToggle.checked = isFractionalSharesEnabled();
         }
 
+        const dupToggle = document.getElementById(
+            "settingAllowDuplicatesToggle",
+        );
+        if (dupToggle) {
+            dupToggle.checked = isAllowDuplicatesEnabled();
+        }
+
         const syncInput = document.getElementById("settingSyncUrl");
         if (syncInput) {
             syncInput.value = RebalanceSync.apiBaseUrl || "";
@@ -8586,6 +9019,7 @@ function openSettingsModal() {
 
         hideFeedback("settingSyncFeedback");
         pingSyncServer();
+        initBrandConfig();
     });
 }
 
@@ -9186,7 +9620,7 @@ BrokerRegistry.register(
                     automatically set the calculator to Share Price &amp;
                     Quantity mode.</p>
                 <div style="margin-top: 10px; padding-top: 8px;
-                    border-top: 1px dashed var(--border-subtle);">
+                    border-top: 1px solid var(--border-subtle);">
                     <a href="javascript:void(0)" class="csv-template-link"
                         onclick="downloadCsvTemplate(event)">
                         <svg viewBox="0 0 24 24" width="13" height="13"
@@ -9269,7 +9703,7 @@ BrokerRegistry.register(
                     color: var(--accent);">Note: Importing this file will
                     set the calculator to Value per Holding mode.</p>
                 <div style="margin-top: 10px; padding-top: 8px;
-                    border-top: 1px dashed var(--border-subtle);">
+                    border-top: 1px solid var(--border-subtle);">
                     <a href="javascript:void(0)" class="csv-template-link"
                         onclick="downloadCsvTemplate(event)">
                         <svg viewBox="0 0 24 24" width="13" height="13"
@@ -11940,7 +12374,12 @@ function renderRows() {
     holdingsData.forEach((holding, index) => {
         const rowNum = index + 1;
         const row = document.createElement("div");
-        row.className = isShares ? "holding-row mode-shares" : "holding-row";
+        const isDup = isHoldingDuplicate(index);
+        let baseClass = isShares
+            ? "holding-row mode-shares"
+            : "holding-row";
+        if (isDup) baseClass += " row-duplicate";
+        row.className = baseClass;
         row.id = `row_${rowNum}`;
 
         const holdT = holding.t || "";
@@ -12072,6 +12511,7 @@ function renderRows() {
 
     updateWeightSummary();
     renderDonutCharts();
+    checkDuplicateHoldings();
 }
 
 function updateHolding(index, field, value) {
@@ -12103,6 +12543,7 @@ function updateHolding(index, field, value) {
     updateWeightSummary();
     clearError();
     setCalcButtonUpToDate(false);
+    checkDuplicateHoldings();
     scheduleReactiveCalculation();
 }
 
@@ -12113,6 +12554,15 @@ function addHolding(
     price = "",
     quantity = "",
 ) {
+    let prevTop = null;
+    const addBtn = typeof document !== "undefined"
+        ? (document.getElementById("btnAddAsset") ||
+           document.querySelector(".btn-add"))
+        : null;
+    if (addBtn && typeof addBtn.getBoundingClientRect === "function") {
+        prevTop = addBtn.getBoundingClientRect().top;
+    }
+
     ensureHoldingsOriginalIndices();
     const nextIdx =
         holdingsData.length > 0
@@ -12133,6 +12583,32 @@ function addHolding(
     saveFormData();
     clearError();
     setCalcButtonUpToDate(false);
+
+    if (
+        prevTop !== null &&
+        addBtn &&
+        typeof addBtn.getBoundingClientRect === "function"
+    ) {
+        const newTop = addBtn.getBoundingClientRect().top;
+        const delta = newTop - prevTop;
+        if (delta > 0) {
+            if (
+                typeof window !== "undefined" &&
+                typeof window.scrollBy === "function"
+            ) {
+                try {
+                    window.scrollBy({ top: delta, behavior: "instant" });
+                } catch (e) {
+                    window.scrollBy(0, delta);
+                }
+            } else if (
+                typeof document !== "undefined" &&
+                document.documentElement
+            ) {
+                document.documentElement.scrollTop += delta;
+            }
+        }
+    }
 }
 
 function removeHolding(index) {
@@ -12460,6 +12936,11 @@ function resetPage() {
     if (normNotice) normNotice.style.display = "none";
     localStorage.removeItem("rebalancer_state");
     lastComputedRebalanceResult = null;
+    ignoredDuplicateTickers.clear();
+    currentDuplicateList = [];
+    currentDuplicateInfo = null;
+    clearDuplicateHighlight();
+    hideDuplicateNotice();
     initDefaultHoldings();
     renderRows();
     setCalcButtonUpToDate(false);
@@ -12557,6 +13038,279 @@ function copyFeedbackEmail(e) {
                 }
             }
         });
+}
+
+let ignoredDuplicateTickers = new Set();
+let currentDuplicateList = [];
+let currentDuplicateInfo = null;
+
+function isHoldingDuplicate(index) {
+    if (
+        typeof isAllowDuplicatesEnabled === "function" &&
+        isAllowDuplicatesEnabled()
+    ) {
+        return false;
+    }
+    if (!Array.isArray(holdingsData) || !holdingsData[index]) return false;
+    const rawT = (holdingsData[index].t || "").trim().toUpperCase();
+    if (!rawT || ignoredDuplicateTickers.has(rawT)) return false;
+    return holdingsData.some(
+        (h, idx) => idx !== index && (h.t || "").trim().toUpperCase() === rawT
+    );
+}
+
+function checkDuplicateHoldings() {
+    if (
+        typeof isAllowDuplicatesEnabled === "function" &&
+        isAllowDuplicatesEnabled()
+    ) {
+        clearDuplicateHighlight();
+        hideDuplicateNotice();
+        currentDuplicateList = [];
+        currentDuplicateInfo = null;
+        return null;
+    }
+
+    if (!Array.isArray(holdingsData) || holdingsData.length < 2) {
+        clearDuplicateHighlight();
+        hideDuplicateNotice();
+        currentDuplicateList = [];
+        currentDuplicateInfo = null;
+        return null;
+    }
+
+    const tickerMap = new Map();
+    holdingsData.forEach((h, idx) => {
+        const rawT = (h && h.t ? String(h.t) : "").trim().toUpperCase();
+        if (!rawT) return;
+        if (!tickerMap.has(rawT)) {
+            tickerMap.set(rawT, []);
+        }
+        tickerMap.get(rawT).push(idx);
+    });
+
+    const duplicates = [];
+    const allIndices = [];
+    for (const [ticker, indices] of tickerMap.entries()) {
+        if (indices.length > 1 && !ignoredDuplicateTickers.has(ticker)) {
+            duplicates.push({ ticker, indices });
+            allIndices.push(...indices);
+        }
+    }
+
+    if (duplicates.length > 0) {
+        currentDuplicateList = duplicates;
+        currentDuplicateInfo = duplicates[0];
+        applyDuplicateHighlight(allIndices);
+        renderDuplicateNotices(duplicates);
+        return {
+            ticker: duplicates[0].ticker,
+            indices: allIndices,
+            duplicates: duplicates,
+        };
+    } else {
+        clearDuplicateHighlight();
+        hideDuplicateNotice();
+        currentDuplicateList = [];
+        currentDuplicateInfo = null;
+        return null;
+    }
+}
+
+function applyDuplicateHighlight(indices) {
+    if (typeof document === "undefined") return;
+    const rows = typeof document.querySelectorAll === "function"
+        ? document.querySelectorAll(".holding-row")
+        : [];
+    if (!rows || !rows.forEach) return;
+    rows.forEach((row, idx) => {
+        if (indices.includes(idx)) {
+            row.classList.add("row-duplicate");
+        } else {
+            row.classList.remove("row-duplicate");
+        }
+    });
+}
+
+function clearDuplicateHighlight() {
+    if (typeof document === "undefined") return;
+    const rows = typeof document.querySelectorAll === "function"
+        ? document.querySelectorAll(".holding-row.row-duplicate")
+        : [];
+    if (!rows || !rows.forEach) return;
+    rows.forEach((row) => row.classList.remove("row-duplicate"));
+}
+
+function renderDuplicateNotices(duplicates) {
+    if (typeof document === "undefined") return;
+    const notice = document.getElementById("duplicateNotice");
+    if (!notice) return;
+
+    if (!duplicates || duplicates.length === 0) {
+        notice.style.display = "none";
+        notice.innerHTML = "";
+        return;
+    }
+
+    const html = duplicates
+        .map((dup, dIdx) => {
+            const idAttr = dIdx === 0 ? ' id="duplicateNoticeText"' : "";
+            const safeTicker = String(dup.ticker)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+            return `
+            <div class="duplicate-notice-line" data-ticker="${safeTicker}">
+                <div class="duplicate-notice-content">
+                    <svg
+                        class="duplicate-notice-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span class="duplicate-notice-text"${idAttr}>
+                        Duplicate holding detected. Merge: ${safeTicker}?
+                    </span>
+                </div>
+                <div class="duplicate-notice-actions">
+                    <button
+                        type="button"
+                        class="btn-dup-merge"
+                        data-ticker="${safeTicker}"
+                        onclick="handleMergeDuplicate('${safeTicker}')">
+                        Merge
+                    </button>
+                    <button
+                        type="button"
+                        class="btn-dup-ignore"
+                        data-ticker="${safeTicker}"
+                        onclick="handleIgnoreDuplicate('${safeTicker}')">
+                        Ignore
+                    </button>
+                    <button
+                        type="button"
+                        class="btn-dup-allow"
+                        onclick="handleAllowDuplicates()">
+                        Allow Duplicates
+                    </button>
+                </div>
+            </div>`;
+        })
+        .join("");
+
+    notice.innerHTML = html;
+    notice.style.display = "flex";
+
+    const textEl = document.getElementById("duplicateNoticeText");
+    if (textEl && duplicates[0]) {
+        textEl.textContent =
+            `Duplicate holding detected. Merge: ${duplicates[0].ticker}?`;
+    }
+}
+
+function showDuplicateNotice(ticker) {
+    if (typeof document === "undefined") return;
+    renderDuplicateNotices([{ ticker, indices: [] }]);
+}
+
+function hideDuplicateNotice() {
+    if (typeof document === "undefined") return;
+    const notice = document.getElementById("duplicateNotice");
+    if (notice) {
+        notice.style.display = "none";
+        notice.innerHTML = "";
+    }
+}
+
+function handleMergeDuplicate(targetTicker) {
+    if (!currentDuplicateList || currentDuplicateList.length === 0) return;
+    const target = targetTicker
+        ? currentDuplicateList.find(
+            (d) => d.ticker === String(targetTicker).trim().toUpperCase()
+        )
+        : currentDuplicateList[0];
+    if (!target || !target.indices || target.indices.length < 2) return;
+
+    const indices = target.indices;
+    const primaryIdx = indices[0];
+    const isShares = isSharesInputMode();
+
+    let totalVal = parseFloat(holdingsData[primaryIdx].v) || 0;
+    let totalQty = parseFloat(holdingsData[primaryIdx].q) || 0;
+    let totalWeight = parseFloat(holdingsData[primaryIdx].w) || 0;
+    let price = parseFloat(holdingsData[primaryIdx].p) || 0;
+
+    const otherIndices = indices.slice(1).sort((a, b) => b - a);
+
+    otherIndices.forEach((idx) => {
+        const h = holdingsData[idx];
+        const v = parseFloat(h.v) || 0;
+        const q = parseFloat(h.q) || 0;
+        const w = parseFloat(h.w) || 0;
+        const p = parseFloat(h.p) || 0;
+
+        totalVal += v;
+        totalQty += q;
+        totalWeight += w;
+        if (!price && p > 0) price = p;
+        holdingsData.splice(idx, 1);
+    });
+
+    holdingsData[primaryIdx].v = totalVal > 0
+        ? String(Math.round(totalVal * 100) / 100)
+        : "";
+    holdingsData[primaryIdx].w = totalWeight > 0
+        ? String(Math.round(totalWeight * 100) / 100)
+        : "";
+
+    if (isShares) {
+        holdingsData[primaryIdx].q = totalQty > 0
+            ? String(cleanShareQuantity(totalQty))
+            : "";
+        if (totalQty > 0 && totalVal > 0) {
+            const avgP = totalVal / totalQty;
+            holdingsData[primaryIdx].p = String(
+                Math.round(avgP * 10000) / 10000
+            );
+        } else if (price > 0) {
+            holdingsData[primaryIdx].p = String(price);
+        }
+    }
+
+    renderRows();
+    saveFormData();
+    updateWeightSummary();
+    clearError();
+    setCalcButtonUpToDate(false);
+    scheduleReactiveCalculation();
+}
+
+function handleIgnoreDuplicate(targetTicker) {
+    let tickerToIgnore = targetTicker;
+    if (!tickerToIgnore && currentDuplicateList && currentDuplicateList[0]) {
+        tickerToIgnore = currentDuplicateList[0].ticker;
+    }
+    if (tickerToIgnore) {
+        ignoredDuplicateTickers.add(
+            String(tickerToIgnore).trim().toUpperCase()
+        );
+    }
+    checkDuplicateHoldings();
+}
+
+function handleAllowDuplicates() {
+    if (typeof setAllowDuplicates === "function") {
+        setAllowDuplicates(true);
+    }
+    checkDuplicateHoldings();
 }
 
 // =========================================================================
@@ -12691,6 +13445,7 @@ const CHART_PALETTE = [
 ];
 
 let activeDonutHoverIndex = null;
+let activeDonutPinnedIndex = null;
 let lastComputedRebalanceResult = null;
 
 function getHoldingColor(index) {
@@ -12793,8 +13548,9 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
         circle.setAttribute("stroke-width", "24");
         circle.setAttribute("class", `donut-slice slice-asset-${p.index}`);
         circle.setAttribute("data-asset-idx", String(p.index));
-        circle.onmouseenter = () => highlightDonutAsset(p.index);
-        circle.onmouseleave = () => resetDonutHighlight();
+        circle.onmouseenter = () => onDonutAssetMouseEnter(p.index);
+        circle.onmouseleave = () => onDonutAssetMouseLeave();
+        circle.onclick = (e) => handleDonutAssetClick(e, p.index);
         svgEl.appendChild(circle);
         return;
     }
@@ -12813,8 +13569,9 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
         path.setAttribute("fill", item.color);
         path.setAttribute("class", `donut-slice slice-asset-${item.index}`);
         path.setAttribute("data-asset-idx", String(item.index));
-        path.onmouseenter = () => highlightDonutAsset(item.index);
-        path.onmouseleave = () => resetDonutHighlight();
+        path.onmouseenter = () => onDonutAssetMouseEnter(item.index);
+        path.onmouseleave = () => onDonutAssetMouseLeave();
+        path.onclick = (e) => handleDonutAssetClick(e, item.index);
         svgEl.appendChild(path);
 
         curAngle = endAngle;
@@ -12834,16 +13591,59 @@ function renderDonutLegend(legendEl, beforeItems) {
             `<span class="legend-dot" ` +
             `style="background: ${b.color};"></span>` +
             `<span>${b.ticker}</span>`;
-        pill.onmouseenter = () => highlightDonutAsset(b.index);
-        pill.onmouseleave = () => resetDonutHighlight();
-        pill.onclick = () => {
-            if (activeDonutHoverIndex === b.index) {
-                resetDonutHighlight();
-            } else {
-                highlightDonutAsset(b.index);
-            }
-        };
+        pill.onmouseenter = () => onDonutAssetMouseEnter(b.index);
+        pill.onmouseleave = () => onDonutAssetMouseLeave();
+        pill.onclick = (e) => handleDonutAssetClick(e, b.index);
         legendEl.appendChild(pill);
+    });
+}
+
+function handleDonutAssetClick(e, idx) {
+    if (e && typeof e.stopPropagation === "function") {
+        e.stopPropagation();
+    }
+    if (activeDonutPinnedIndex === idx) {
+        activeDonutPinnedIndex = null;
+        resetDonutHighlight(true);
+    } else {
+        activeDonutPinnedIndex = idx;
+        highlightDonutAsset(idx);
+    }
+}
+
+function onDonutAssetMouseEnter(idx) {
+    if (activeDonutPinnedIndex !== null) return;
+    highlightDonutAsset(idx);
+}
+
+function onDonutAssetMouseLeave() {
+    if (activeDonutPinnedIndex !== null) return;
+    resetDonutHighlight();
+}
+
+if (
+    typeof document !== "undefined" &&
+    typeof document.addEventListener === "function"
+) {
+    document.addEventListener("click", (e) => {
+        if (activeDonutPinnedIndex === null) return;
+        const target = e && e.target ? e.target : null;
+        if (target) {
+            if (typeof target.closest === "function") {
+                const sel =
+                    `.donut-slice[data-asset-idx=` +
+                    `"${activeDonutPinnedIndex}"], ` +
+                    `.legend-pill[data-asset-idx=` +
+                    `"${activeDonutPinnedIndex}"]`;
+                const same = target.closest(sel);
+                if (same) return;
+            } else if (typeof target.getAttribute === "function") {
+                const attr = target.getAttribute("data-asset-idx");
+                if (attr === String(activeDonutPinnedIndex)) return;
+            }
+        }
+        activeDonutPinnedIndex = null;
+        resetDonutHighlight(true);
     });
 }
 
@@ -12871,7 +13671,11 @@ function highlightDonutAsset(idx) {
     updateDonutTooltip(idx);
 }
 
-function resetDonutHighlight() {
+function resetDonutHighlight(force = false) {
+    if (force) {
+        activeDonutPinnedIndex = null;
+    }
+    if (activeDonutPinnedIndex !== null) return;
     activeDonutHoverIndex = null;
     const rowWrap = document.getElementById("donutChartsRow");
     if (rowWrap) rowWrap.classList.remove("has-hover");
@@ -13046,6 +13850,14 @@ function renderDonutCharts(resultData) {
     renderDonutSvg(beforeSvg, beforeItems, totalBeforeVal, cx, cy, R, r);
     renderDonutSvg(afterSvg, afterItems, totalAfterVal, cx, cy, R, r);
     renderDonutLegend(legendEl, beforeItems);
+
+    if (
+        activeDonutPinnedIndex !== null &&
+        holdingsData &&
+        holdingsData[activeDonutPinnedIndex]
+    ) {
+        highlightDonutAsset(activeDonutPinnedIndex);
+    }
 }
 
 function setCalcButtonUpToDate(isUpToDate) {
@@ -13289,6 +14101,18 @@ function calculateRebalance(isAuto = false) {
             showError(allErrors);
         }
         return;
+    }
+
+    if (
+        typeof checkDuplicateHoldings === "function" &&
+        typeof isAllowDuplicatesEnabled === "function" &&
+        !isAllowDuplicatesEnabled()
+    ) {
+        const dup = checkDuplicateHoldings();
+        if (dup) {
+            setCalcButtonUpToDate(false);
+            return;
+        }
     }
 
     if (validHoldings.length === 0) {
@@ -14734,9 +15558,19 @@ if (typeof window !== "undefined") {
     window.getHoldingColor = getHoldingColor;
     window.highlightDonutAsset = highlightDonutAsset;
     window.resetDonutHighlight = resetDonutHighlight;
+    window.handleDonutAssetClick = handleDonutAssetClick;
     window.updateDonutTooltip = updateDonutTooltip;
     window.buildDonutSlicePath = buildDonutSlicePath;
     window.getPolarPoint = getPolarPoint;
+    window.initOtpInputs = initOtpInputs;
+    window.resetPage = resetPage;
+    window.isAllowDuplicatesEnabled = isAllowDuplicatesEnabled;
+    window.setAllowDuplicates = setAllowDuplicates;
+    window.onSettingAllowDuplicatesToggle = onSettingAllowDuplicatesToggle;
+    window.checkDuplicateHoldings = checkDuplicateHoldings;
+    window.handleMergeDuplicate = handleMergeDuplicate;
+    window.handleIgnoreDuplicate = handleIgnoreDuplicate;
+    window.handleAllowDuplicates = handleAllowDuplicates;
 }
 </script>
 </body>

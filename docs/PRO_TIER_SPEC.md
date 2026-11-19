@@ -1,4 +1,4 @@
-1# Pro Tier Specification & Monetization Blueprint
+# Pro Tier Specification & Monetization Blueprint
 
 This document defines the product tiering, pricing strategy, economic modeling,
 and payment infrastructure for the Portfolio Rebalancer. It serves as the
@@ -201,6 +201,63 @@ CREATE TABLE accounts (
   require verifying **both** a 6-digit email OTP **and** the **Last 4 Digits of
   the Payment Card on File** (cross-checked against the payment processor
   customer record).
+
+### Drift Radar Architecture: Zero-Dollar Blinded Ratios (Privacy by Design)
+
+Automated drift alerts monitor a user's portfolio daily while they are offline.
+To eliminate the "Pay-for-Less-Security Paradox" (where paid users have weaker
+privacy than free users), the intended architecture strictly enforces the
+**Zero-Dollar Blinded Ratio** pattern:
+
+1. **Master Vault Remains 100% Zero-Knowledge Encrypted:**
+   * All account balances, total portfolio net worth, uninvested cash deposits,
+     individual holding dollar values, broker account names, rebalancing
+     history, and notes remain encrypted client-side via AES-256-GCM.
+   * The server never possesses the master key and can never decrypt the vault.
+
+2. **Opt-In Only (Default OFF):**
+   * Drift Radar is strictly opt-in via a user toggle in Settings.
+   * Disabling the toggle instantly deletes the drift profile record from the
+     database, leaving zero unencrypted data on the server.
+
+3. **Latest State Tracking via Unitless Ratios:**
+   * Whenever a Pro user modifies their portfolio (adding assets, adjusting
+     weights, or executing a rebalance) and performs a cloud sync, the client
+     browser calculates unitless mathematical ratios directly from the
+     **latest state of the active holdings table**:
+     * **Value Mode:** The browser divides each holding's dollar value by the
+       total portfolio value to produce unitless baseline weights:
+       `Ratio_i = Value_i / TotalValue` (e.g. `[0.60, 0.40]`). Zero dollar
+       amounts are ever transmitted.
+     * **Shares Mode:** The browser normalizes share quantities into relative
+       unit ratios: `Ratio_i = Quantity_i / min(Q)` (e.g. `[3.0, 7.0]`). Exact
+       share counts and account balances are completely blinded.
+
+4. **What the Server Stores in D1 (`drift_profiles`):**
+   * `email`: User account identifier for dispatching alert emails.
+   * `tickers`: Target ticker symbols (e.g. `["VTI", "BND"]`).
+   * `latest_ratios`: The unitless share or weight ratios from latest sync.
+   * `target_weights`: The user's target percentages (e.g. `[0.60, 0.40]`).
+   * `threshold`: The user's trigger band (e.g. `0.05` for 5% drift).
+   * `updated_at`: Timestamp of the latest ratio update.
+
+5. **Daily Background Cron Execution (Cloudflare Cron Triggers):**
+   * Daily at 5:00 PM market close, a Cloudflare Worker Cron Trigger wakes up.
+   * It fetches closing market prices for active tickers (cached in Cloudflare
+     KV via financial market APIs like Finnhub or TwelveData).
+   * It applies current prices to the user's latest ratios to evaluate drift:
+     $$\text{Weight}_i = \frac{P_i \times R_i}{\sum (P_j \times R_j)}$$
+     $$\text{Drift}_i = |\text{Weight}_i - \text{Target}_i|$$
+   * If any asset's drift exceeds the user's threshold, it dispatches an email
+     via Resend: *"Your portfolio has drifted on VTI. Open your encrypted vault
+     to rebalance."*
+
+6. **Breach Immunity & Privacy Guarantee:**
+   * Even in a catastrophic database compromise, an attacker only sees unitless
+     ratios of public tickers.
+   * An investor with \$1,000 has the exact same drift profile as an investor
+     with \$10,000,000. No attacker can determine wealth, net worth, cash
+     balances, or account numbers.
 
 ---
 

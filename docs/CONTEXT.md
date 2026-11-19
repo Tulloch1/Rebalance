@@ -205,6 +205,10 @@
      Cloudflare KV caching.
    * Add Cloudflare Cron Trigger to monitor drift daily and trigger
      transactional emails via Resend.
+   * Architecture: Strictly enforces the Zero-Dollar Blinded Ratio pattern
+     specified in `docs/PRO_TIER_SPEC.md`, ensuring all balances, net worth,
+     and share counts remain AES-256-GCM encrypted while monitoring unitless
+     ratios of the user's latest saved entries.
 
 ---
 

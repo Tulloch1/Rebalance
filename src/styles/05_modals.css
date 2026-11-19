@@ -78,7 +78,7 @@
             background: transparent;
             border: 1px solid transparent;
             border-bottom: none;
-            border-radius: 9px 9px 0 0;
+            border-radius: var(--radius-well) var(--radius-well) 0 0;
             padding: 8px 13px;
             font-family: var(--font-sans);
             font-size: 12.5px;
@@ -108,7 +108,7 @@
             color: var(--accent-on-text);
             border-color: var(--accent);
             font-weight: 700;
-            box-shadow: 0 0 12px var(--accent-glow);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
         }
 
         /* Modal Close Button (Coral Red X) */
@@ -124,19 +124,22 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .modal-close-btn:hover {
             background: var(--danger-bg);
             border-color: var(--danger-border);
-            transform: scale(1.08) translateZ(0);
+            color: var(--danger);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
         .modal-close-btn:active {
-            transform: scale(0.92) translateZ(0);
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* Modal Content Body */
@@ -210,7 +213,7 @@
             color: var(--text-secondary);
             background: transparent;
             border: 1px solid transparent;
-            border-radius: 9px;
+            border-radius: var(--radius-well);
             cursor: pointer;
             transition: all 0.15s ease;
             white-space: nowrap;
@@ -264,7 +267,7 @@
         .modal-sidebar-tab {
             background: transparent;
             border: 1px solid transparent;
-            border-radius: 9px;
+            border-radius: var(--radius-well);
             padding: 10px 14px;
             font-family: var(--font-sans);
             font-size: 13px;
@@ -287,7 +290,7 @@
             color: var(--accent);
             border-color: var(--accent);
             font-weight: 700;
-            box-shadow: 0 0 0 2px var(--accent-glow);
+            box-shadow: none;
         }
 
         .modal-content-container {
@@ -475,7 +478,38 @@
         .account-input:focus {
             border-color: var(--accent);
             background: var(--surface-card);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        /* Discrete 6-Digit OTP Verification Tiles */
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0 12px 0;
+        }
+
+        .otp-digit {
+            width: 44px;
+            height: 52px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            background: var(--surface-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-input);
+            transition: border-color 0.12s ease, background 0.12s ease;
+        }
+
+        .otp-digit:focus {
+            border-color: var(--accent);
+            background: var(--surface-card);
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
         }
 
         .account-checkbox {
@@ -547,7 +581,7 @@
         .btn-account-primary:hover {
             background: var(--accent-hover);
             transform: translateY(-1px) translateZ(0);
-            box-shadow: 0 4px 14px var(--accent-glow);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
         }
 
         .btn-account-secondary,
@@ -836,6 +870,27 @@
             transform: translateY(-1px) translateZ(0);
         }
 
+        /* Version Footer */
+        .info-version-footer,
+        .settings-version-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
+            user-select: none;
+        }
+
+        .info-version-label,
+        .settings-version-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
         /* Sync Status Badges */
         .sync-status-badge {
             display: inline-flex;
@@ -883,7 +938,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.12s ease;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             padding: 0;
         }
 
@@ -891,6 +948,13 @@
             color: var(--text-primary);
             border-color: var(--border-hover);
             background: var(--surface-elevated);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .csv-upload-btn:active {
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         /* CSV Import Modal */
@@ -962,7 +1026,7 @@
         .csv-drop-zone:hover {
             border-style: solid;
             border-color: var(--accent);
-            box-shadow: 0 0 0 2px var(--accent-glow);
+            box-shadow: none;
             background: var(--surface-input);
         }
 
@@ -1101,14 +1165,21 @@
             padding: 2px 6px;
             border-radius: var(--radius-pill);
             line-height: 1;
-            transform: scale(1) translateZ(0);
+            transform: translateY(0) translateZ(0);
             backface-visibility: hidden;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .csv-file-remove-btn:hover {
             color: var(--danger);
             background: var(--danger-bg);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .csv-file-remove-btn:active {
+            transform: translateY(0) translateZ(0);
+            box-shadow: none;
         }
 
         .csv-holding-badge {

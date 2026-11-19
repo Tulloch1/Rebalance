@@ -241,6 +241,18 @@ function calculateRebalance(isAuto = false) {
         return;
     }
 
+    if (
+        typeof checkDuplicateHoldings === "function" &&
+        typeof isAllowDuplicatesEnabled === "function" &&
+        !isAllowDuplicatesEnabled()
+    ) {
+        const dup = checkDuplicateHoldings();
+        if (dup) {
+            setCalcButtonUpToDate(false);
+            return;
+        }
+    }
+
     if (validHoldings.length === 0) {
         setCalcButtonUpToDate(false);
         if (!isAuto) {

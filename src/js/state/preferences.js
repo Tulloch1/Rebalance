@@ -69,7 +69,7 @@ function initBrandConfig() {
     const versionEl =
         document.getElementById("brandVersionTag") ||
         document.getElementById("brandVersion") ||
-        document.querySelector(".header-controls .brand-tag");
+        document.querySelector(".info-version-footer .brand-tag");
     if (versionEl && config.brand && config.brand.version) {
         versionEl.textContent = config.brand.version;
     }
@@ -88,6 +88,9 @@ window.addEventListener("DOMContentLoaded", () => {
     loadFormData();
     restoreSession();
     initBrandConfig();
+    if (typeof initOtpInputs === "function") {
+        initOtpInputs();
+    }
 });
 
 // Prevent mouse wheel from incrementing/decrementing number inputs when

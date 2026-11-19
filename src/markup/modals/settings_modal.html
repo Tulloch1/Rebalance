@@ -196,6 +196,34 @@
                         </label>
                     </div>
 
+                    <!-- Allow Duplicate Holdings (Toggle Switch) -->
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span
+                                class="setting-title"
+                            >
+                            Allow Duplicate Holdings</span>
+                            <span
+                                class="setting-sub"
+                            >
+                            Treat holdings with identical names as separate
+                            positions without merge prompts</span>
+                        </div>
+                        <label
+                            class="toggle-switch"
+                            for="settingAllowDuplicatesToggle"
+                            title="Toggle Allow Duplicate Holdings">
+                            <input
+                                type="checkbox"
+                                id="settingAllowDuplicatesToggle"
+                                onchange="
+                                    onSettingAllowDuplicatesToggle(
+                                        this.checked
+                                    )">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
                     <!-- Danger Zone (Bottom, Coral Red) -->
                     <div class="danger-zone-card">
                         <div class="danger-zone-header">

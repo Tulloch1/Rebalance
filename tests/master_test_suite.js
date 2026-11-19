@@ -843,6 +843,50 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(paneStatus.classList.contains("active"), true);
         });
 
+        // 2b. Backup Buttons Structure and Labels in Account Modal
+        await runTest(
+            "Account modal backup buttons have visible labels and SVGs",
+            () => {
+                const fs = require("fs");
+                const path = require("path");
+                const accHtml = fs.readFileSync(
+                    path.resolve(
+                        __dirname,
+                        "../src/markup/modals/account_modal.html"
+                    ),
+                    "utf8"
+                ).replace(/\r\n/g, "\n");
+                assert.ok(
+                    accHtml.includes("Export Backup"),
+                    "Must include Export Backup button label"
+                );
+                assert.ok(
+                    accHtml.includes("Import Backup"),
+                    "Must include Import Backup button label"
+                );
+                const exportMatch = accHtml.match(
+                    /id="btnExportBackup"[\s\S]*?<\/button>/
+                );
+                assert.ok(exportMatch, "btnExportBackup must exist");
+                assert.ok(
+                    exportMatch[0].includes(
+                        "</svg>\n                                Export Backup"
+                    ),
+                    "SVG must close before Export Backup label"
+                );
+                const importMatch = accHtml.match(
+                    /id="btnImportBackup"[\s\S]*?<\/button>/
+                );
+                assert.ok(importMatch, "btnImportBackup must exist");
+                assert.ok(
+                    importMatch[0].includes(
+                        "</svg>\n                                Import Backup"
+                    ),
+                    "SVG must close before Import Backup label"
+                );
+            }
+        );
+
         // 3. Client Account Sign Up Validation & Creation
         await runTest("handleSignUpSubmit() enforces email validation, password length, and password confirmation", async () => {
             const feedback = env.getEl("signUpFeedback");
@@ -3761,6 +3805,42 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(holdings[2]._originalIndex, 2);
         });
 
+        // 9b. addHolding() scrolls window by row height delta
+        runTest(
+            "addHolding() scrolls window by row height delta for cursor stability",
+            () => {
+                let scrolledDelta = null;
+                let currentTop = 450;
+                const btn = env.getEl("btnAddAsset");
+                btn.getBoundingClientRect = () => ({
+                    top: currentTop,
+                    bottom: currentTop + 40,
+                    height: 40
+                });
+                const origRender = env.sandbox.renderRows;
+                env.sandbox.renderRows = () => {
+                    origRender();
+                    currentTop += 54;
+                };
+                const origScrollBy = env.sandbox.window.scrollBy;
+                env.sandbox.window.scrollBy = (arg1, arg2) => {
+                    if (typeof arg1 === "object" && arg1 !== null) {
+                        scrolledDelta = arg1.top;
+                    } else {
+                        scrolledDelta = arg2;
+                    }
+                };
+                try {
+                    env.addHolding("TEST", "100", "10");
+                    assert.strictEqual(scrolledDelta, 54);
+                } finally {
+                    env.sandbox.renderRows = origRender;
+                    env.sandbox.window.scrollBy = origScrollBy;
+                    delete btn.getBoundingClientRect;
+                }
+            }
+        );
+
         // 10. saveFormData() and loadFormData() persist and restore sort configuration and original indices
         runTest("saveFormData() and loadFormData() persist and restore sort configuration and original indices", () => {
             env.setHoldings([
@@ -4976,6 +5056,112 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
         }
     );
 
+    // 10b. Click-to-Pin Donut Asset Interaction
+    runTest(
+        "handleDonutAssetClick pins holding highlight across mouseleave",
+        () => {
+            const rowWrap = env.getEl("donutChartsRow");
+            env.handleDonutAssetClick(null, 0);
+            assert.ok(
+                rowWrap.classList.contains("has-hover"),
+                "Row must be highlighted after click"
+            );
+
+            // Leaving mouse on a pinned holding must keep it highlighted
+            env.onDonutAssetMouseLeave();
+            assert.ok(
+                rowWrap.classList.contains("has-hover"),
+                "Holding must stay highlighted on mouseleave when pinned"
+            );
+
+            // Clicking the same holding toggles pin off and unhighlights
+            env.handleDonutAssetClick(null, 0);
+            assert.strictEqual(
+                rowWrap.classList.contains("has-hover"),
+                false,
+                "Holding must unhighlight when clicked again"
+            );
+        }
+    );
+
+    // 10c. Reset Button Subtle Coral Red at Rest & Hover Danger Token
+    runTest(
+        ".btn-reset applies subtle coral red and hover full danger token",
+        () => {
+            const fs = require("fs");
+            const path = require("path");
+            const cssPath = path.resolve(
+                __dirname, "..", "src", "styles", "04_components.css"
+            );
+            const css = fs.readFileSync(cssPath, "utf8")
+                .replace(/\r\n/g, "\n");
+            assert.ok(
+                css.includes(
+                    ".btn-reset {\n" +
+                    "            background: transparent;\n" +
+                    "            color: var(--danger);\n" +
+                    "            opacity: 0.75;"
+                ),
+                "btn-reset must set subtle coral red at rest"
+            );
+            assert.ok(
+                css.includes("color: var(--danger);"),
+                "btn-reset:hover must set color to var(--danger)"
+            );
+            assert.ok(
+                css.includes("background: var(--danger-bg);"),
+                "btn-reset:hover must set background to var(--danger-bg)"
+            );
+        }
+    );
+
+    // 10d. Button Hover Lift and Active Feedback Consistency
+    runTest(
+        "buttons share consistent hover lift and active press feedback styles",
+        () => {
+            const fs = require("fs");
+            const path = require("path");
+            const baseCss = fs.readFileSync(
+                path.resolve(__dirname, "..", "src", "styles", "02_base.css"),
+                "utf8"
+            );
+            const compCss = fs.readFileSync(
+                path.resolve(
+                    __dirname, "..", "src", "styles", "04_components.css"
+                ),
+                "utf8"
+            );
+            const modalCss = fs.readFileSync(
+                path.resolve(__dirname, "..", "src", "styles", "05_modals.css"),
+                "utf8"
+            );
+
+            // Header utility buttons have lift on hover and press on active
+            assert.ok(
+                baseCss.includes("transform: translateY(-1px) translateZ(0);")
+            );
+            assert.ok(
+                baseCss.includes("settings-btn:active")
+            );
+
+            // Reset and remove buttons have lift on hover and press on active
+            assert.ok(
+                compCss.includes(".btn-reset:hover") &&
+                compCss.includes(".btn-remove:hover")
+            );
+            assert.ok(
+                compCss.includes(".btn-reset:active") &&
+                compCss.includes(".btn-remove:active")
+            );
+
+            // CSV upload button has lift on hover and press on active
+            assert.ok(
+                modalCss.includes(".csv-upload-btn:hover") &&
+                modalCss.includes("transform: translateY(-1px) translateZ(0);")
+            );
+        }
+    );
+
     // 11. Tooltip Banner Dynamic Content Formatting
     runTest(
         "updateDonutTooltip populates ticker, current value, and target weight",
@@ -5023,6 +5209,472 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
             assert.ok(
                 afterSvg.children && afterSvg.children.length > 0,
                 "After SVG must render slices"
+            );
+        }
+    );
+}
+
+// =========================================================================
+// PART 17: DUPLICATE HOLDINGS DETECTION & 3-WAY RESOLUTION SYSTEM
+// =========================================================================
+console.log(
+    "--- PART 17: Duplicate Holdings Detection & 3-Way Resolution System ---"
+);
+
+{
+    const env = createTestEnv();
+
+    // 1. Detection of duplicate tickers adds .row-duplicate & shows notice
+    runTest(
+        "checkDuplicateHoldings flags duplicates and highlights rows in red",
+        () => {
+            env.setAllowDuplicates(false);
+            env.setHoldings([
+                { t: "VOO", v: "1000", w: "50" },
+                { t: " voo ", v: "500", w: "25" },
+                { t: "BND", v: "500", w: "25" }
+            ]);
+            env.renderRows();
+            const dupInfo = env.checkDuplicateHoldings();
+            assert.ok(dupInfo, "Must detect duplicate holding");
+            assert.strictEqual(dupInfo.ticker, "VOO");
+            assert.strictEqual(dupInfo.indices.length, 2);
+            assert.strictEqual(dupInfo.indices[0], 0);
+            assert.strictEqual(dupInfo.indices[1], 1);
+
+            const notice = env.getEl("duplicateNotice");
+            const noticeText = env.getEl("duplicateNoticeText");
+            assert.strictEqual(
+                notice.style.display,
+                "flex",
+                "Duplicate banner must be displayed"
+            );
+            assert.strictEqual(
+                noticeText.textContent,
+                "Duplicate holding detected. Merge: VOO?"
+            );
+
+            const row0 = env.getEl("row_1");
+            const row1 = env.getEl("row_2");
+            const row2 = env.getEl("row_3");
+            assert.ok(
+                row0.classList.contains("row-duplicate"),
+                "Row 1 must have .row-duplicate class"
+            );
+            assert.ok(
+                row1.classList.contains("row-duplicate"),
+                "Row 2 must have .row-duplicate class"
+            );
+            assert.ok(
+                !row2.classList.contains("row-duplicate"),
+                "Row 3 must not have .row-duplicate class"
+            );
+        }
+    );
+
+    // 2. Merge button in Value Mode sums values & weights, deletes duplicate
+    runTest(
+        "handleMergeDuplicate in Value mode combines values and weights",
+        () => {
+            env.setAllowDuplicates(false);
+            env.onSettingInputModeToggle(false);
+            env.setHoldings([
+                { t: "VOO", v: "1000", w: "40" },
+                { t: "VOO", v: "600", w: "20" },
+                { t: "BND", v: "400", w: "40" }
+            ]);
+            env.renderRows();
+            env.checkDuplicateHoldings();
+            env.handleMergeDuplicate();
+
+            const holdings = env.getHoldings();
+            assert.strictEqual(
+                holdings.length,
+                2,
+                "Duplicate row must be removed"
+            );
+            assert.strictEqual(holdings[0].t, "VOO");
+            assert.strictEqual(holdings[0].v, "1600");
+            assert.strictEqual(holdings[0].w, "60");
+            assert.strictEqual(holdings[1].t, "BND");
+
+            const notice = env.getEl("duplicateNotice");
+            assert.strictEqual(
+                notice.style.display,
+                "none",
+                "Notice must be hidden after merge"
+            );
+            const row0 = env.getEl("row_1");
+            assert.ok(
+                !row0.classList.contains("row-duplicate"),
+                "Merged row must no longer have .row-duplicate class"
+            );
+        }
+    );
+
+    // 3. Merge button in Shares Mode computes weighted avg share price
+    runTest(
+        "handleMergeDuplicate in Shares mode computes weighted avg share price",
+        () => {
+            env.setAllowDuplicates(false);
+            env.onSettingInputModeToggle(true);
+            env.setHoldings([
+                { t: "AAPL", p: "100", q: "10", v: "1000", w: "50" },
+                { t: "AAPL", p: "200", q: "10", v: "2000", w: "30" },
+                { t: "CASH", p: "1", q: "1000", v: "1000", w: "20" }
+            ]);
+            env.renderRows();
+            env.checkDuplicateHoldings();
+            env.handleMergeDuplicate();
+
+            const holdings = env.getHoldings();
+            assert.strictEqual(holdings.length, 2);
+            assert.strictEqual(holdings[0].t, "AAPL");
+            assert.strictEqual(holdings[0].q, "20");
+            assert.strictEqual(holdings[0].p, "150");
+            assert.strictEqual(holdings[0].v, "3000");
+            assert.strictEqual(holdings[0].w, "80");
+        }
+    );
+
+    // 4. Ignore button clears notice & highlight without changing settings
+    runTest(
+        "handleIgnoreDuplicate clears notice and highlight for session",
+        () => {
+            env.setAllowDuplicates(false);
+            env.setHoldings([
+                { t: "MSFT", v: "1000", w: "50" },
+                { t: "MSFT", v: "1000", w: "50" }
+            ]);
+            env.renderRows();
+            env.checkDuplicateHoldings();
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "flex"
+            );
+
+            env.handleIgnoreDuplicate();
+
+            const notice = env.getEl("duplicateNotice");
+            assert.strictEqual(
+                notice.style.display,
+                "none",
+                "Notice must be hidden after ignore"
+            );
+            assert.strictEqual(
+                env.isAllowDuplicatesEnabled(),
+                false,
+                "Allow duplicates setting must remain false"
+            );
+
+            const row0 = env.getEl("row_1");
+            const row1 = env.getEl("row_2");
+            assert.ok(
+                !row0.classList.contains("row-duplicate"),
+                "Row 1 highlight must be cleared"
+            );
+            assert.ok(
+                !row1.classList.contains("row-duplicate"),
+                "Row 2 highlight must be cleared"
+            );
+
+            const dupAfter = env.checkDuplicateHoldings();
+            assert.strictEqual(
+                dupAfter,
+                null,
+                "Ignored ticker not re-flagged"
+            );
+        }
+    );
+
+    // 5. Allow Duplicates button enables preference and dismisses notice
+    runTest(
+        "handleAllowDuplicates enables setting and dismisses prompt",
+        () => {
+            env.setAllowDuplicates(false);
+            env.setHoldings([
+                { t: "NVDA", v: "1000", w: "50" },
+                { t: "NVDA", v: "1000", w: "50" }
+            ]);
+            env.renderRows();
+            env.checkDuplicateHoldings();
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "flex"
+            );
+
+            env.handleAllowDuplicates();
+
+            assert.strictEqual(
+                env.isAllowDuplicatesEnabled(),
+                true,
+                "Setting must be enabled in store/localStorage"
+            );
+            const toggle = env.getEl("settingAllowDuplicatesToggle");
+            if (toggle) {
+                assert.strictEqual(
+                    toggle.checked,
+                    true,
+                    "Preferences toggle switch must be checked"
+                );
+            }
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "none",
+                "Notice must be hidden"
+            );
+        }
+    );
+
+    // 6. Turning setting back OFF in Preferences re-flags existing duplicates
+    runTest(
+        "Toggling setting back OFF re-flags duplicates immediately",
+        () => {
+            env.setAllowDuplicates(true);
+            env.setHoldings([
+                { t: "TSLA", v: "500", w: "50" },
+                { t: "TSLA", v: "500", w: "50" }
+            ]);
+            env.renderRows();
+            let dup = env.checkDuplicateHoldings();
+            assert.strictEqual(dup, null, "No duplicates flagged when ON");
+
+            env.onSettingAllowDuplicatesToggle(false);
+            assert.strictEqual(env.isAllowDuplicatesEnabled(), false);
+
+            dup = env.checkDuplicateHoldings();
+            assert.ok(dup, "Must detect duplicate when setting is turned OFF");
+            assert.strictEqual(dup.ticker, "TSLA");
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "flex"
+            );
+        }
+    );
+
+    // 7. calculateRebalance blocks execution when unignored duplicate exists
+    runTest(
+        "calculateRebalance blocks execution when duplicates are detected",
+        () => {
+            env.setAllowDuplicates(false);
+            env.onSettingInputModeToggle(false);
+            env.setInputs({ deposit: "500", minBuy: "0", complete: false });
+            env.setHoldings([
+                { t: "QQQ", v: "1000", w: "50" },
+                { t: "QQQ", v: "1000", w: "50" }
+            ]);
+            env.renderRows();
+            const outputArea = env.getEl("outputArea");
+            outputArea.innerText = "";
+
+            env.calculateRebalance();
+
+            assert.strictEqual(
+                outputArea.innerText,
+                "",
+                "Output must not be generated when duplicates exist"
+            );
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "flex",
+                "Duplicate notice must be active"
+            );
+        }
+    );
+
+    // 8. calculateRebalance proceeds when Allow Duplicates is ON
+    runTest(
+        "calculateRebalance proceeds when Allow Duplicates is ON",
+        () => {
+            env.setAllowDuplicates(true);
+            env.onSettingInputModeToggle(false);
+            env.setInputs({ deposit: "500", minBuy: "0", complete: false });
+            env.setHoldings([
+                { t: "QQQ", v: "1000", w: "50" },
+                { t: "QQQ", v: "1000", w: "50" }
+            ]);
+            env.renderRows();
+            const outputArea = env.getEl("outputArea");
+            outputArea.innerText = "";
+
+            env.calculateRebalance();
+
+            assert.notStrictEqual(
+                outputArea.innerText,
+                "",
+                "Output should be generated when duplicates are allowed"
+            );
+        }
+    );
+
+    // 9. resetPage resets duplicate notice and state
+    runTest(
+        "resetPage clears duplicate notice, highlights and ignored set",
+        () => {
+            env.setAllowDuplicates(false);
+            env.setHoldings([
+                { t: "VTI", v: "1000", w: "50" },
+                { t: "VTI", v: "1000", w: "50" }
+            ]);
+            env.renderRows();
+            env.checkDuplicateHoldings();
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "flex"
+            );
+
+            env.resetPage();
+
+            assert.strictEqual(
+                env.getEl("duplicateNotice").style.display,
+                "none",
+                "Notice must be hidden after resetPage"
+            );
+        }
+    );
+
+    // 10. Multi-duplicate detection highlights all duplicates & renders lines
+    runTest(
+        "Multi-duplicate detection highlights all rows and renders lines",
+        () => {
+            env.setAllowDuplicates(false);
+            env.setHoldings([
+                { t: "VOO", v: "1000", w: "25" },
+                { t: "VOO", v: "500", w: "25" },
+                { t: "AAPL", v: "800", w: "25" },
+                { t: "AAPL", v: "400", w: "25" },
+                { t: "BND", v: "1000", w: "0" }
+            ]);
+            env.renderRows();
+            const dup = env.checkDuplicateHoldings();
+            assert.ok(dup, "Must detect duplicates");
+            assert.strictEqual(dup.duplicates.length, 2);
+
+            assert.ok(env.getEl("row_1").classList.contains("row-duplicate"));
+            assert.ok(env.getEl("row_2").classList.contains("row-duplicate"));
+            assert.ok(env.getEl("row_3").classList.contains("row-duplicate"));
+            assert.ok(env.getEl("row_4").classList.contains("row-duplicate"));
+            assert.ok(!env.getEl("row_5").classList.contains("row-duplicate"));
+
+            const noticeHtml = env.getEl("duplicateNotice").innerHTML;
+            assert.ok(noticeHtml.includes("Merge: VOO?"));
+            assert.ok(noticeHtml.includes("Merge: AAPL?"));
+        }
+    );
+
+    // 11. Merging one duplicate keeps other duplicate active and highlighted
+    runTest(
+        "Merging one duplicate keeps other duplicate active & highlighted",
+        () => {
+            env.setAllowDuplicates(false);
+            env.onSettingInputModeToggle(false);
+            env.setHoldings([
+                { t: "VOO", v: "1000", w: "25" },
+                { t: "VOO", v: "500", w: "25" },
+                { t: "AAPL", v: "800", w: "25" },
+                { t: "AAPL", v: "400", w: "25" }
+            ]);
+            env.renderRows();
+            env.checkDuplicateHoldings();
+
+            env.handleMergeDuplicate("VOO");
+
+            const holdings = env.getHoldings();
+            assert.strictEqual(holdings.length, 3);
+            assert.strictEqual(holdings[0].t, "VOO");
+            assert.strictEqual(holdings[0].v, "1500");
+
+            const dupAfter = env.checkDuplicateHoldings();
+            assert.ok(dupAfter, "AAPL duplicate must remain");
+            assert.strictEqual(dupAfter.ticker, "AAPL");
+
+            const noticeHtml = env.getEl("duplicateNotice").innerHTML;
+            assert.ok(!noticeHtml.includes("Merge: VOO?"));
+            assert.ok(noticeHtml.includes("Merge: AAPL?"));
+        }
+    );
+
+    // 12. CSS anti-vibecoding verification: No glow border, tinted fields
+    runTest(
+        "CSS eliminates glow borders and styles duplicate fields cleanly",
+        () => {
+            const cssPath = path.resolve(
+                __dirname,
+                "../src/styles/04_components.css"
+            );
+            const compCss = fs.readFileSync(cssPath, "utf8");
+
+            assert.ok(
+                compCss.includes(
+                    ".holding-row.row-duplicate .input-ticker"
+                ),
+                "Must style duplicate ticker input field specifically"
+            );
+            assert.ok(
+                compCss.includes("var(--danger-input-bg)"),
+                "Must use danger input background token"
+            );
+            assert.ok(
+                compCss.includes("var(--danger-input-border)"),
+                "Must use dark danger input border token"
+            );
+            assert.ok(
+                compCss.includes(".duplicate-notice-line"),
+                "Must include duplicate-notice-line component"
+            );
+        }
+    );
+
+    // 13. Buttons share uniform elevated card base & hover lift
+    runTest(
+        "Add asset, merge, ignore, and allow buttons share uniform styling",
+        () => {
+            const cssPath = path.resolve(
+                __dirname,
+                "../src/styles/04_components.css"
+            );
+            const compCss = fs.readFileSync(cssPath, "utf8")
+                .replace(/\r\n/g, "\n");
+
+            assert.ok(
+                compCss.includes(
+                    ".btn-add {\n" +
+                    "            background: var(--surface-elevated);"
+                ),
+                "btn-add must have elevated card background"
+            );
+            assert.ok(
+                compCss.includes(
+                    ".btn-dup-merge,\n        .btn-dup-ignore,"
+                ),
+                "Duplicate buttons must be unified in one rule"
+            );
+            assert.ok(
+                compCss.includes(
+                    "background: var(--surface-elevated);"
+                ),
+                "Duplicate buttons must have elevated card background"
+            );
+            assert.ok(
+                compCss.includes(
+                    ".btn-dup-merge:hover,\n        .btn-dup-ignore:hover,"
+                ),
+                "Duplicate buttons must share uniform hover lift"
+            );
+            assert.ok(
+                compCss.includes(
+                    "border: 1px solid transparent;\n" +
+                    "            transform: translateY(0) translateZ(0);"
+                ),
+                "Duplicate buttons must have transparent border at rest"
+            );
+            assert.ok(
+                compCss.includes("border-color: var(--border-hover);"),
+                "Duplicate buttons must have subtle light border on hover"
+            );
+            assert.ok(
+                compCss.includes("filter: brightness(1.15);"),
+                "Duplicate buttons must brighten without turning red"
             );
         }
     );

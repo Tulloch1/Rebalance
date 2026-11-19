@@ -17,12 +17,11 @@
             
             --text-primary: #F4F5F7;
             --text-secondary: #8E95A2;
-            --text-muted: #575E6A;
+            --text-muted: #828B99;
             
             --primary: #10B981;
             --accent: #10B981;
             --accent-hover: #059669;
-            --accent-glow: rgba(16, 185, 129, 0.10);
             --accent-badge-bg: rgba(16, 185, 129, 0.12);
             --accent-badge-border: transparent;
             --accent-on-text: #FFFFFF;
@@ -30,6 +29,8 @@
             --danger: #EF4444;
             --danger-bg: rgba(239, 68, 68, 0.10);
             --danger-border: transparent;
+            --danger-input-bg: rgba(239, 68, 68, 0.12);
+            --danger-input-border: rgba(239, 68, 68, 0.38);
             
             --warning: #F59E0B;
             --warning-bg: rgba(245, 158, 11, 0.10);
@@ -37,8 +38,8 @@
 
             --track-bg: rgba(255, 255, 255, 0.06);
             --card-shadow:
-                0 4px 16px rgba(0, 0, 0, 0.25),
-                0 1px 2px rgba(255, 255, 255, 0.02) inset;
+                0 1px 3px rgba(0, 0, 0, 0.12),
+                0 6px 16px rgba(0, 0, 0, 0.18);
         }
 
         :root[data-theme="light"] {
@@ -58,7 +59,6 @@
             --primary: #059669;
             --accent: #059669;
             --accent-hover: #047857;
-            --accent-glow: rgba(5, 150, 105, 0.10);
             --accent-badge-bg: rgba(5, 150, 105, 0.10);
             --accent-badge-border: transparent;
             --accent-on-text: #FFFFFF;
@@ -66,23 +66,27 @@
             --danger: #DC2626;
             --danger-bg: rgba(220, 38, 38, 0.08);
             --danger-border: transparent;
+            --danger-input-bg: rgba(220, 38, 38, 0.06);
+            --danger-input-border: rgba(220, 38, 38, 0.32);
             
-            --warning: #D97706;
+            --warning: #B45309;
             --warning-bg: rgba(217, 119, 6, 0.08);
             --warning-border: transparent;
 
             --track-bg: rgba(0, 0, 0, 0.06);
             --card-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.05),
-                0 1px 2px rgba(0, 0, 0, 0.03);
+                0 1px 3px rgba(0, 0, 0, 0.05),
+                0 4px 12px rgba(0, 0, 0, 0.04);
         }
 
         :root {
-            --radius-outer: 8px;
-            --radius-card: 8px;
+            --radius-outer: 12px;
+            --radius-card: 12px;
+            --radius-well: 8px;
             --radius-input: 6px;
             --radius-btn: 6px;
-            --radius-sm: 6px;
+            --radius-badge: 4px;
+            --radius-sm: 4px;
             --radius-pill: 9999px;
             
             --font-sans: 'Plus Jakarta Sans', -apple-system,

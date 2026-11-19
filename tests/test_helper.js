@@ -25,12 +25,41 @@ function createTestEnv() {
     function getOrCreateElement(id) {
         if (!elements[id]) {
             elements[id] = {
-                id,
+                _id: id,
+                get id() { return this._id; },
+                set id(val) {
+                    if (this._id && elements[this._id] === this) {
+                        delete elements[this._id];
+                    }
+                    this._id = val;
+                    if (val) elements[val] = this;
+                },
                 value: '',
                 innerText: '',
                 get textContent() { return this.innerText; },
                 set textContent(val) { this.innerText = String(val); },
-                innerHTML: '',
+                _innerHTML: '',
+                get innerHTML() { return this._innerHTML; },
+                set innerHTML(val) {
+                    this._innerHTML = String(val);
+                    if (!val) {
+                        this.children = [];
+                    } else {
+                        const idRegex = /id=["']([^"']+)["']/g;
+                        let m;
+                        while ((m = idRegex.exec(val)) !== null) {
+                            const childId = m[1];
+                            const childEl = getOrCreateElement(childId);
+                            const tRegex = new RegExp(
+                                'id=["\']' + childId + '["\'][^>]*>([^<]*)<'
+                            );
+                            const tMatch = tRegex.exec(val);
+                            if (tMatch) {
+                                childEl.textContent = tMatch[1].trim();
+                            }
+                        }
+                    }
+                },
                 style: {},
                 classList: {
                     classes: new Set(),
@@ -125,8 +154,34 @@ function createTestEnv() {
             getElementById: (id) => getOrCreateElement(id),
             documentElement: { setAttribute() {} },
             addEventListener() {},
-            querySelector: (sel) => getOrCreateElement(sel.replace(/^[.#]/, '')),
-            querySelectorAll: (sel) => [getOrCreateElement(sel.replace(/^[.#]/, ''))],
+            querySelector: (sel) =>
+                getOrCreateElement(sel.replace(/^[.#]/, '')),
+            querySelectorAll: (sel) => {
+                if (sel && sel.startsWith('.holding-row')) {
+                    const container = elements["portfolioContainer"];
+                    if (container && container.children) {
+                        if (sel === ".holding-row") {
+                            return container.children;
+                        }
+                        const classes = sel.split('.').filter(Boolean);
+                        return container.children.filter(el =>
+                            el && el.classList &&
+                            classes.every(c => el.classList.contains(c))
+                        );
+                    }
+                }
+                if (sel && sel.startsWith('.')) {
+                    const classes = sel.split('.').filter(Boolean);
+                    const unique =
+                        Array.from(new Set(Object.values(elements)));
+                    const matches = unique.filter(el =>
+                        el && el.classList &&
+                        classes.every(c => el.classList.contains(c))
+                    );
+                    if (matches.length > 0) return matches;
+                }
+                return [getOrCreateElement(sel.replace(/^[.#]/, ''))];
+            },
             documentElement: {
                 _attrs: { "data-theme": "dark" },
                 setAttribute(attr, val) { this._attrs[attr] = val; },
@@ -149,6 +204,7 @@ function createTestEnv() {
             crypto: globalThis.crypto,
             REBALANCE_CONFIG: appConfig,
             addEventListener() {},
+            scrollBy() {},
             getSelection: () => ({ removeAllRanges() {}, addRange() {} })
         },
         localStorage: {
@@ -250,6 +306,7 @@ function createTestEnv() {
         handleManualSyncNow: sandbox.handleManualSyncNow,
         handleResetToExample: sandbox.handleResetToExample,
         handleClearAllHoldings: sandbox.handleClearAllHoldings,
+        resetPage: sandbox.resetPage,
         getCurrencySymbol: sandbox.getCurrencySymbol,
         updateCurrencySymbols: sandbox.updateCurrencySymbols,
         isWholeRoundingEnabled: sandbox.isWholeRoundingEnabled,
@@ -390,9 +447,18 @@ function createTestEnv() {
         getHoldingColor: sandbox.getHoldingColor,
         highlightDonutAsset: sandbox.highlightDonutAsset,
         resetDonutHighlight: sandbox.resetDonutHighlight,
+        handleDonutAssetClick: sandbox.handleDonutAssetClick,
+        onDonutAssetMouseLeave: sandbox.onDonutAssetMouseLeave,
         updateDonutTooltip: sandbox.updateDonutTooltip,
         buildDonutSlicePath: sandbox.buildDonutSlicePath,
-        getPolarPoint: sandbox.getPolarPoint
+        getPolarPoint: sandbox.getPolarPoint,
+        isAllowDuplicatesEnabled: sandbox.isAllowDuplicatesEnabled,
+        setAllowDuplicates: sandbox.setAllowDuplicates,
+        onSettingAllowDuplicatesToggle: sandbox.onSettingAllowDuplicatesToggle,
+        checkDuplicateHoldings: sandbox.checkDuplicateHoldings,
+        handleMergeDuplicate: sandbox.handleMergeDuplicate,
+        handleIgnoreDuplicate: sandbox.handleIgnoreDuplicate,
+        handleAllowDuplicates: sandbox.handleAllowDuplicates
     };
 }
 

@@ -130,6 +130,7 @@ const CHART_PALETTE = [
 ];
 
 let activeDonutHoverIndex = null;
+let activeDonutPinnedIndex = null;
 let lastComputedRebalanceResult = null;
 
 function getHoldingColor(index) {
@@ -232,8 +233,9 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
         circle.setAttribute("stroke-width", "24");
         circle.setAttribute("class", `donut-slice slice-asset-${p.index}`);
         circle.setAttribute("data-asset-idx", String(p.index));
-        circle.onmouseenter = () => highlightDonutAsset(p.index);
-        circle.onmouseleave = () => resetDonutHighlight();
+        circle.onmouseenter = () => onDonutAssetMouseEnter(p.index);
+        circle.onmouseleave = () => onDonutAssetMouseLeave();
+        circle.onclick = (e) => handleDonutAssetClick(e, p.index);
         svgEl.appendChild(circle);
         return;
     }
@@ -252,8 +254,9 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
         path.setAttribute("fill", item.color);
         path.setAttribute("class", `donut-slice slice-asset-${item.index}`);
         path.setAttribute("data-asset-idx", String(item.index));
-        path.onmouseenter = () => highlightDonutAsset(item.index);
-        path.onmouseleave = () => resetDonutHighlight();
+        path.onmouseenter = () => onDonutAssetMouseEnter(item.index);
+        path.onmouseleave = () => onDonutAssetMouseLeave();
+        path.onclick = (e) => handleDonutAssetClick(e, item.index);
         svgEl.appendChild(path);
 
         curAngle = endAngle;
@@ -273,16 +276,59 @@ function renderDonutLegend(legendEl, beforeItems) {
             `<span class="legend-dot" ` +
             `style="background: ${b.color};"></span>` +
             `<span>${b.ticker}</span>`;
-        pill.onmouseenter = () => highlightDonutAsset(b.index);
-        pill.onmouseleave = () => resetDonutHighlight();
-        pill.onclick = () => {
-            if (activeDonutHoverIndex === b.index) {
-                resetDonutHighlight();
-            } else {
-                highlightDonutAsset(b.index);
-            }
-        };
+        pill.onmouseenter = () => onDonutAssetMouseEnter(b.index);
+        pill.onmouseleave = () => onDonutAssetMouseLeave();
+        pill.onclick = (e) => handleDonutAssetClick(e, b.index);
         legendEl.appendChild(pill);
+    });
+}
+
+function handleDonutAssetClick(e, idx) {
+    if (e && typeof e.stopPropagation === "function") {
+        e.stopPropagation();
+    }
+    if (activeDonutPinnedIndex === idx) {
+        activeDonutPinnedIndex = null;
+        resetDonutHighlight(true);
+    } else {
+        activeDonutPinnedIndex = idx;
+        highlightDonutAsset(idx);
+    }
+}
+
+function onDonutAssetMouseEnter(idx) {
+    if (activeDonutPinnedIndex !== null) return;
+    highlightDonutAsset(idx);
+}
+
+function onDonutAssetMouseLeave() {
+    if (activeDonutPinnedIndex !== null) return;
+    resetDonutHighlight();
+}
+
+if (
+    typeof document !== "undefined" &&
+    typeof document.addEventListener === "function"
+) {
+    document.addEventListener("click", (e) => {
+        if (activeDonutPinnedIndex === null) return;
+        const target = e && e.target ? e.target : null;
+        if (target) {
+            if (typeof target.closest === "function") {
+                const sel =
+                    `.donut-slice[data-asset-idx=` +
+                    `"${activeDonutPinnedIndex}"], ` +
+                    `.legend-pill[data-asset-idx=` +
+                    `"${activeDonutPinnedIndex}"]`;
+                const same = target.closest(sel);
+                if (same) return;
+            } else if (typeof target.getAttribute === "function") {
+                const attr = target.getAttribute("data-asset-idx");
+                if (attr === String(activeDonutPinnedIndex)) return;
+            }
+        }
+        activeDonutPinnedIndex = null;
+        resetDonutHighlight(true);
     });
 }
 
@@ -310,7 +356,11 @@ function highlightDonutAsset(idx) {
     updateDonutTooltip(idx);
 }
 
-function resetDonutHighlight() {
+function resetDonutHighlight(force = false) {
+    if (force) {
+        activeDonutPinnedIndex = null;
+    }
+    if (activeDonutPinnedIndex !== null) return;
     activeDonutHoverIndex = null;
     const rowWrap = document.getElementById("donutChartsRow");
     if (rowWrap) rowWrap.classList.remove("has-hover");
@@ -485,4 +535,12 @@ function renderDonutCharts(resultData) {
     renderDonutSvg(beforeSvg, beforeItems, totalBeforeVal, cx, cy, R, r);
     renderDonutSvg(afterSvg, afterItems, totalAfterVal, cx, cy, R, r);
     renderDonutLegend(legendEl, beforeItems);
+
+    if (
+        activeDonutPinnedIndex !== null &&
+        holdingsData &&
+        holdingsData[activeDonutPinnedIndex]
+    ) {
+        highlightDonutAsset(activeDonutPinnedIndex);
+    }
 }

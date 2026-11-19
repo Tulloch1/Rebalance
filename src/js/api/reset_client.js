@@ -413,6 +413,74 @@ async function handleRecoverAccount() {
 
 let cleanSlateCooldownTimer = null;
 
+function initOtpInputs() {
+    if (typeof document === "undefined") return;
+    const container = document.getElementById("otpTileContainer");
+    if (!container) return;
+    const digits = typeof container.querySelectorAll === "function"
+        ? container.querySelectorAll(".otp-digit")
+        : typeof document.querySelectorAll === "function"
+          ? document.querySelectorAll(".otp-digit")
+          : [];
+    if (!digits || typeof digits.forEach !== "function") return;
+    const hiddenCode = document.getElementById("cleanSlateCode");
+
+    function syncHiddenCode() {
+        if (!hiddenCode) return;
+        let code = "";
+        digits.forEach((d) => {
+            code += (d && d.value ? d.value : "");
+        });
+        hiddenCode.value = code;
+    }
+
+    digits.forEach((input, idx) => {
+        if (!input || typeof input.addEventListener !== "function") return;
+        input.addEventListener("input", (e) => {
+            const val = e.target.value.replace(/[^0-9]/g, "");
+            e.target.value = val ? val[val.length - 1] : "";
+            syncHiddenCode();
+            if (val && idx < digits.length - 1 && digits[idx + 1]) {
+                if (typeof digits[idx + 1].focus === "function") {
+                    digits[idx + 1].focus();
+                }
+                if (typeof digits[idx + 1].select === "function") {
+                    digits[idx + 1].select();
+                }
+            }
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !e.target.value && idx > 0) {
+                if (digits[idx - 1]) {
+                    if (typeof digits[idx - 1].focus === "function") {
+                        digits[idx - 1].focus();
+                    }
+                    digits[idx - 1].value = "";
+                }
+                syncHiddenCode();
+            }
+        });
+
+        input.addEventListener("paste", (e) => {
+            e.preventDefault();
+            const pasteData = (e.clipboardData || window.clipboardData)
+                ?.getData("text") || "";
+            const numOnly = pasteData.replace(/[^0-9]/g, "");
+            if (!numOnly) return;
+            for (let i = 0; i < digits.length; i++) {
+                if (digits[i]) digits[i].value = numOnly[i] || "";
+            }
+            syncHiddenCode();
+            const nextIdx = Math.min(numOnly.length, digits.length - 1);
+            if (digits[nextIdx] &&
+                typeof digits[nextIdx].focus === "function") {
+                digits[nextIdx].focus();
+            }
+        });
+    });
+}
+
 function resetCleanSlateForm() {
     const csSec = document.getElementById("cleanSlateSection");
     if (csSec) csSec.style.display = "none";
@@ -436,6 +504,14 @@ function resetCleanSlateForm() {
     }
     const codeIn = document.getElementById("cleanSlateCode");
     if (codeIn) codeIn.value = "";
+    if (typeof document !== "undefined") {
+        const otpDigits = document.querySelectorAll(".otp-digit");
+        if (otpDigits) {
+            otpDigits.forEach((d) => {
+                d.value = "";
+            });
+        }
+    }
     const cardIn = document.getElementById("cleanSlateCardLast4");
     if (cardIn) cardIn.value = "";
     const p1 = document.getElementById("cleanSlateNewPassword");
@@ -555,6 +631,18 @@ async function handleRequestResetCode(isResend = false) {
             codeInput.value = "";
             if (typeof codeInput.focus === "function") codeInput.focus();
         }
+        try {
+            initOtpInputs();
+            if (typeof document !== "undefined" &&
+                typeof document.querySelector === "function") {
+                const firstDigit = document.querySelector(
+                    ".otp-digit[data-index='0']"
+                );
+                if (firstDigit && typeof firstDigit.focus === "function") {
+                    firstDigit.focus();
+                }
+            }
+        } catch (e) {}
 
         showFeedback(
             "cleanSlateFeedback",

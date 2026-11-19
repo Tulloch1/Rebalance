@@ -74,7 +74,17 @@
     window.getHoldingColor = getHoldingColor;
     window.highlightDonutAsset = highlightDonutAsset;
     window.resetDonutHighlight = resetDonutHighlight;
+    window.handleDonutAssetClick = handleDonutAssetClick;
     window.updateDonutTooltip = updateDonutTooltip;
     window.buildDonutSlicePath = buildDonutSlicePath;
     window.getPolarPoint = getPolarPoint;
+    window.initOtpInputs = initOtpInputs;
+    window.resetPage = resetPage;
+    window.isAllowDuplicatesEnabled = isAllowDuplicatesEnabled;
+    window.setAllowDuplicates = setAllowDuplicates;
+    window.onSettingAllowDuplicatesToggle = onSettingAllowDuplicatesToggle;
+    window.checkDuplicateHoldings = checkDuplicateHoldings;
+    window.handleMergeDuplicate = handleMergeDuplicate;
+    window.handleIgnoreDuplicate = handleIgnoreDuplicate;
+    window.handleAllowDuplicates = handleAllowDuplicates;
 }

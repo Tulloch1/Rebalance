@@ -250,7 +250,7 @@ BrokerRegistry.register(
                     automatically set the calculator to Share Price &amp;
                     Quantity mode.</p>
                 <div style="margin-top: 10px; padding-top: 8px;
-                    border-top: 1px dashed var(--border-subtle);">
+                    border-top: 1px solid var(--border-subtle);">
                     <a href="javascript:void(0)" class="csv-template-link"
                         onclick="downloadCsvTemplate(event)">
                         <svg viewBox="0 0 24 24" width="13" height="13"
@@ -333,7 +333,7 @@ BrokerRegistry.register(
                     color: var(--accent);">Note: Importing this file will
                     set the calculator to Value per Holding mode.</p>
                 <div style="margin-top: 10px; padding-top: 8px;
-                    border-top: 1px dashed var(--border-subtle);">
+                    border-top: 1px solid var(--border-subtle);">
                     <a href="javascript:void(0)" class="csv-template-link"
                         onclick="downloadCsvTemplate(event)">
                         <svg viewBox="0 0 24 24" width="13" height="13"
