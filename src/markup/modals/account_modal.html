@@ -188,18 +188,38 @@
                                 justify-content: space-between;
                                 margin-top: 10px; padding-top: 10px;
                                 border-top: 1px solid var(--border-subtle);">
-                            <div>
-                                <div
+                            <div class="label-with-tip">
+                                <span
                                     style="font-size: 12px; font-weight: 600;
                                         color: var(--text-primary);"
-                                >
-                                Stay signed in on this device</div>
-                                <div
-                                    style="font-size: 11px;
-                                        color: var(--text-muted);"
-                                >
-                                Keep session active across browser
-                                restarts</div>
+                                >Stay signed in on this device</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Keep session active across
+                                        browser restarts"
+                                    aria-label="More info: Stay signed in on
+                                        this device">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
                             </div>
                             <label
                                 class="toggle-switch"

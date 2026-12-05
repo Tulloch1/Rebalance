@@ -379,8 +379,15 @@ function serializePortfolioState() {
     const depositEl = document.getElementById("deposit");
     const minBuyEl = document.getElementById("minBuy");
     const completeEl = document.getElementById("completeRebalance");
+    const rawDep = depositEl && depositEl.value
+        ? String(depositEl.value).replace(/-/g, "")
+        : "";
+    const capMode = typeof getCapitalMode === "function"
+        ? getCapitalMode()
+        : "deposit";
     return {
-        deposit: depositEl ? depositEl.value : "",
+        deposit: rawDep,
+        capitalMode: capMode,
         minBuy:
             minBuyEl && minBuyEl.value !== undefined && minBuyEl.value !== ""
                 ? minBuyEl.value
@@ -425,8 +432,24 @@ function deserializePortfolioState(data) {
     const depositEl = document.getElementById("deposit");
     const minBuyEl = document.getElementById("minBuy");
     const completeEl = document.getElementById("completeRebalance");
-
-    if (depositEl) depositEl.value = data.deposit || "";
+    const rawDep =
+        data.deposit !== undefined && data.deposit !== null
+            ? String(data.deposit).trim()
+            : "";
+    let nextMode = "deposit";
+    const dm = data.capitalMode;
+    if (dm === "deposit" || dm === "withdraw") {
+        nextMode = dm;
+    } else if (rawDep.startsWith("-") || parseFloat(rawDep) < 0) {
+        nextMode = "withdraw";
+    }
+    if (typeof capitalMode !== "undefined") {
+        capitalMode = nextMode;
+    }
+    if (depositEl) depositEl.value = rawDep.replace(/-/g, "");
+    if (typeof updateCapitalModeUI === "function") {
+        updateCapitalModeUI();
+    }
     if (minBuyEl) {
         const rawMb =
             data.minBuy !== undefined && data.minBuy !== ""

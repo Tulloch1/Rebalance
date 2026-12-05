@@ -30,6 +30,7 @@ const MARKUP_MODULES = {
     modals: [
         'src/markup/modals/info_modal.html',
         'src/markup/modals/account_modal.html',
+        'src/markup/modals/config_modal.html',
         'src/markup/modals/settings_modal.html',
         'src/markup/modals/csv_modal.html'
     ]
@@ -145,6 +146,14 @@ function build() {
         .join('\n');
 
     const scriptSection = [
+        '',
+        '    <!-- Floating Info Tooltip Portal -->',
+        '    <div',
+        '        id="infoTooltipPopover"',
+        '        class="info-tooltip-popover"',
+        '        role="tooltip"',
+        '        aria-hidden="true"',
+        '    ></div>',
         '',
         '    <script src="config.js"></script>',
         '    <script>',

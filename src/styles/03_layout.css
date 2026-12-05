@@ -18,6 +18,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
             margin-bottom: 24px;
             transition: all 0.2s ease;
         }
@@ -27,7 +28,6 @@
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
         }
 
-        .deposit-label-wrap,
         .mode-toggle-info,
         .asset-details {
             display: flex;
@@ -35,15 +35,48 @@
             gap: 2px;
         }
 
-        .deposit-label-wrap label {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
+        .capital-mode-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .deposit-label-wrap span {
-            font-size: 12px;
-            color: var(--text-muted);
+        .capital-mode-btn {
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 92px;
+            min-height: 40px;
+            padding: 8px 16px;
+            border-radius: var(--radius-btn);
+            background: var(--surface-card);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: background 0.12s ease, border-color 0.12s ease,
+                color 0.12s ease;
+        }
+
+        .capital-mode-btn:hover {
+            background: var(--accent-badge-bg);
+            border-color: var(--accent-hover);
+            color: var(--accent-hover);
+        }
+
+        .capital-mode-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-on-text);
+        }
+
+        .capital-mode-btn.active:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: var(--accent-on-text);
         }
 
         .deposit-input-wrapper,

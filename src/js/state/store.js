@@ -1,24 +1,24 @@
-function openSettingsModal() {
-    ModalManager.open("settingsModalOverlay", () => {
+function updateConfigIndicator() {
+    const btn = document.getElementById("configBtn");
+    if (!btn || !btn.classList) return;
+    const compEl = document.getElementById("completeRebalance");
+    const minEl = document.getElementById("minBuy");
+    const minVal = minEl ? parseFloat(minEl.value) : 0;
+    const isActive =
+        Boolean(compEl && compEl.checked) ||
+        (!isNaN(minVal) && minVal > 0) ||
+        isSharesInputMode() ||
+        !isFractionalSharesEnabled() ||
+        isWholeRoundingEnabled();
+    btn.classList.toggle("has-active", isActive);
+}
+
+function openConfigModal() {
+    ModalManager.open("configModalOverlay", () => {
         const bodyEl = document.querySelector(
-            "#settingsModalOverlay .info-modal-body",
+            "#configModalOverlay .info-modal-body",
         );
         if (bodyEl) bodyEl.scrollTop = 0;
-
-        const themeToggle = document.getElementById("settingThemeToggle");
-        if (themeToggle) {
-            const currentTheme =
-                (document.documentElement &&
-                typeof document.documentElement.getAttribute === "function"
-                    ? document.documentElement.getAttribute("data-theme")
-                    : null) || "dark";
-            themeToggle.checked = currentTheme === "dark";
-        }
-
-        const curSelect = document.getElementById("settingCurrencySelect");
-        if (curSelect) {
-            curSelect.value = getCurrencySymbol();
-        }
 
         const roundToggle = document.getElementById("settingRoundingToggle");
         if (roundToggle) {
@@ -37,6 +37,47 @@ function openSettingsModal() {
         );
         if (fracToggle) {
             fracToggle.checked = isFractionalSharesEnabled();
+        }
+
+        if (typeof updateCurrencySymbols === "function") {
+            updateCurrencySymbols();
+        }
+        updateConfigIndicator();
+    });
+}
+
+function closeConfigModal() {
+    ModalManager.close("configModalOverlay", updateConfigIndicator);
+}
+
+function handleConfigBackdropClick(event) {
+    ModalManager.handleBackdrop(
+        event,
+        "configModalOverlay",
+        closeConfigModal,
+    );
+}
+
+function openSettingsModal() {
+    ModalManager.open("settingsModalOverlay", () => {
+        const bodyEl = document.querySelector(
+            "#settingsModalOverlay .info-modal-body",
+        );
+        if (bodyEl) bodyEl.scrollTop = 0;
+
+        const themeToggle = document.getElementById("settingThemeToggle");
+        if (themeToggle) {
+            const currentTheme =
+                (document.documentElement &&
+                typeof document.documentElement.getAttribute === "function"
+                    ? document.documentElement.getAttribute("data-theme")
+                    : null) || "light";
+            themeToggle.checked = currentTheme === "dark";
+        }
+
+        const curSelect = document.getElementById("settingCurrencySelect");
+        if (curSelect) {
+            curSelect.value = getCurrencySymbol();
         }
 
         const dupToggle = document.getElementById(
@@ -312,6 +353,10 @@ function handleResetToExample() {
         { t: "VXUS", p: "60", q: "50", v: "3000", w: "30", _originalIndex: 1 },
         { t: "BND", p: "80", q: "25", v: "2000", w: "20", _originalIndex: 2 },
     ];
+    capitalMode = "deposit";
+    if (typeof updateCapitalModeUI === "function") {
+        updateCapitalModeUI();
+    }
     if (document.getElementById("deposit")) {
         document.getElementById("deposit").value = "1000";
     }

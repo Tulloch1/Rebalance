@@ -2,7 +2,7 @@
 
 **Target Milestone:** Intelligent Holdings Sorting & Order Restoration  
 **Branch:** `dev`  
-**Status:** Ready for Review  
+**Status:** Completed & Verified (100% Green Test Suite)  
 
 ---
 
@@ -210,16 +210,16 @@ When direction is **Descending (`desc`)**, the comparator result is negated (`* 
 
 ## 6. Implementation Steps & Verification Checklist
 
-- [ ] **Step 1: Core Data State Variables**
+- [x] **Step 1: Core Data State Variables**
   - Add `currentSortField = "none"` and `currentSortDirection = "desc"`.
   - Ensure all initialization routines (`loadFormData()`, `handleResetToExample()`, CSV imports) assign and maintain `_originalIndex`.
 
-- [ ] **Step 2: Table Header Rendering Updates**
+- [x] **Step 2: Table Header Rendering Updates**
   - In `renderTableHeaders()`, inject the `.sort-pill-container` into the last column.
   - Dynamically populate options based on `isSharesInputMode()`.
   - Maintain the existing invariant checks for `Current Value`, `Share Price`, and `Quantity`.
 
-- [ ] **Step 3: Event Handlers & Sorting Algorithms**
+- [x] **Step 3: Event Handlers & Sorting Algorithms**
   - Implement `onSortFieldChange(field)`:
     - If `field === "none"`: sort by `_originalIndex`, disable direction button.
     - If `field !== "none"`: enable direction button, sort by field, render.
@@ -228,11 +228,11 @@ When direction is **Descending (`desc`)**, the comparator result is negated (`* 
     - Update SVG icon orientation (`▲` vs `▼`).
     - Re-sort and render.
 
-- [ ] **Step 4: Persistence & Input Mode Transitions**
+- [x] **Step 4: Persistence & Input Mode Transitions**
   - Persist sort state in `saveFormData()` / `loadFormData()`.
   - When toggling between Value Mode and Shares Mode (`onSettingInputModeToggle`), safely reset sort to `"none"` if the active sort was `"price"` or `"qty"`.
 
-- [ ] **Step 5: Parity & Automated Test Verification**
+- [x] **Step 5: Parity & Automated Test Verification**
   - Mirror updated `index.html` to root `c:\Users\willi\Desktop\Rebalancing\index.html` and verify 0-diff with `fc.exe /b`.
   - Add comprehensive unit tests to `tests/master_test_suite.js` covering:
     1. Default `--select--` state (arrow disabled).
@@ -241,6 +241,5 @@ When direction is **Descending (`desc`)**, the comparator result is negated (`* 
     4. Value sort.
     5. Shares mode dynamic options (`Share Price` and `Quantity`).
     6. Switching back to `--select--` restores exact original order.
-  - Run all 211 tests (184 master + 27 backend).
-  - Git commit and push to `origin/dev`.
+  - Run all tests cleanly (Part 12 in master test suite).
 

@@ -113,9 +113,9 @@
 
         /* Modal Close Button (Coral Red X) */
         .modal-close-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: var(--radius-pill);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-input);
             background: transparent;
             border: 1px solid transparent;
             color: var(--danger);
@@ -163,8 +163,9 @@
             flex-direction: row;
         }
 
-        /* Streamlined Account Modal Card */
-        #accountModalOverlay .info-modal-card {
+        /* Streamlined Account & Config Modal Cards */
+        #accountModalOverlay .info-modal-card,
+        #configModalOverlay .info-modal-card {
             max-width: 620px;
             width: 95%;
             min-height: auto;
@@ -172,20 +173,27 @@
             flex-direction: column;
         }
 
-        .account-modal-header {
+        #configModalOverlay .info-modal-card {
+            max-width: 580px;
+        }
+
+        .account-modal-header,
+        .config-modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 18px 22px 0 22px;
         }
 
-        .account-modal-title-group {
+        .account-modal-title-group,
+        .config-modal-title-group {
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        .account-modal-title-group h3 {
+        .account-modal-title-group h3,
+        .config-modal-title-group h3 {
             font-size: 16px;
             font-weight: 700;
             color: var(--text-primary);
@@ -220,12 +228,23 @@
             outline: none;
         }
 
-        #accountModalOverlay .info-modal-body {
+        #accountModalOverlay .info-modal-body,
+        #configModalOverlay .info-modal-body {
             flex: 1;
             min-height: 0;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             padding: 20px 24px 24px 24px;
+        }
+
+        #configModalOverlay .min-buy-input {
+            width: 112px;
+            padding: 8px 12px 8px 24px;
+            border-radius: var(--radius-input);
+        }
+
+        #configModalOverlay .min-buy-currency {
+            left: 10px;
         }
 
         .modal-sidebar {
@@ -335,7 +354,8 @@
                 max-height: 90dvh;
             }
 
-            #accountModalOverlay .info-modal-card {
+            #accountModalOverlay .info-modal-card,
+            #configModalOverlay .info-modal-card {
                 max-height: 90vh;
                 max-height: 90dvh;
             }
@@ -403,7 +423,8 @@
                 padding: 16px 16px 32px 16px;
             }
 
-            #accountModalOverlay .info-modal-body {
+            #accountModalOverlay .info-modal-body,
+            #configModalOverlay .info-modal-body {
                 flex: 1;
                 min-height: 0;
                 overflow-y: auto;
@@ -952,9 +973,56 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
-        .csv-upload-btn:active {
+        .csv-upload-btn:active,
+        .config-btn:active {
             transform: translateY(0) translateZ(0);
             box-shadow: none;
+        }
+
+        /* Rebalance Config Trigger Button */
+        .config-btn {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: var(--radius-btn);
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .config-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .config-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            background: var(--surface-elevated);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .config-btn.has-active::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 5px;
+            height: 5px;
+            border-radius: var(--radius-pill);
+            background: var(--accent);
         }
 
         /* CSV Import Modal */

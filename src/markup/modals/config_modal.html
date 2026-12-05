@@ -1,0 +1,290 @@
+    <!-- Rebalance Config Modal Overlay -->
+    <div
+        class="modal-overlay"
+        id="configModalOverlay"
+        onclick="handleConfigBackdropClick(event)">
+        <div
+            class="info-modal-card card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="configModalTitle">
+            <div class="config-modal-header">
+                <div class="config-modal-title-group">
+                    <h3 id="configModalTitle">Configurations</h3>
+                </div>
+                <button
+                    type="button"
+                    class="modal-close-btn"
+                    id="configModalCloseBtn"
+                    title="Close (Esc)"
+                    onclick="closeConfigModal()"
+                    aria-label="Close config modal">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="info-modal-body">
+                <p
+                    class="modal-pane-desc"
+                    style="margin-bottom: 16px;"
+                >
+                Configure rebalancing strategy, trade thresholds, and
+                input precision.</p>
+
+                <!-- Complete Rebalance (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span
+                                class="setting-title"
+                            >Complete Rebalance</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Sell down overweight holdings to
+                                    reach exact target weights"
+                                aria-label="More info: Complete Rebalance">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="completeRebalance"
+                        title="Toggle Complete Rebalance">
+                        <input
+                            type="checkbox"
+                            id="completeRebalance"
+                            onchange="onToggleCompleteRebalance()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Minimum Transaction (Numeric Input) -->
+                <div class="setting-row" id="minBuyWell">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <label
+                                for="minBuy"
+                                class="setting-title"
+                            >Minimum Transaction</label>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Skip individual buy or sell
+                                    orders smaller than this amount"
+                                aria-label="More info: Minimum Transaction">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="min-buy-input-wrapper">
+                        <span class="min-buy-currency">$</span>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            class="min-buy-input"
+                            id="minBuy"
+                            placeholder="0"
+                            value="0"
+                            autocomplete="off"
+                            onkeydown="preventNegativeInput(event)"
+                            oninput="onMinBuyInput(); saveFormData()">
+                    </div>
+                </div>
+
+                <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span
+                                class="setting-title"
+                            >Share Price &amp; Quantity Input</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Input holdings using share price
+                                    and number of shares instead of a single
+                                    total value"
+                                aria-label="More info: Share Price and
+                                    Quantity Input">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="settingInputModeToggle"
+                        title="Toggle Share Price & Quantity Mode">
+                        <input
+                            type="checkbox"
+                            id="settingInputModeToggle"
+                            onchange="
+                                onSettingInputModeToggle(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Fractional Shares (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span class="setting-title">Fractional Shares</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Allow purchasing fractional share
+                                    quantities instead of whole shares"
+                                aria-label="More info: Fractional Shares">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="settingFractionalSharesToggle"
+                        title="Toggle Fractional Shares">
+                        <input
+                            type="checkbox"
+                            id="settingFractionalSharesToggle"
+                            checked
+                            onchange="
+                                onSettingFractionalSharesToggle(
+                                    this.checked
+                                )">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Whole Dollar Rounding (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span
+                                class="setting-title"
+                            >Whole Dollar Rounding</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Round trade cuts to whole dollars
+                                    while strictly preserving total portfolio
+                                    value"
+                                aria-label="More info: Whole Dollar Rounding">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="settingRoundingToggle"
+                        title="Toggle Whole Dollar Rounding">
+                        <input
+                            type="checkbox"
+                            id="settingRoundingToggle"
+                            onchange="onSettingRoundingToggle(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>

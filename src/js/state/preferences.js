@@ -1,22 +1,31 @@
 // --- Theme Management ---
 function initTheme() {
-    const savedTheme = localStorage.getItem("rebalancer_theme") || "dark";
+    let savedTheme = "light";
+    try {
+        const stored = localStorage.getItem("rebalancer_theme");
+        if (stored === "dark" || stored === "light") {
+            savedTheme = stored;
+        }
+    } catch (e) {}
     setTheme(savedTheme);
 }
 
 function setTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("rebalancer_theme", theme);
-    updateThemeIcon(theme);
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", normalized);
+    try {
+        localStorage.setItem("rebalancer_theme", normalized);
+    } catch (e) {}
+    updateThemeIcon(normalized);
     const themeCheckbox = document.getElementById("settingThemeToggle");
     if (themeCheckbox) {
-        themeCheckbox.checked = theme === "dark";
+        themeCheckbox.checked = normalized === "dark";
     }
 }
 
 function toggleTheme() {
     const current =
-        document.documentElement.getAttribute("data-theme") || "dark";
+        document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
     setTheme(next);
 }

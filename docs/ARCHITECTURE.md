@@ -51,39 +51,92 @@ graph TD
 ## 2. Directory & File Breakdown
 
 ```
-Rebalancing/
-├── index.html              # Root distribution (100% parity with GitHub)
-├── config.js               # Decoupled config (branding, support, version)
-├── docs/
-│   ├── ARCHITECTURE.md     # This technical specification
-│   ├── CONTEXT.md          # Project executive context & briefing
-│   ├── PRO_TIER_SPEC.md    # Monetization, pricing, and MoR specifications
+GitHub/Rebalance/
+├── index.html                  # Standalone output (compiled via build.js)
+├── config.js                   # Decoupled config (branding, support, version)
+├── package.json                # Project scripts (build, watch, test)
+├── scripts/
+│   ├── build.js                # Native Node.js assembler & 80-char linter
+│   └── watch.js                # Lightweight dev file watcher
+├── src/
+│   ├── styles/                 # Modular CSS design system (6 files)
+│   │   ├── 01_tokens.css       # CSS custom properties, colors, radii
+│   │   ├── 02_base.css         # Reset, typography, surface variables
+│   │   ├── 03_layout.css       # Workspace grid, responsive split panes
+│   │   ├── 04_components.css   # Buttons, inputs, tables, sort chevrons
+│   │   ├── 05_modals.css       # Modal dialogs, tabs, OTP discrete inputs
+│   │   └── 06_visualizer.css   # Donut charts, tooltips, legend pills
+│   ├── markup/                 # Modular HTML templates (10 files)
+│   │   ├── shell_head.html     # Doctype, metadata, stylesheet link
+│   │   ├── header.html         # Brand tag, account pill, settings gear
+│   │   ├── workspace.html      # Deposit well, holdings table, Add cutout
+│   │   ├── visualizer.html     # Allocation donut SVG container & cards
+│   │   ├── ticket.html         # Output order ticket & breakdown
+│   │   └── modals/
+│   │       ├── account_modal.html  # Vault sync, backup, emergency keys
+│   │       ├── config_modal.html   # Single-pane rebalance configurations
+│   │       ├── csv_modal.html      # Broker import dropzone & parser
+│   │       ├── info_modal.html     # Guide, formula walkthrough, FAQ
+│   │       └── settings_modal.html # Theme, currency, duplicates, sync
+│   └── js/                     # Modular domain JavaScript (17 modules)
+│       ├── config/
+│       │   └── bootstrap_config.js # Fallback config & domain salts
+│       ├── crypto/
+│       │   └── crypto_engine.js    # PBKDF2 + AES-256-GCM Web Crypto
+│       ├── state/
+│       │   ├── preferences.js      # App preferences & input modes
+│       │   └── store.js            # State persistence & sync engine
+│       ├── engine/
+│       │   ├── rounding.js         # Conserving Hamilton-Hare rounding
+│       │   └── rebalance_math.js   # Buy-only & complete rebalance
+│       ├── parsers/
+│       │   ├── csv_tokenizer.js    # Native RFC-4180 CSV engine
+│       │   ├── broker_adapters.js  # Vanguard, CommSec, Pearler, etc.
+│       │   └── xlsx_parser.js      # Native OpenXML/Zip parser
+│       ├── ui/
+│       │   ├── sort_headers.js     # Centered clickable sort chevrons
+│       │   ├── keyboard_grid.js    # 2D spreadsheet keyboard navigation
+│       │   ├── table_view.js       # Holdings grid & duplicate engine
+│       │   ├── donut_view.js       # SVG donut charts & hover tooltips
+│       │   └── modal_view.js       # Unified modal lifecycle management
+│       ├── api/
+│       │   ├── worker_client.js    # Edge sync API & Bearer auth
+│       │   └── reset_client.js     # Clean Slate OTP & card challenge
+│       └── app.js                  # App bootstrap & event wiring
+├── backend/
+│   ├── src/
+│   │   └── index.js            # Cloudflare Worker API edge handler
+│   ├── schema.sql              # Cloudflare D1 SQL schema (accounts, tokens)
+│   ├── wrangler.toml           # Cloudflare deployment configuration
+│   └── package.json            # Miniflare / Wrangler testing dependencies
+├── docs/                       # Architecture, specs & implementation plans
+│   ├── ARCHITECTURE.md         # This technical specification
+│   ├── CONTEXT.md              # Project executive context & briefing
+│   ├── PRO_TIER_SPEC.md        # Monetization, pricing, and MoR specifications
+│   ├── demonolith_implementation_plan.md
+│   ├── devibecoding_implementation_plan.md
 │   ├── implementation_plan.md
-│   └── sort_feature_plan.md
-└── GitHub/Rebalance/
-    ├── index.html          # Primary source Single-Page Application (SPA)
-    ├── config.js           # Standalone config module (REBALANCE_CONFIG)
-    ├── backend/
-    │   ├── src/
-    │   │   └── index.js    # Cloudflare Worker API edge handler
-    │   ├── schema.sql      # Cloudflare D1 SQL schema (accounts, tokens)
-    │   ├── wrangler.toml   # Cloudflare deployment configuration
-    │   └── package.json    # Miniflare / Wrangler testing dependencies
-    └── tests/
-        ├── master_test_suite.js    # 212 unit & integration tests (1-14)
-        ├── backend_test_suite.js   # 27 Cloudflare Worker & D1 SQL tests
-        ├── fuzz_invariant_suite.js # 3,000 simulation fuzz invariant suite
-        ├── test_helper.js          # Mock DOM & Web Crypto environment
-        └── run_all.js              # Complete test runner
+│   ├── legal_considerations.md
+│   ├── sort_feature_plan.md
+│   └── ui_refinement_plan.md
+└── tests/
+    ├── master_test_suite.js    # 276 unit & integration tests (Parts 1-17)
+    ├── backend_test_suite.js   # 28 Cloudflare Worker & D1 SQL tests
+    ├── fuzz_invariant_suite.js # 3,000 simulation fuzz invariant suite
+    ├── test_helper.js          # Mock DOM & Web Crypto environment
+    └── run_all.js              # Complete test runner (304 tests + 3k fuzz)
 ```
 
 ---
 
-## 3. Frontend Architecture (`index.html`)
+## 3. Frontend Architecture (`src/` $\to$ `index.html`)
 
-The frontend is a single monolithic file designed for high portability,
-instant loading, and ease of deployment on static hosts (Cloudflare Pages,
-GitHub Pages, or local `file:///`).
+The frontend is architected as a modular source repository under `src/` and
+compiled into a standalone, single-file distribution (`index.html`) via a
+lightweight, native Node.js build pipeline (`scripts/build.js`). This architecture
+delivers the optimal balance: clean domain separation during development and
+zero-dependency, drag-and-drop portability in production (`file:///`, Cloudflare
+Pages, or GitHub Pages).
 
 ### A. Modular Structure of `index.html`:
 1. **Embedded CSS Design System (`<style>`):**
@@ -95,22 +148,23 @@ GitHub Pages, or local `file:///`).
      media queries.
 2. **Accessible HTML5 Markup (`<body>`):**
    * Header with brand tag (`v1.2.2`), account controls, and settings gear.
-   * Portfolio Inputs: Total Deposit, Minimum Purchase threshold, and Mode
-     toggles.
+   * Portfolio Inputs: Total Deposit, Holdings Table with row-sized `#btnAddAsset`
+     cutout, and a right-aligned Configurations sliders button (`#configBtn`).
    * Holdings Table: Dynamic grid supporting both 5-column (Current Value)
      and 6-column (Share Price & Quantity) layouts.
    * Output Section: Summary cards, allocation lists, cash remainder alerts,
      and comparative progress bars.
-   * Modals: Settings & Preferences, Authentication (Sign In / Register),
-     Account Management, Emergency Recovery, and Financial Disclaimers.
+   * Modals: Configurations (`#configModalOverlay`), Settings & Preferences,
+     Authentication (Sign In / Register), Account Management, Emergency
+     Recovery, and Financial Disclaimers.
 3. **Embedded JavaScript Application Engine (`<script>`):**
    * Reactive state synchronization via `saveFormData()` and `loadFormData()`.
    * Input formatting, currency conversions, and DOM rendering.
    * Rebalancing mathematical algorithms.
 
 ### B. Dual Input Mode Architecture
-Users can toggle between two primary holding input modes in **Settings ->
-Preferences**:
+Users can toggle between two primary holding input modes in
+**Configurations** (`#configBtn` sliders icon):
 
 ```mermaid
 flowchart LR
@@ -196,9 +250,10 @@ holdings table and portfolio controls:
   traverse cells when the caret is positioned at the start
   (`selectionStart === 0`) or end of the input text, preventing
   interference with editing.
-* **Vertical Header Connectivity:** Moving up from row 1 automatically
-  connects to `#minBuyInput`, and up from `#minBuyInput` connects to
-  `#depositInput`.
+* **Vertical Header Connectivity:** Moving up from row 1 (`ticker_1` / row 1
+  fields) connects directly to `#deposit`, and moving down / `Enter` /
+  `ArrowRight` from `#deposit` advances directly to `ticker_1` (since `#minBuy`
+  resides inside `#configModalOverlay`).
 * **Modal Overlay Suppression:** Keyboard grid navigation automatically
   bypasses itself when any modal overlay is active to avoid hijacking modal
   form inputs.
@@ -293,6 +348,69 @@ institutional, Bloomberg-inspired interactive column header system:
     remain in the DOM and are bidirectionally synchronized with header clicks,
     preserving 100% test suite compatibility.
 
+### L. Fractional Shares & Whole Shares Mode Rebalance (Part 15)
+Users can choose between Fractional Shares (default) and Whole Shares in
+**Configurations** (`#configBtn` sliders icon):
+* **Whole Shares Constraint:** When enabled, buy allocations are constrained to
+  integer share quantities ($\lfloor \text{Allocation} / \text{Price} \rfloor$).
+* **Leftover Cash Allocation:** Unallocated residual cash from whole-share
+  truncation is explicitly tracked and prominently displayed in the Leftover
+  Cash banner before the first position.
+* **Mathematical Invariant:**
+  $\text{Total Outlay} + \text{Leftover Cash} \equiv \text{Deposit}$ (for
+  cash injection) or exact conservation of portfolio capital (for complete
+  rebalance).
+* **Floating-Point Sanitation:** `cleanShareQuantity(qty)` rounds to 8 decimal
+  places and strips micro-remainders ($< 10^{-6}$), preventing floating-point
+  drift, while `formatShareQuantity(qty)` ensures clean UI presentation.
+
+### M. Portfolio Allocation Donut Visualizer Subsystem (Part 16)
+Interactive dual SVG donut visualizers ("Before Rebalance" vs "After
+Rebalance") render portfolio distributions in real time:
+* **Zero-Dependency SVG Mathematics:** Generates pure SVG annular slice paths
+  (`buildDonutSlicePath()`) using inner radius ($r = 46\text{px}$), outer radius
+  ($R = 70\text{px}$), and center coordinates ($cx = cy = 80\text{px}$).
+* **Synchronized Legend Pills:** Renders color-coded legend swatches with
+  ticker symbols and percentage weights.
+* **Cross-Highlighting:** Hovering over any donut slice, legend pill, or
+  holding table row simultaneously highlights the corresponding asset across
+  all views (`.slice-hover`, `.row-hover`).
+* **Dynamic Tooltip Banner:** Displays asset ticker, target weight, current
+  weight, dollar value, and rebalance action badge.
+* **Persistent Slice Pinning:** Clicking any slice or legend pill pins the
+  inspection state, persisting through mouseleave until clicked again.
+
+### N. Duplicate Holdings Detection & 3-Way Resolution Subsystem (Part 17)
+Real-time duplicate ticker scanning protects portfolios from conflicting
+allocations:
+* **Detection & Highlighting:** Real-time scanning (`checkDuplicateHoldings()`)
+  flags duplicate tickers, displaying an inline duplicate notice banner and
+  targeted coral red input highlights (`.input-duplicate`).
+* **3-Way Resolution Options:**
+  1. **Merge:** Consolidates multiple holding rows for the same ticker into a
+     single unified position. In Value Mode, sums values and target weights. In
+     Shares Mode, calculates the weighted average share price:
+     $P_{\text{merged}} = (\sum P_i Q_i) / (\sum Q_i)$ and sums quantities.
+  2. **Ignore:** Temporarily suppresses duplicate notices for that ticker
+     during the active session.
+  3. **Allow Duplicates:** User preference toggle in Settings
+     (`isAllowDuplicatesEnabled()`) that disables duplicate blocking for users
+     tracking multiple lots of the same security.
+* **Calculation Gate:** Rebalance calculations are blocked while unresolved
+  duplicates exist, preventing erroneous trade orders.
+
+### O. Uniform Button Card Styling & Coral Red Reset Button
+* **Cohesive Design Tokens:** Standardized button styles across table actions,
+  modal triggers, and duplicate resolutions (`.btn-add`, `.btn-dup-merge`,
+  `.btn-dup-ignore`, `.btn-dup-allow`).
+* **Subtle Coral Red Reset Button:** Reset button styled with an institutional
+  coral red resting tint (`rgba(239, 68, 68, 0.12)`) and matching border/text,
+  providing clear destructive visual affordance without harsh neon distraction.
+* **Account Modal Button Polish:** Clean, high-contrast action labels restored
+  for `#btnExportBackup` (`Export Backup`), `#btnImportBackup`
+  (`Import Backup`), `#btnGenRecoveryKey` (`Generate Emergency Recovery Key`),
+  and `#btnSignOut` (`Sign Out`) with properly nested SVG icons.
+
 ---
 
 ## 4. Cryptographic & Security Architecture
@@ -349,6 +467,15 @@ sequenceDiagram
     attacks).
   * Rate limited to **3 requests per hour** with a maximum of **3 failed
     attempts** before token revocation.
+* **Zero-Dollar Blinded Ratio Drift Radar (Pro Tier Specification):**
+  * Automated background drift alerts execute without transmitting or storing
+    dollar amounts, net worth, portfolio sizes, or share quantities.
+  * Pro users opt in to store only public tickers, target weights, drift
+    thresholds, and unitless holding ratios ($R_i = \text{Value}_i /
+    \text{TotalValue}$ or $Q_i / \min(Q)$) derived from the latest saved state.
+  * Cloudflare Worker Cron Triggers fetch public market closing prices, compute
+    relative drift, and notify the user via email without ever learning their
+    underlying wealth or assets.
 
 ---
 
@@ -387,18 +514,21 @@ the edge).
 Testing is strictly deterministic and executes in Node.js using custom mock
 environments without heavyweight browser drivers.
 
-* **Master Suite (`tests/master_test_suite.js`):** **212** tests covering
-  core math, DOM, whole-dollar rounding, CSV/PDF, sort, and 2D navigation.
-* **Backend Suite (`tests/backend_test_suite.js`):** **27** tests covering
-  edge API endpoints, D1 SQL queries, OTP rate limits, and security headers.
+* **Master Suite (`tests/master_test_suite.js`):** **276** tests covering
+  core math, DOM, whole-dollar rounding, CSV/PDF, sort, 2D navigation,
+  whole vs. fractional shares, donut visualizer, duplicate resolution, and
+  Configurations modal lifecycle (Parts 1–17).
+* **Backend Suite (`tests/backend_test_suite.js`):** **28** tests covering
+  edge API endpoints, D1 SQL queries, OTP rate limits, hash-of-hash defense,
+  and security headers.
 * **Fuzz Suite (`tests/fuzz_invariant_suite.js`):** **3,000** simulation runs
   verifying 40,334 invariant assertions.
 
 ### Running the Tests:
 ```powershell
-node tests/master_test_suite.js    # Runs all 212 frontend & DOM unit tests
-node tests/backend_test_suite.js   # Runs all 27 Cloudflare Worker edge tests
-node tests/run_all.js              # Executes complete 239-test verification
+node tests/master_test_suite.js    # Runs all 276 frontend & DOM unit tests
+node tests/backend_test_suite.js   # Runs all 28 Cloudflare Worker edge tests
+node tests/run_all.js              # Executes complete 304-test verification
 ```
 
 ---
@@ -414,7 +544,7 @@ node tests/run_all.js              # Executes complete 239-test verification
    * **NEVER push to remote git.** Local commits are made locally; the user
      controls when to push to GitHub.
 3. **Testing Gate:**
-   No feature or refactor is considered complete until all 239 automated tests
+   No feature or refactor is considered complete until all 303 automated tests
    and 3,000 property-based fuzz simulations pass with 100% success.
 4. **Client-Side Privacy:**
    Document parsing (CSV, Excel, PDF) is executed entirely client-side using

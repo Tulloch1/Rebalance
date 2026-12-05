@@ -25,3 +25,4 @@ function getAppConfig() {
 }
 
 let holdingsData = [];
+let capitalMode = "deposit";

@@ -9,6 +9,11 @@
             appearance: textfield;
         }
 
+        html {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+        }
+
         body {
             background-color: var(--bg-base);
             color: var(--text-primary);
@@ -44,19 +49,6 @@
             gap: 12px;
         }
 
-        .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: var(--accent-badge-bg);
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-        }
-
-        .brand-icon svg,
         .csv-drop-icon svg {
             width: 20px;
             height: 20px;

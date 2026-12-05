@@ -1,9 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio Rebalancer</title>
+    <script id="themeBootstrap">
+        (function () {
+            try {
+                var t = localStorage.getItem("rebalancer_theme");
+                if (t === "dark" || t === "light") {
+                    document.documentElement.setAttribute("data-theme", t);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
@@ -18,6 +28,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
            ================================================================= */
 
         :root[data-theme="dark"] {
+            color-scheme: dark;
             --bg-base: #0F1115;
             --surface-card: #181B20;
             --surface-elevated: #1F232B;
@@ -55,6 +66,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         }
 
         :root[data-theme="light"] {
+            color-scheme: light;
             --bg-base: #F8F9FA;
             --surface-card: #FFFFFF;
             --surface-elevated: #F1F3F5;
@@ -138,6 +150,11 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             appearance: textfield;
         }
 
+        html {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+        }
+
         body {
             background-color: var(--bg-base);
             color: var(--text-primary);
@@ -173,19 +190,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 12px;
         }
 
-        .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: var(--accent-badge-bg);
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-        }
-
-        .brand-icon svg,
         .csv-drop-icon svg {
             width: 20px;
             height: 20px;
@@ -302,6 +306,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
             margin-bottom: 24px;
             transition: all 0.2s ease;
         }
@@ -311,7 +316,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
         }
 
-        .deposit-label-wrap,
         .mode-toggle-info,
         .asset-details {
             display: flex;
@@ -319,15 +323,48 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 2px;
         }
 
-        .deposit-label-wrap label {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
+        .capital-mode-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .deposit-label-wrap span {
-            font-size: 12px;
-            color: var(--text-muted);
+        .capital-mode-btn {
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 92px;
+            min-height: 40px;
+            padding: 8px 16px;
+            border-radius: var(--radius-btn);
+            background: var(--surface-card);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: background 0.12s ease, border-color 0.12s ease,
+                color 0.12s ease;
+        }
+
+        .capital-mode-btn:hover {
+            background: var(--accent-badge-bg);
+            border-color: var(--accent-hover);
+            color: var(--accent-hover);
+        }
+
+        .capital-mode-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-on-text);
+        }
+
+        .capital-mode-btn.active:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: var(--accent-on-text);
         }
 
         .deposit-input-wrapper,
@@ -1041,6 +1078,34 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .btn-add:active {
             transform: translateY(0) translateZ(0);
+            box-shadow: none;
+        }
+
+        button.btn.btn-add-cutout {
+            display: flex;
+            width: 100%;
+            min-height: 50px;
+            margin-top: 8px;
+            padding: 8px 10px;
+            justify-content: center;
+            background: var(--surface-input);
+            color: var(--text-primary);
+            border: none;
+            border-radius: var(--radius-well);
+            transition: background 0.08s ease-out;
+        }
+
+        button.btn.btn-add-cutout:hover {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: none;
+            transition: background 0.05s ease-out;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button.btn.btn-add-cutout:active {
+            transform: none;
             box-shadow: none;
         }
 
@@ -1823,6 +1888,99 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             transition: all 0.2s ease;
         }
 
+        /* Inline Info Tooltip Trigger & Floating Popover */
+        .label-with-tip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-tip-btn {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: color 0.12s ease;
+        }
+
+        .info-tip-btn svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .info-tip-bg {
+            fill: transparent;
+            transition: fill 0.12s ease;
+        }
+
+        .info-tip-dot {
+            fill: currentColor;
+        }
+
+        .info-tip-btn:hover,
+        .info-tip-btn:focus-visible,
+        .info-tip-btn.active {
+            color: var(--text-primary);
+            background: transparent;
+        }
+
+        .info-tip-btn:hover .info-tip-bg,
+        .info-tip-btn:focus-visible .info-tip-bg,
+        .info-tip-btn.active .info-tip-bg {
+            fill: var(--track-bg);
+        }
+
+        .info-tip-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .info-tooltip-popover {
+            position: fixed;
+            top: 0;
+            left: 0;
+            max-width: 260px;
+            padding: 8px 11px;
+            border-radius: var(--radius-well);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-hover);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.45;
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.35),
+                0 1px 3px rgba(0, 0, 0, 0.2);
+            z-index: 10050;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.12s ease;
+        }
+
+        :root[data-theme="light"] .info-tooltip-popover {
+            background: #FFFFFF;
+            box-shadow:
+                0 8px 24px rgba(15, 23, 42, 0.12),
+                0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+
+        .info-tooltip-popover.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
         /* Information Modal & Backdrop */
         .modal-overlay {
             position: fixed;
@@ -1938,9 +2096,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         /* Modal Close Button (Coral Red X) */
         .modal-close-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: var(--radius-pill);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-input);
             background: transparent;
             border: 1px solid transparent;
             color: var(--danger);
@@ -1988,8 +2146,9 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             flex-direction: row;
         }
 
-        /* Streamlined Account Modal Card */
-        #accountModalOverlay .info-modal-card {
+        /* Streamlined Account & Config Modal Cards */
+        #accountModalOverlay .info-modal-card,
+        #configModalOverlay .info-modal-card {
             max-width: 620px;
             width: 95%;
             min-height: auto;
@@ -1997,20 +2156,27 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             flex-direction: column;
         }
 
-        .account-modal-header {
+        #configModalOverlay .info-modal-card {
+            max-width: 580px;
+        }
+
+        .account-modal-header,
+        .config-modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 18px 22px 0 22px;
         }
 
-        .account-modal-title-group {
+        .account-modal-title-group,
+        .config-modal-title-group {
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        .account-modal-title-group h3 {
+        .account-modal-title-group h3,
+        .config-modal-title-group h3 {
             font-size: 16px;
             font-weight: 700;
             color: var(--text-primary);
@@ -2045,12 +2211,23 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             outline: none;
         }
 
-        #accountModalOverlay .info-modal-body {
+        #accountModalOverlay .info-modal-body,
+        #configModalOverlay .info-modal-body {
             flex: 1;
             min-height: 0;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             padding: 20px 24px 24px 24px;
+        }
+
+        #configModalOverlay .min-buy-input {
+            width: 112px;
+            padding: 8px 12px 8px 24px;
+            border-radius: var(--radius-input);
+        }
+
+        #configModalOverlay .min-buy-currency {
+            left: 10px;
         }
 
         .modal-sidebar {
@@ -2160,7 +2337,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 max-height: 90dvh;
             }
 
-            #accountModalOverlay .info-modal-card {
+            #accountModalOverlay .info-modal-card,
+            #configModalOverlay .info-modal-card {
                 max-height: 90vh;
                 max-height: 90dvh;
             }
@@ -2228,7 +2406,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 padding: 16px 16px 32px 16px;
             }
 
-            #accountModalOverlay .info-modal-body {
+            #accountModalOverlay .info-modal-body,
+            #configModalOverlay .info-modal-body {
                 flex: 1;
                 min-height: 0;
                 overflow-y: auto;
@@ -2777,9 +2956,56 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
 
-        .csv-upload-btn:active {
+        .csv-upload-btn:active,
+        .config-btn:active {
             transform: translateY(0) translateZ(0);
             box-shadow: none;
+        }
+
+        /* Rebalance Config Trigger Button */
+        .config-btn {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: var(--radius-btn);
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .config-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .config-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            background: var(--surface-elevated);
+            transform: translateY(-1px) translateZ(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .config-btn.has-active::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 5px;
+            height: 5px;
+            border-radius: var(--radius-pill);
+            background: var(--accent);
         }
 
         /* CSV Import Modal */
@@ -3102,21 +3328,46 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
             border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 12px;
         }
 
         .visualizer-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-primary);
-            letter-spacing: -0.01em;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
         }
 
         .visualizer-subtitle {
             font-size: 12px;
             color: var(--text-muted);
             font-weight: 500;
+        }
+
+        .visualizer-status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: var(--radius-pill);
+            border: none;
+            font-size: 11.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .visualizer-status-pill.balanced {
+            background: var(--accent-badge-bg);
+            color: var(--accent);
+        }
+
+        .visualizer-status-pill.needed {
+            background: var(--warning-bg);
+            color: var(--warning);
         }
 
         .donut-charts-row {
@@ -3463,6 +3714,11 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 grid-column: 4 / 6;
                 grid-row: 2;
             }
+            button.btn.btn-add-cutout {
+                min-height: 112px;
+                padding: 10px 12px;
+                border-radius: var(--radius-card);
+            }
 
             /* Touch ergonomics & iOS Safari auto-zoom prevention */
             .clean-input,
@@ -3487,6 +3743,14 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 12px;
+            }
+            .capital-mode-group {
+                width: 100%;
+            }
+            .capital-mode-btn {
+                flex: 1;
+                min-height: 42px;
+                font-size: 14px;
             }
             .deposit-input {
                 width: 100%;
@@ -3531,18 +3795,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         <!-- Header -->
         <header class="app-header">
             <div class="brand">
-                <div class="brand-icon">
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5
-                            a3.5 3.5 0 0 1 0 7H6"/>
-                    </svg>
-                </div>
                 <div>
                     <h1>Rebalance</h1>
                 </div>
@@ -3628,45 +3880,76 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 <div class="card">
             
             <!-- Deposit Well -->
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <label
+                        for="deposit"
+                        class="section-title"
+                    >Deposit/Withdraw Capital</label>
+                    <button
+                        type="button"
+                        class="info-tip-btn"
+                        data-tooltip="Select Deposit or Withdraw and enter the
+                            capital amount to allocate"
+                        aria-label="More info: Deposit/Withdraw Capital">
+                        <svg
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle class="info-tip-bg"
+                                cx="10" cy="10" r="10"
+                                stroke="none"></circle>
+                            <circle cx="10" cy="10" r="6">
+                            </circle>
+                            <line x1="10" y1="12.7"
+                                x2="10" y2="10"></line>
+                            <circle class="info-tip-dot"
+                                cx="10" cy="7.4" r="0.8"
+                                stroke="none"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
             <div class="deposit-well">
-                <div class="deposit-label-wrap">
-                    <label for="deposit">Deposit/ Withdraw Capital</label>
-                    <span>Funds available to allocate, enter negative value for
-                    withdrawal</span>
+                <div
+                    class="capital-mode-group"
+                    id="capitalModeGroup"
+                    role="group"
+                    aria-label="Capital flow type">
+                    <button
+                        type="button"
+                        class="capital-mode-btn active"
+                        id="btnModeDeposit"
+                        aria-pressed="true"
+                        onclick="setCapitalMode('deposit')">
+                        Deposit
+                    </button>
+                    <button
+                        type="button"
+                        class="capital-mode-btn"
+                        id="btnModeWithdraw"
+                        aria-pressed="false"
+                        onclick="setCapitalMode('withdraw')">
+                        Withdraw
+                    </button>
                 </div>
                 <div class="deposit-input-wrapper">
                     <span class="deposit-currency">$</span>
                     <input
                         type="number"
                         step="any"
+                        min="0"
                         class="deposit-input"
                         id="deposit"
                         placeholder="0.00"
                         autocomplete="off"
+                        onkeydown="preventNegativeInput(event)"
                         oninput="onDepositInput(); saveFormData()">
                 </div>
-            </div>
-
-            <!-- Complete Rebalance Mode Switcher -->
-            <div class="mode-toggle-well">
-                <div class="mode-toggle-info">
-                    <span class="mode-toggle-title">Complete Rebalance</span>
-                    <span
-                        class="mode-toggle-sub"
-                    >
-                    Sell down overweight holdings to reach exact target
-                    weights</span>
-                </div>
-                <label
-                    class="toggle-switch"
-                    for="completeRebalance"
-                    title="Toggle Complete Rebalance">
-                    <input
-                        type="checkbox"
-                        id="completeRebalance"
-                        onchange="onToggleCompleteRebalance()">
-                    <span class="toggle-slider"></span>
-                </label>
             </div>
 
             <!-- Holdings Section -->
@@ -3694,26 +3977,43 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         </svg>
                     </button>
                 </div>
-                <!-- Right-anchored Minimum Transaction Input -->
-                <div class="min-buy-container">
-                    <div class="min-buy-well" id="minBuyWell">
-                        <label for="minBuy">Minimum Transaction</label>
-                        <div class="min-buy-input-wrapper">
-                            <span class="min-buy-currency">$</span>
-                            <input
-                                type="number"
-                                step="any"
-                                min="0"
-                                class="min-buy-input"
-                                id="minBuy"
-                                placeholder="0"
-                                value="0"
-                                autocomplete="off"
-                                onkeydown="preventNegativeInput(event)"
-                                oninput="onMinBuyInput(); saveFormData()">
-                        </div>
-                    </div>
-                </div>
+                <button
+                    type="button"
+                    class="config-btn"
+                    id="configBtn"
+                    title="Configurations"
+                    onclick="openConfigModal()"
+                    aria-label="Open Configurations">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="4" y1="6" x2="20" y2="6"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="18" x2="20" y2="18"></line>
+                        <circle
+                            cx="9"
+                            cy="6"
+                            r="2"
+                            fill="var(--surface-card)"
+                        ></circle>
+                        <circle
+                            cx="15"
+                            cy="12"
+                            r="2"
+                            fill="var(--surface-card)"
+                        ></circle>
+                        <circle
+                            cx="10"
+                            cy="18"
+                            r="2"
+                            fill="var(--surface-card)"
+                        ></circle>
+                    </svg>
+                </button>
             </div>
 
             <!-- Duplicate Holdings Resolution Banner -->
@@ -3802,6 +4102,24 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 <!-- Holding rows injected dynamically -->
             </div>
 
+            <button
+                type="button"
+                class="btn btn-add btn-add-cutout"
+                id="btnAddAsset"
+                onclick="addHolding()">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add Asset
+            </button>
+
             <!-- Target Weight Table Footer Bar -->
             <div class="weight-meter-wrap">
                 <div class="weight-meter-content">
@@ -3824,22 +4142,6 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             <!-- Action Bar -->
             <div class="actions-bar">
                 <div class="btn-left-group">
-                    <button
-                        class="btn btn-add"
-                        id="btnAddAsset"
-                        onclick="addHolding()">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                        Add Asset
-                    </button>
                     <button
                         class="btn btn-reset"
                         onclick="resetPage()"
@@ -3882,7 +4184,10 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                     <span class="visualizer-title">Allocation Drift</span>
                 </div>
                 <div>
-                    <span class="visualizer-subtitle">Current vs Target</span>
+                    <span
+                        class="visualizer-subtitle"
+                        id="visualizerStatus"
+                    >Current vs Target Preview</span>
                 </div>
             </div>
 
@@ -3925,16 +4230,22 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
                 <!-- After (Rebalanced) Donut -->
                 <div class="donut-card">
-                    <span class="donut-title-badge">Target</span>
+                    <span
+                        class="donut-title-badge"
+                        id="donutAfterBadge"
+                    >Projected</span>
                     <div class="donut-stage">
                         <svg
                             id="donutAfterSvg"
                             class="donut-svg"
                             viewBox="0 0 160 160"
-                            aria-label="Target Rebalanced Allocation Chart"
+                            aria-label="Projected Portfolio Allocation Chart"
                         ></svg>
                         <div class="donut-center-metric">
-                            <span class="donut-center-sub">Rebalanced</span>
+                            <span
+                                class="donut-center-sub"
+                                id="donutAfterSub"
+                            >New Total</span>
                             <span
                                 class="donut-center-val"
                                 id="donutAfterVal"
@@ -4531,18 +4842,38 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 justify-content: space-between;
                                 margin-top: 10px; padding-top: 10px;
                                 border-top: 1px solid var(--border-subtle);">
-                            <div>
-                                <div
+                            <div class="label-with-tip">
+                                <span
                                     style="font-size: 12px; font-weight: 600;
                                         color: var(--text-primary);"
-                                >
-                                Stay signed in on this device</div>
-                                <div
-                                    style="font-size: 11px;
-                                        color: var(--text-muted);"
-                                >
-                                Keep session active across browser
-                                restarts</div>
+                                >Stay signed in on this device</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Keep session active across
+                                        browser restarts"
+                                    aria-label="More info: Stay signed in on
+                                        this device">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
                             </div>
                             <label
                                 class="toggle-switch"
@@ -5212,6 +5543,297 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         </div>
     </div>
 
+    <!-- Rebalance Config Modal Overlay -->
+    <div
+        class="modal-overlay"
+        id="configModalOverlay"
+        onclick="handleConfigBackdropClick(event)">
+        <div
+            class="info-modal-card card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="configModalTitle">
+            <div class="config-modal-header">
+                <div class="config-modal-title-group">
+                    <h3 id="configModalTitle">Configurations</h3>
+                </div>
+                <button
+                    type="button"
+                    class="modal-close-btn"
+                    id="configModalCloseBtn"
+                    title="Close (Esc)"
+                    onclick="closeConfigModal()"
+                    aria-label="Close config modal">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="info-modal-body">
+                <p
+                    class="modal-pane-desc"
+                    style="margin-bottom: 16px;"
+                >
+                Configure rebalancing strategy, trade thresholds, and
+                input precision.</p>
+
+                <!-- Complete Rebalance (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span
+                                class="setting-title"
+                            >Complete Rebalance</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Sell down overweight holdings to
+                                    reach exact target weights"
+                                aria-label="More info: Complete Rebalance">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="completeRebalance"
+                        title="Toggle Complete Rebalance">
+                        <input
+                            type="checkbox"
+                            id="completeRebalance"
+                            onchange="onToggleCompleteRebalance()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Minimum Transaction (Numeric Input) -->
+                <div class="setting-row" id="minBuyWell">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <label
+                                for="minBuy"
+                                class="setting-title"
+                            >Minimum Transaction</label>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Skip individual buy or sell
+                                    orders smaller than this amount"
+                                aria-label="More info: Minimum Transaction">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="min-buy-input-wrapper">
+                        <span class="min-buy-currency">$</span>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            class="min-buy-input"
+                            id="minBuy"
+                            placeholder="0"
+                            value="0"
+                            autocomplete="off"
+                            onkeydown="preventNegativeInput(event)"
+                            oninput="onMinBuyInput(); saveFormData()">
+                    </div>
+                </div>
+
+                <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span
+                                class="setting-title"
+                            >Share Price &amp; Quantity Input</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Input holdings using share price
+                                    and number of shares instead of a single
+                                    total value"
+                                aria-label="More info: Share Price and
+                                    Quantity Input">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="settingInputModeToggle"
+                        title="Toggle Share Price & Quantity Mode">
+                        <input
+                            type="checkbox"
+                            id="settingInputModeToggle"
+                            onchange="
+                                onSettingInputModeToggle(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Fractional Shares (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span class="setting-title">Fractional Shares</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Allow purchasing fractional share
+                                    quantities instead of whole shares"
+                                aria-label="More info: Fractional Shares">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="settingFractionalSharesToggle"
+                        title="Toggle Fractional Shares">
+                        <input
+                            type="checkbox"
+                            id="settingFractionalSharesToggle"
+                            checked
+                            onchange="
+                                onSettingFractionalSharesToggle(
+                                    this.checked
+                                )">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Whole Dollar Rounding (Toggle Switch) -->
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label-with-tip">
+                            <span
+                                class="setting-title"
+                            >Whole Dollar Rounding</span>
+                            <button
+                                type="button"
+                                class="info-tip-btn"
+                                data-tooltip="Round trade cuts to whole dollars
+                                    while strictly preserving total portfolio
+                                    value"
+                                aria-label="More info: Whole Dollar Rounding">
+                                <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <circle class="info-tip-bg"
+                                        cx="10" cy="10" r="10"
+                                        stroke="none"></circle>
+                                    <circle cx="10" cy="10" r="6">
+                                    </circle>
+                                    <line x1="10" y1="12.7"
+                                        x2="10" y2="10"></line>
+                                    <circle class="info-tip-dot"
+                                        cx="10" cy="7.4" r="0.8"
+                                        stroke="none"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label
+                        class="toggle-switch"
+                        for="settingRoundingToggle"
+                        title="Toggle Whole Dollar Rounding">
+                        <input
+                            type="checkbox"
+                            id="settingRoundingToggle"
+                            onchange="onSettingRoundingToggle(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Settings & Preferences Modal Overlay -->
     <div
         class="modal-overlay"
@@ -5288,11 +5910,35 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                     <!-- Theme Setting (Toggle Switch) -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span class="setting-title">Dark Theme</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Switch between dark mode and light mode</span>
+                            <div class="label-with-tip">
+                                <span class="setting-title">Dark Theme</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Switch between dark mode and
+                                        light mode"
+                                    aria-label="More info: Dark Theme">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <label
                             class="toggle-switch"
@@ -5309,12 +5955,35 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                     <!-- Base Currency Selector -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span class="setting-title">Base Currency</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Set display currency symbol for deposits and
-                            holdings</span>
+                            <div class="label-with-tip">
+                                <span class="setting-title">Base Currency</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Set display currency symbol
+                                        for deposits and holdings"
+                                    aria-label="More info: Base Currency">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <select
                             id="settingCurrencySelect"
@@ -5329,99 +5998,42 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         </select>
                     </div>
 
-                    <!-- Whole Dollar Rounding (Toggle Switch) -->
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Whole Dollar Rounding</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Round trade cuts to whole dollars while strictly
-                            preserving total portfolio value</span>
-                        </div>
-                        <label
-                            class="toggle-switch"
-                            for="settingRoundingToggle"
-                            title="Toggle Whole Dollar Rounding">
-                            <input
-                                type="checkbox"
-                                id="settingRoundingToggle"
-                                onchange="onSettingRoundingToggle(this.checked)"
-                            >
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-
-                    <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Share Price &amp; Quantity Input</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Input holdings using share price and number of
-                            shares instead of a single total value</span>
-                        </div>
-                        <label
-                            class="toggle-switch"
-                            for="settingInputModeToggle"
-                            title="Toggle Share Price & Quantity Mode">
-                            <input
-                                type="checkbox"
-                                id="settingInputModeToggle"
-                                onchange="
-                                    onSettingInputModeToggle(this.checked)">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-
-                    <!-- Fractional Shares (Toggle Switch) -->
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Fractional Shares</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Allow purchasing fractional share quantities
-                            instead of whole shares</span>
-                        </div>
-                        <label
-                            class="toggle-switch"
-                            for="settingFractionalSharesToggle"
-                            title="Toggle Fractional Shares">
-                            <input
-                                type="checkbox"
-                                id="settingFractionalSharesToggle"
-                                checked
-                                onchange="
-                                    onSettingFractionalSharesToggle(
-                                        this.checked
-                                    )">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-
                     <!-- Allow Duplicate Holdings (Toggle Switch) -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Allow Duplicate Holdings</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Treat holdings with identical names as separate
-                            positions without merge prompts</span>
+                            <div class="label-with-tip">
+                                <span
+                                    class="setting-title"
+                                >Allow Duplicate Holdings</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Treat holdings with identical
+                                        names as separate positions without
+                                        merge prompts"
+                                    aria-label="More info: Allow Duplicate
+                                        Holdings">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <label
                             class="toggle-switch"
@@ -5525,15 +6137,38 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                     <!-- Auto-Sync Switch -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Auto-Sync to Cloud</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Automatically synchronize portfolio across devices
-                            on every change</span>
+                            <div class="label-with-tip">
+                                <span
+                                    class="setting-title"
+                                >Auto-Sync to Cloud</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Automatically synchronize
+                                        portfolio across devices on every
+                                        change"
+                                    aria-label="More info: Auto-Sync to Cloud">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <label
                             class="toggle-switch"
@@ -5836,6 +6471,14 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         </div>
     </div>
 
+    <!-- Floating Info Tooltip Portal -->
+    <div
+        id="infoTooltipPopover"
+        class="info-tooltip-popover"
+        role="tooltip"
+        aria-hidden="true"
+    ></div>
+
     <script src="config.js"></script>
     <script>
 function getAppConfig() {
@@ -5865,6 +6508,7 @@ function getAppConfig() {
 }
 
 let holdingsData = [];
+let capitalMode = "deposit";
 
 // =========================================================================
 // SUB-SYSTEM 3: ZERO-KNOWLEDGE CRYPTO & CLOUD SYNC ENGINE
@@ -6215,23 +6859,32 @@ if (typeof window !== "undefined") {
 
 // --- Theme Management ---
 function initTheme() {
-    const savedTheme = localStorage.getItem("rebalancer_theme") || "dark";
+    let savedTheme = "light";
+    try {
+        const stored = localStorage.getItem("rebalancer_theme");
+        if (stored === "dark" || stored === "light") {
+            savedTheme = stored;
+        }
+    } catch (e) {}
     setTheme(savedTheme);
 }
 
 function setTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("rebalancer_theme", theme);
-    updateThemeIcon(theme);
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", normalized);
+    try {
+        localStorage.setItem("rebalancer_theme", normalized);
+    } catch (e) {}
+    updateThemeIcon(normalized);
     const themeCheckbox = document.getElementById("settingThemeToggle");
     if (themeCheckbox) {
-        themeCheckbox.checked = theme === "dark";
+        themeCheckbox.checked = normalized === "dark";
     }
 }
 
 function toggleTheme() {
     const current =
-        document.documentElement.getAttribute("data-theme") || "dark";
+        document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
     setTheme(next);
 }
@@ -6323,6 +6976,7 @@ const ModalManager = {
     MODAL_IDS: [
         "infoModalOverlay",
         "accountModalOverlay",
+        "configModalOverlay",
         "settingsModalOverlay",
         "csvModalOverlay",
     ],
@@ -6337,6 +6991,7 @@ const ModalManager = {
     },
 
     close(overlayId, onClose) {
+        hideInfoTooltip();
         const overlay = document.getElementById(overlayId);
         if (overlay) {
             overlay.classList.remove("active");
@@ -6346,8 +7001,10 @@ const ModalManager = {
     },
 
     closeAll() {
+        hideInfoTooltip();
         if (this.isOpen("infoModalOverlay")) closeInfoModal();
         if (this.isOpen("accountModalOverlay")) closeAccountModal();
+        if (this.isOpen("configModalOverlay")) closeConfigModal();
         if (this.isOpen("settingsModalOverlay")) closeSettingsModal();
         if (this.isOpen("csvModalOverlay")) closeCsvModal();
     },
@@ -6609,6 +7266,186 @@ function setStoredAccounts(accounts) {
         console.error("Failed to store accounts:", e);
     }
 }
+
+// --- Floating Info Tooltip Controller ---
+let activeInfoTooltipTrigger = null;
+let isInfoTooltipPinned = false;
+let infoTooltipsInitialized = false;
+
+function findInfoTipBtn(target) {
+    if (!target) return null;
+    if (typeof target.closest === "function") {
+        return target.closest(".info-tip-btn");
+    }
+    if (target.classList && target.classList.contains("info-tip-btn")) {
+        return target;
+    }
+    return null;
+}
+
+function positionInfoTooltip(trigger, pop) {
+    pop.style.left = "0px";
+    pop.style.top = "0px";
+
+    const rect =
+        typeof trigger.getBoundingClientRect === "function"
+            ? trigger.getBoundingClientRect()
+            : { top: 100, bottom: 120, left: 100, width: 20, height: 20 };
+    const tipW = pop.offsetWidth || 220;
+    const tipH = pop.offsetHeight || 40;
+    const vw =
+        (typeof window !== "undefined" && window.innerWidth) || 1024;
+    const vh =
+        (typeof window !== "undefined" && window.innerHeight) || 768;
+
+    let left = rect.left + rect.width / 2 - tipW / 2;
+    left = Math.max(12, Math.min(left, Math.max(12, vw - tipW - 12)));
+
+    let top = rect.top - tipH - 8;
+    let placement = "top";
+    if (top < 12) {
+        top = rect.bottom + 8;
+        placement = "bottom";
+    }
+    if (top + tipH > vh - 12) {
+        top = Math.max(12, vh - tipH - 12);
+    }
+
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    pop.setAttribute("data-placement", placement);
+}
+
+function showInfoTooltip(trigger, pinned = false) {
+    if (!trigger || typeof trigger.getAttribute !== "function") return;
+    const rawText = trigger.getAttribute("data-tooltip") || "";
+    const text = rawText.replace(/\s+/g, " ").trim();
+    if (!text) return;
+
+    const pop = document.getElementById("infoTooltipPopover");
+    if (!pop) return;
+
+    if (activeInfoTooltipTrigger && activeInfoTooltipTrigger !== trigger) {
+        if (activeInfoTooltipTrigger.classList) {
+            activeInfoTooltipTrigger.classList.remove("active");
+        }
+        if (typeof activeInfoTooltipTrigger.removeAttribute === "function") {
+            activeInfoTooltipTrigger.removeAttribute("aria-describedby");
+        }
+    }
+
+    activeInfoTooltipTrigger = trigger;
+    isInfoTooltipPinned = Boolean(pinned);
+
+    pop.textContent = text;
+    positionInfoTooltip(trigger, pop);
+    if (pop.classList) pop.classList.add("visible");
+    pop.setAttribute("aria-hidden", "false");
+    if (trigger.classList) trigger.classList.add("active");
+    trigger.setAttribute("aria-describedby", "infoTooltipPopover");
+}
+
+function hideInfoTooltip() {
+    if (activeInfoTooltipTrigger) {
+        if (activeInfoTooltipTrigger.classList) {
+            activeInfoTooltipTrigger.classList.remove("active");
+        }
+        if (typeof activeInfoTooltipTrigger.removeAttribute === "function") {
+            activeInfoTooltipTrigger.removeAttribute("aria-describedby");
+        }
+    }
+    activeInfoTooltipTrigger = null;
+    isInfoTooltipPinned = false;
+
+    const pop = document.getElementById("infoTooltipPopover");
+    if (pop) {
+        if (pop.classList) pop.classList.remove("visible");
+        pop.setAttribute("aria-hidden", "true");
+    }
+}
+
+function initInfoTooltips() {
+    if (infoTooltipsInitialized) return;
+    infoTooltipsInitialized = true;
+
+    if (
+        typeof document !== "undefined" &&
+        typeof document.addEventListener === "function"
+    ) {
+        document.addEventListener("mouseover", (e) => {
+            const btn = findInfoTipBtn(e.target);
+            if (btn && activeInfoTooltipTrigger !== btn) {
+                showInfoTooltip(btn, false);
+            }
+        });
+
+        document.addEventListener("mouseout", (e) => {
+            if (activeInfoTooltipTrigger && !isInfoTooltipPinned) {
+                const rel = findInfoTipBtn(e.relatedTarget);
+                if (rel !== activeInfoTooltipTrigger) {
+                    hideInfoTooltip();
+                }
+            }
+        });
+
+        document.addEventListener("focusin", (e) => {
+            const btn = findInfoTipBtn(e.target);
+            if (btn) {
+                const keepPin =
+                    activeInfoTooltipTrigger === btn && isInfoTooltipPinned;
+                showInfoTooltip(btn, keepPin);
+            }
+        });
+
+        document.addEventListener("focusout", (e) => {
+            if (
+                activeInfoTooltipTrigger &&
+                !isInfoTooltipPinned &&
+                findInfoTipBtn(e.target) === activeInfoTooltipTrigger
+            ) {
+                hideInfoTooltip();
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            const btn = findInfoTipBtn(e.target);
+            if (btn) {
+                if (typeof e.preventDefault === "function") {
+                    e.preventDefault();
+                }
+                if (typeof e.stopPropagation === "function") {
+                    e.stopPropagation();
+                }
+                if (activeInfoTooltipTrigger === btn && isInfoTooltipPinned) {
+                    hideInfoTooltip();
+                } else {
+                    showInfoTooltip(btn, true);
+                }
+            } else if (activeInfoTooltipTrigger) {
+                hideInfoTooltip();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (
+                (e.key === "Escape" || e.keyCode === 27) &&
+                activeInfoTooltipTrigger
+            ) {
+                hideInfoTooltip();
+            }
+        });
+    }
+
+    if (
+        typeof window !== "undefined" &&
+        typeof window.addEventListener === "function"
+    ) {
+        window.addEventListener("scroll", hideInfoTooltip, true);
+        window.addEventListener("resize", hideInfoTooltip);
+    }
+}
+
+initInfoTooltips();
 
 // --- RebalanceSync Service Adapter ---
 // Provides a single abstraction point for Account & Vault persistence.
@@ -6991,8 +7828,15 @@ function serializePortfolioState() {
     const depositEl = document.getElementById("deposit");
     const minBuyEl = document.getElementById("minBuy");
     const completeEl = document.getElementById("completeRebalance");
+    const rawDep = depositEl && depositEl.value
+        ? String(depositEl.value).replace(/-/g, "")
+        : "";
+    const capMode = typeof getCapitalMode === "function"
+        ? getCapitalMode()
+        : "deposit";
     return {
-        deposit: depositEl ? depositEl.value : "",
+        deposit: rawDep,
+        capitalMode: capMode,
         minBuy:
             minBuyEl && minBuyEl.value !== undefined && minBuyEl.value !== ""
                 ? minBuyEl.value
@@ -7037,8 +7881,24 @@ function deserializePortfolioState(data) {
     const depositEl = document.getElementById("deposit");
     const minBuyEl = document.getElementById("minBuy");
     const completeEl = document.getElementById("completeRebalance");
-
-    if (depositEl) depositEl.value = data.deposit || "";
+    const rawDep =
+        data.deposit !== undefined && data.deposit !== null
+            ? String(data.deposit).trim()
+            : "";
+    let nextMode = "deposit";
+    const dm = data.capitalMode;
+    if (dm === "deposit" || dm === "withdraw") {
+        nextMode = dm;
+    } else if (rawDep.startsWith("-") || parseFloat(rawDep) < 0) {
+        nextMode = "withdraw";
+    }
+    if (typeof capitalMode !== "undefined") {
+        capitalMode = nextMode;
+    }
+    if (depositEl) depositEl.value = rawDep.replace(/-/g, "");
+    if (typeof updateCapitalModeUI === "function") {
+        updateCapitalModeUI();
+    }
     if (minBuyEl) {
         const rawMb =
             data.minBuy !== undefined && data.minBuy !== ""
@@ -8104,6 +8964,10 @@ async function handleExecuteCleanSlate() {
 
         // Reset current portfolio to default empty/clean slate
         initDefaultHoldings();
+        capitalMode = "deposit";
+        if (typeof updateCapitalModeUI === "function") {
+            updateCapitalModeUI();
+        }
         const depositEl = document.getElementById("deposit");
         if (depositEl) depositEl.value = "";
         const minBuyEl = document.getElementById("minBuy");
@@ -8112,6 +8976,9 @@ async function handleExecuteCleanSlate() {
         if (completeEl) completeEl.checked = false;
         renderRows();
         saveFormData();
+        if (typeof updateConfigIndicator === "function") {
+            updateConfigIndicator();
+        }
 
         // Sign in user with new master key
         currentAccount = {
@@ -8419,6 +9286,9 @@ function onSettingRoundingToggle(isWhole) {
             isWhole ? "whole" : "cents",
         );
     } catch (e) {}
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
     const resultsSection = document.getElementById("resultsSection");
     if (
         resultsSection &&
@@ -8459,6 +9329,9 @@ function onSettingFractionalSharesToggle(isEnabled) {
         );
     } catch (e) {}
     clearError();
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
     const resultsSection = document.getElementById("resultsSection");
     if (
         resultsSection &&
@@ -8762,6 +9635,9 @@ function onSettingInputModeToggle(isShares) {
 
     saveFormData();
     clearError();
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
 }
 
 function renderTableHeaders() {
@@ -8946,27 +9822,27 @@ function formatMoney(amount, showSign = false) {
     return `${sym}${numStr}`;
 }
 
-function openSettingsModal() {
-    ModalManager.open("settingsModalOverlay", () => {
+function updateConfigIndicator() {
+    const btn = document.getElementById("configBtn");
+    if (!btn || !btn.classList) return;
+    const compEl = document.getElementById("completeRebalance");
+    const minEl = document.getElementById("minBuy");
+    const minVal = minEl ? parseFloat(minEl.value) : 0;
+    const isActive =
+        Boolean(compEl && compEl.checked) ||
+        (!isNaN(minVal) && minVal > 0) ||
+        isSharesInputMode() ||
+        !isFractionalSharesEnabled() ||
+        isWholeRoundingEnabled();
+    btn.classList.toggle("has-active", isActive);
+}
+
+function openConfigModal() {
+    ModalManager.open("configModalOverlay", () => {
         const bodyEl = document.querySelector(
-            "#settingsModalOverlay .info-modal-body",
+            "#configModalOverlay .info-modal-body",
         );
         if (bodyEl) bodyEl.scrollTop = 0;
-
-        const themeToggle = document.getElementById("settingThemeToggle");
-        if (themeToggle) {
-            const currentTheme =
-                (document.documentElement &&
-                typeof document.documentElement.getAttribute === "function"
-                    ? document.documentElement.getAttribute("data-theme")
-                    : null) || "dark";
-            themeToggle.checked = currentTheme === "dark";
-        }
-
-        const curSelect = document.getElementById("settingCurrencySelect");
-        if (curSelect) {
-            curSelect.value = getCurrencySymbol();
-        }
 
         const roundToggle = document.getElementById("settingRoundingToggle");
         if (roundToggle) {
@@ -8985,6 +9861,47 @@ function openSettingsModal() {
         );
         if (fracToggle) {
             fracToggle.checked = isFractionalSharesEnabled();
+        }
+
+        if (typeof updateCurrencySymbols === "function") {
+            updateCurrencySymbols();
+        }
+        updateConfigIndicator();
+    });
+}
+
+function closeConfigModal() {
+    ModalManager.close("configModalOverlay", updateConfigIndicator);
+}
+
+function handleConfigBackdropClick(event) {
+    ModalManager.handleBackdrop(
+        event,
+        "configModalOverlay",
+        closeConfigModal,
+    );
+}
+
+function openSettingsModal() {
+    ModalManager.open("settingsModalOverlay", () => {
+        const bodyEl = document.querySelector(
+            "#settingsModalOverlay .info-modal-body",
+        );
+        if (bodyEl) bodyEl.scrollTop = 0;
+
+        const themeToggle = document.getElementById("settingThemeToggle");
+        if (themeToggle) {
+            const currentTheme =
+                (document.documentElement &&
+                typeof document.documentElement.getAttribute === "function"
+                    ? document.documentElement.getAttribute("data-theme")
+                    : null) || "light";
+            themeToggle.checked = currentTheme === "dark";
+        }
+
+        const curSelect = document.getElementById("settingCurrencySelect");
+        if (curSelect) {
+            curSelect.value = getCurrencySymbol();
         }
 
         const dupToggle = document.getElementById(
@@ -9260,6 +10177,10 @@ function handleResetToExample() {
         { t: "VXUS", p: "60", q: "50", v: "3000", w: "30", _originalIndex: 1 },
         { t: "BND", p: "80", q: "25", v: "2000", w: "20", _originalIndex: 2 },
     ];
+    capitalMode = "deposit";
+    if (typeof updateCapitalModeUI === "function") {
+        updateCapitalModeUI();
+    }
     if (document.getElementById("deposit")) {
         document.getElementById("deposit").value = "1000";
     }
@@ -12233,10 +13154,9 @@ function handleGridKeyNavigation(e) {
     if (!target || !target.id) return;
 
     const isDeposit = target.id === "deposit";
-    const isMinBuy = target.id === "minBuy";
     const rowMatch = target.id.match(/^(ticker|price|qty|value|weight)_(\d+)$/);
 
-    if (!isDeposit && !isMinBuy && !rowMatch) return;
+    if (!isDeposit && !rowMatch) return;
 
     const key = e.key || "";
     const isDown = key === "ArrowDown" || e.keyCode === 40;
@@ -12268,8 +13188,6 @@ function handleGridKeyNavigation(e) {
     if (isDown || (isEnter && !e.shiftKey)) {
         e.preventDefault();
         if (isDeposit) {
-            focusAndSelect(document.getElementById("minBuy"));
-        } else if (isMinBuy) {
             focusAndSelect(document.getElementById("ticker_1"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
@@ -12287,8 +13205,6 @@ function handleGridKeyNavigation(e) {
         e.preventDefault();
         if (isDeposit) {
             // Stay at top boundary
-        } else if (isMinBuy) {
-            focusAndSelect(document.getElementById("deposit"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
             const colType = rowMatch[1];
@@ -12296,7 +13212,7 @@ function handleGridKeyNavigation(e) {
                 const prevId = colType + "_" + (r - 1);
                 focusAndSelect(document.getElementById(prevId));
             } else if (r === 1) {
-                focusAndSelect(document.getElementById("minBuy"));
+                focusAndSelect(document.getElementById("deposit"));
             }
         }
         return;
@@ -12307,8 +13223,6 @@ function handleGridKeyNavigation(e) {
         if (!canMoveRight(target)) return;
         e.preventDefault();
         if (isDeposit) {
-            focusAndSelect(document.getElementById("minBuy"));
-        } else if (isMinBuy) {
             focusAndSelect(document.getElementById("ticker_1"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
@@ -12333,8 +13247,6 @@ function handleGridKeyNavigation(e) {
         e.preventDefault();
         if (isDeposit) {
             // Stay at boundary
-        } else if (isMinBuy) {
-            focusAndSelect(document.getElementById("deposit"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
             const cols = getRowCols(r);
@@ -12348,7 +13260,7 @@ function handleGridKeyNavigation(e) {
                         document.getElementById(prevCols[prevCols.length - 1]),
                     );
                 } else if (r === 1) {
-                    focusAndSelect(document.getElementById("minBuy"));
+                    focusAndSelect(document.getElementById("deposit"));
                 }
             }
         }
@@ -12740,6 +13652,68 @@ function preventNegativeInput(e) {
     }
 }
 
+function getCapitalMode() {
+    return typeof capitalMode !== "undefined" && capitalMode === "withdraw"
+        ? "withdraw"
+        : "deposit";
+}
+
+function isWithdrawMode() {
+    return getCapitalMode() === "withdraw";
+}
+
+function updateCapitalModeUI() {
+    const isWithdraw = isWithdrawMode();
+    const depBtn = document.getElementById("btnModeDeposit");
+    const witBtn = document.getElementById("btnModeWithdraw");
+    if (depBtn) {
+        if (depBtn.classList) depBtn.classList.toggle("active", !isWithdraw);
+        if (typeof depBtn.setAttribute === "function") {
+            depBtn.setAttribute("aria-pressed", isWithdraw ? "false" : "true");
+        }
+    }
+    if (witBtn) {
+        if (witBtn.classList) witBtn.classList.toggle("active", isWithdraw);
+        if (typeof witBtn.setAttribute === "function") {
+            witBtn.setAttribute("aria-pressed", isWithdraw ? "true" : "false");
+        }
+    }
+}
+
+function sanitizeDepositInput() {
+    const depEl = document.getElementById("deposit");
+    if (depEl && typeof depEl.value === "string") {
+        if (depEl.value.includes("-")) {
+            depEl.value = depEl.value.replace(/-/g, "");
+        }
+        const val = parseFloat(depEl.value);
+        if (!isNaN(val) && val < 0) {
+            depEl.value = String(Math.abs(val));
+        }
+    }
+}
+
+function getSignedCapitalAmount(rawVal) {
+    if (isNaN(rawVal) || rawVal === 0) return 0;
+    const mag = Math.abs(rawVal);
+    return isWithdrawMode() ? -mag : mag;
+}
+
+function setCapitalMode(mode) {
+    const next = mode === "withdraw" ? "withdraw" : "deposit";
+    if (getCapitalMode() === next) {
+        updateCapitalModeUI();
+        return;
+    }
+    capitalMode = next;
+    updateCapitalModeUI();
+    clearError();
+    setCalcButtonUpToDate(false);
+    saveFormData();
+    scheduleReactiveCalculation();
+    renderDonutCharts();
+}
+
 function onMinBuyInput() {
     const minBuyEl = document.getElementById("minBuy");
     if (minBuyEl && typeof minBuyEl.value === "string") {
@@ -12760,11 +13734,12 @@ function updateMinBuyState() {
     const isComplete = document.getElementById("completeRebalance")
         ? document.getElementById("completeRebalance").checked
         : false;
+    sanitizeDepositInput();
     const depositInput = document.getElementById("deposit")
         ? document.getElementById("deposit").value.trim()
         : "";
     const depositVal = parseFloat(depositInput);
-    const isWithdrawal = !isNaN(depositVal) && depositVal < 0;
+    const isWithdrawal = isWithdrawMode();
 
     const minBuyWell = document.getElementById("minBuyWell");
     const minBuyEl = document.getElementById("minBuy");
@@ -12816,7 +13791,7 @@ function updateMinBuyState() {
     // Calculate Allocation button validation:
     const absDeposit = !isNaN(depositVal) ? Math.abs(depositVal) : NaN;
     const isDepositEmptyOrZero =
-        !isComplete && (isNaN(depositVal) || depositVal === 0);
+        !isComplete && (isNaN(depositVal) || depositVal <= 0);
     const isDepositLessThanMinBuy =
         !isComplete &&
         !isNaN(minBuyVal) &&
@@ -12854,6 +13829,9 @@ function updateMinBuyState() {
             if (calcNotice) calcNotice.style.display = "none";
         }
     }
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
 }
 
 function onToggleCompleteRebalance() {
@@ -12865,6 +13843,7 @@ function onToggleCompleteRebalance() {
 }
 
 function onDepositInput() {
+    sanitizeDepositInput();
     clearError();
     setCalcButtonUpToDate(false);
     scheduleReactiveCalculation();
@@ -12903,11 +13882,15 @@ function loadFormData() {
         try {
             deserializePortfolioState(JSON.parse(saved));
         } catch (e) {
+            capitalMode = "deposit";
+            updateCapitalModeUI();
             initDefaultHoldings();
             onToggleCompleteRebalance();
             renderRows();
         }
     } else {
+        capitalMode = "deposit";
+        updateCapitalModeUI();
         initDefaultHoldings();
         onToggleCompleteRebalance();
         renderRows();
@@ -12922,6 +13905,8 @@ function initDefaultHoldings() {
 function resetPage() {
     currentSortField = "none";
     currentSortDirection = "desc";
+    capitalMode = "deposit";
+    updateCapitalModeUI();
     document.getElementById("deposit").value = "";
     document.getElementById("minBuy").value = "0";
     if (document.getElementById("completeRebalance")) {
@@ -13578,19 +14563,29 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
     });
 }
 
+function formatDonutTicker(raw, idx) {
+    const clean = raw !== undefined && raw !== null
+        ? String(raw).trim()
+        : "";
+    if (!clean) return `Asset ${idx + 1}`;
+    if (/^Asset \d+$/.test(clean)) return clean;
+    return clean.toUpperCase();
+}
+
 function renderDonutLegend(legendEl, beforeItems) {
     if (!legendEl) return;
     legendEl.innerHTML = "";
     beforeItems.forEach((b) => {
+        const label = formatDonutTicker(b.ticker, b.index);
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = "legend-pill";
         pill.setAttribute("data-asset-idx", String(b.index));
-        pill.setAttribute("aria-label", `Highlight ${b.ticker}`);
+        pill.setAttribute("aria-label", `Highlight ${label}`);
         pill.innerHTML =
             `<span class="legend-dot" ` +
             `style="background: ${b.color};"></span>` +
-            `<span>${b.ticker}</span>`;
+            `<span>${label}</span>`;
         pill.onmouseenter = () => onDonutAssetMouseEnter(b.index);
         pill.onmouseleave = () => onDonutAssetMouseLeave();
         pill.onclick = (e) => handleDonutAssetClick(e, b.index);
@@ -13699,7 +14694,7 @@ function updateDonutTooltip(idx) {
 
     const sym = getCurrencySymbol();
     const h = holdingsData[idx];
-    const ticker = (h.t || "").trim() || `Asset ${idx + 1}`;
+    const ticker = formatDonutTicker(h.t, idx);
     const color = getHoldingColor(idx);
     let currVal = parseFloat(h.v) || 0;
     if (currVal <= 0 && isSharesInputMode()) {
@@ -13725,6 +14720,7 @@ function updateDonutTooltip(idx) {
         : "0.0";
 
     let deltaHtml = "";
+    let afterPctStr = null;
     const res = lastComputedRebalanceResult;
     if (res && Array.isArray(res.assets)) {
         const a = res.assets.find((item, itemIdx) => {
@@ -13735,6 +14731,12 @@ function updateDonutTooltip(idx) {
         });
         if (a) {
             const cut = a.cut || 0;
+            const baseVal = a.value !== undefined ? a.value : currVal;
+            const afterVal = Math.max(0, baseVal + cut);
+            const newTotal = res.new_folio_value || 0;
+            afterPctStr = newTotal > 0
+                ? ((afterVal / newTotal) * 100).toFixed(1)
+                : "0.0";
             if (cut > 0.005) {
                 deltaHtml = ` <strong style="color: var(--accent);">` +
                     `+${sym}${cut.toFixed(2)} BUY</strong>`;
@@ -13748,12 +14750,16 @@ function updateDonutTooltip(idx) {
         }
     }
 
+    const progText = afterPctStr !== null
+        ? `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) → ` +
+          `After: ${afterPctStr}% (Target: ${targetW.toFixed(1)}%)`
+        : `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) → ` +
+          `Target: ${targetW.toFixed(1)}%`;
+
     tip.innerHTML =
         `<span class="legend-dot" style="background: ${color};"></span>` +
         `<span class="donut-tooltip-ticker">${ticker}</span>` +
-        `<span class="donut-tooltip-stat">` +
-        `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) ` +
-        `→ Target: ${targetW.toFixed(1)}%${deltaHtml}</span>`;
+        `<span class="donut-tooltip-stat">${progText}${deltaHtml}</span>`;
 }
 
 function renderDonutCharts(resultData) {
@@ -13764,6 +14770,9 @@ function renderDonutCharts(resultData) {
     const afterSvg = document.getElementById("donutAfterSvg");
     const beforeValEl = document.getElementById("donutBeforeVal");
     const afterValEl = document.getElementById("donutAfterVal");
+    const afterBadgeEl = document.getElementById("donutAfterBadge");
+    const afterSubEl = document.getElementById("donutAfterSub");
+    const statusEl = document.getElementById("visualizerStatus");
     const legendEl = document.getElementById("donutLegend");
     if (!beforeSvg || !afterSvg) return;
 
@@ -13781,7 +14790,7 @@ function renderDonutCharts(resultData) {
                 if (p > 0 && q > 0) v = p * q;
             }
             const val = (!isNaN(v) && v > 0) ? v : 0;
-            const ticker = (h.t || "").trim() || `Asset ${idx + 1}`;
+            const ticker = formatDonutTicker(h.t, idx);
             const color = getHoldingColor(idx);
             beforeItems.push({
                 index: idx,
@@ -13810,16 +14819,51 @@ function renderDonutCharts(resultData) {
                 : (a.targ_weight || 0);
             afterItems.push({
                 index: assetIdx,
-                ticker: a.name || `Asset ${assetIdx + 1}`,
+                ticker: formatDonutTicker(a.name, assetIdx),
                 val: finalVal,
                 color,
                 targetWeight: rawTarget * 100,
                 cut: a.cut || 0
             });
         });
+        if (afterBadgeEl) afterBadgeEl.innerText = "Projected";
+        if (afterSubEl) afterSubEl.innerText = "New Total";
+        if (statusEl) {
+            const isBal = res.isPortfolioBalanced !== undefined
+                ? Boolean(res.isPortfolioBalanced)
+                : (
+                    !res.isThresholdWarning &&
+                    (res.next_deposit === undefined ||
+                     res.next_deposit <= 0.005)
+                );
+            if (isBal) {
+                statusEl.className = "visualizer-status-pill balanced";
+                statusEl.innerText = "Target Reached ✓";
+            } else if (res.next_deposit > 0.005) {
+                const isWhole =
+                    typeof isWholeRoundingEnabled === "function" &&
+                    isWholeRoundingEnabled();
+                const needAmt = isWhole
+                    ? Math.round(res.next_deposit).toLocaleString("en-US")
+                    : res.next_deposit.toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                statusEl.className = "visualizer-status-pill needed";
+                statusEl.innerText =
+                    `+${sym}${needAmt} more to reach target`;
+            } else {
+                statusEl.className = "visualizer-subtitle";
+                statusEl.innerText = "Current vs Projected";
+            }
+        }
     } else {
         const depEl = document.getElementById("deposit");
-        const dep = depEl ? parseFloat(depEl.value) || 0 : 0;
+        const rawDep = depEl ? parseFloat(depEl.value) : NaN;
+        const hasFn = typeof getSignedCapitalAmount === "function";
+        const dep = !isNaN(rawDep) && hasFn
+            ? getSignedCapitalAmount(rawDep)
+            : (rawDep || 0);
         totalAfterVal = Math.max(0, totalBeforeVal + dep);
         let sumTargetW = 0;
         beforeItems.forEach((b) => { sumTargetW += b.targetWeight; });
@@ -13836,6 +14880,12 @@ function renderDonutCharts(resultData) {
                 cut: projectedVal - b.val
             });
         });
+        if (afterBadgeEl) afterBadgeEl.innerText = "Target Preview";
+        if (afterSubEl) afterSubEl.innerText = "Projected";
+        if (statusEl) {
+            statusEl.className = "visualizer-subtitle";
+            statusEl.innerText = "Current vs Target Preview";
+        }
     }
 
     if (beforeValEl) {
@@ -13903,7 +14953,7 @@ function scheduleReactiveCalculation() {
         const isComplete = compEl ? compEl.checked : false;
         if (!isComplete && depStr === "") return;
         const depVal = parseFloat(depStr);
-        if (!isComplete && (isNaN(depVal) || depVal === 0)) return;
+        if (!isComplete && (isNaN(depVal) || depVal <= 0)) return;
 
         let totalWeight = 0;
         if (Array.isArray(holdingsData)) {
@@ -13940,15 +14990,18 @@ function calculateRebalance(isAuto = false) {
     const isComplete = document.getElementById("completeRebalance")
         ? document.getElementById("completeRebalance").checked
         : false;
+    sanitizeDepositInput();
     const depositInput = document.getElementById("deposit").value.trim();
-    let added = parseFloat(depositInput);
+    const rawAmount = parseFloat(depositInput);
+    let added = 0;
 
     if (isComplete) {
-        if (depositInput === "" || isNaN(added)) {
-            added = 0;
-        }
+        added =
+            depositInput === "" || isNaN(rawAmount)
+                ? 0
+                : getSignedCapitalAmount(rawAmount);
     } else {
-        if (depositInput === "" || isNaN(added)) {
+        if (depositInput === "" || isNaN(rawAmount) || rawAmount < 0) {
             setCalcButtonUpToDate(false);
             if (!isAuto) {
                 showError(
@@ -13957,6 +15010,7 @@ function calculateRebalance(isAuto = false) {
             }
             return;
         }
+        added = getSignedCapitalAmount(rawAmount);
     }
 
     const minBuyInput = document.getElementById("minBuy").value.trim();
@@ -14710,6 +15764,7 @@ function calculateRebalance(isAuto = false) {
     ) {
         resSec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    res.isPortfolioBalanced = isPortfolioBalanced;
     renderDonutCharts(res);
     setCalcButtonUpToDate(true);
 }
@@ -15482,6 +16537,13 @@ if (typeof window !== "undefined") {
     window.saveSyncEndpoint = saveSyncEndpoint;
     window.pingSyncServer = pingSyncServer;
     window.onSettingAutoSyncToggle = onSettingAutoSyncToggle;
+    window.openConfigModal = openConfigModal;
+    window.closeConfigModal = closeConfigModal;
+    window.handleConfigBackdropClick = handleConfigBackdropClick;
+    window.updateConfigIndicator = updateConfigIndicator;
+    window.showInfoTooltip = showInfoTooltip;
+    window.hideInfoTooltip = hideInfoTooltip;
+    window.initInfoTooltips = initInfoTooltips;
     window.handleManualSyncNow = handleManualSyncNow;
     window.handleResetToExample = handleResetToExample;
     window.handleClearAllHoldings = handleClearAllHoldings;
@@ -15520,6 +16582,13 @@ if (typeof window !== "undefined") {
     window.checkLowestSharePriceCondition =
         checkLowestSharePriceCondition;
     window.preventNegativeInput = preventNegativeInput;
+    window.getCapitalMode = getCapitalMode;
+    window.isWithdrawMode = isWithdrawMode;
+    window.setCapitalMode = setCapitalMode;
+    window.updateCapitalModeUI = updateCapitalModeUI;
+    window.sanitizeDepositInput = sanitizeDepositInput;
+    window.getSignedCapitalAmount = getSignedCapitalAmount;
+    window.onDepositInput = onDepositInput;
     window.onMinBuyInput = onMinBuyInput;
     window.openCsvModal = openCsvModal;
     window.closeCsvModal = closeCsvModal;

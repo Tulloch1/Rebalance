@@ -2,45 +2,76 @@
                 <div class="card">
             
             <!-- Deposit Well -->
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <label
+                        for="deposit"
+                        class="section-title"
+                    >Deposit/Withdraw Capital</label>
+                    <button
+                        type="button"
+                        class="info-tip-btn"
+                        data-tooltip="Select Deposit or Withdraw and enter the
+                            capital amount to allocate"
+                        aria-label="More info: Deposit/Withdraw Capital">
+                        <svg
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle class="info-tip-bg"
+                                cx="10" cy="10" r="10"
+                                stroke="none"></circle>
+                            <circle cx="10" cy="10" r="6">
+                            </circle>
+                            <line x1="10" y1="12.7"
+                                x2="10" y2="10"></line>
+                            <circle class="info-tip-dot"
+                                cx="10" cy="7.4" r="0.8"
+                                stroke="none"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
             <div class="deposit-well">
-                <div class="deposit-label-wrap">
-                    <label for="deposit">Deposit/ Withdraw Capital</label>
-                    <span>Funds available to allocate, enter negative value for
-                    withdrawal</span>
+                <div
+                    class="capital-mode-group"
+                    id="capitalModeGroup"
+                    role="group"
+                    aria-label="Capital flow type">
+                    <button
+                        type="button"
+                        class="capital-mode-btn active"
+                        id="btnModeDeposit"
+                        aria-pressed="true"
+                        onclick="setCapitalMode('deposit')">
+                        Deposit
+                    </button>
+                    <button
+                        type="button"
+                        class="capital-mode-btn"
+                        id="btnModeWithdraw"
+                        aria-pressed="false"
+                        onclick="setCapitalMode('withdraw')">
+                        Withdraw
+                    </button>
                 </div>
                 <div class="deposit-input-wrapper">
                     <span class="deposit-currency">$</span>
                     <input
                         type="number"
                         step="any"
+                        min="0"
                         class="deposit-input"
                         id="deposit"
                         placeholder="0.00"
                         autocomplete="off"
+                        onkeydown="preventNegativeInput(event)"
                         oninput="onDepositInput(); saveFormData()">
                 </div>
-            </div>
-
-            <!-- Complete Rebalance Mode Switcher -->
-            <div class="mode-toggle-well">
-                <div class="mode-toggle-info">
-                    <span class="mode-toggle-title">Complete Rebalance</span>
-                    <span
-                        class="mode-toggle-sub"
-                    >
-                    Sell down overweight holdings to reach exact target
-                    weights</span>
-                </div>
-                <label
-                    class="toggle-switch"
-                    for="completeRebalance"
-                    title="Toggle Complete Rebalance">
-                    <input
-                        type="checkbox"
-                        id="completeRebalance"
-                        onchange="onToggleCompleteRebalance()">
-                    <span class="toggle-slider"></span>
-                </label>
             </div>
 
             <!-- Holdings Section -->
@@ -68,26 +99,43 @@
                         </svg>
                     </button>
                 </div>
-                <!-- Right-anchored Minimum Transaction Input -->
-                <div class="min-buy-container">
-                    <div class="min-buy-well" id="minBuyWell">
-                        <label for="minBuy">Minimum Transaction</label>
-                        <div class="min-buy-input-wrapper">
-                            <span class="min-buy-currency">$</span>
-                            <input
-                                type="number"
-                                step="any"
-                                min="0"
-                                class="min-buy-input"
-                                id="minBuy"
-                                placeholder="0"
-                                value="0"
-                                autocomplete="off"
-                                onkeydown="preventNegativeInput(event)"
-                                oninput="onMinBuyInput(); saveFormData()">
-                        </div>
-                    </div>
-                </div>
+                <button
+                    type="button"
+                    class="config-btn"
+                    id="configBtn"
+                    title="Configurations"
+                    onclick="openConfigModal()"
+                    aria-label="Open Configurations">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="4" y1="6" x2="20" y2="6"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="18" x2="20" y2="18"></line>
+                        <circle
+                            cx="9"
+                            cy="6"
+                            r="2"
+                            fill="var(--surface-card)"
+                        ></circle>
+                        <circle
+                            cx="15"
+                            cy="12"
+                            r="2"
+                            fill="var(--surface-card)"
+                        ></circle>
+                        <circle
+                            cx="10"
+                            cy="18"
+                            r="2"
+                            fill="var(--surface-card)"
+                        ></circle>
+                    </svg>
+                </button>
             </div>
 
             <!-- Duplicate Holdings Resolution Banner -->
@@ -176,6 +224,24 @@
                 <!-- Holding rows injected dynamically -->
             </div>
 
+            <button
+                type="button"
+                class="btn btn-add btn-add-cutout"
+                id="btnAddAsset"
+                onclick="addHolding()">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add Asset
+            </button>
+
             <!-- Target Weight Table Footer Bar -->
             <div class="weight-meter-wrap">
                 <div class="weight-meter-content">
@@ -198,22 +264,6 @@
             <!-- Action Bar -->
             <div class="actions-bar">
                 <div class="btn-left-group">
-                    <button
-                        class="btn btn-add"
-                        id="btnAddAsset"
-                        onclick="addHolding()">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                        Add Asset
-                    </button>
                     <button
                         class="btn btn-reset"
                         onclick="resetPage()"

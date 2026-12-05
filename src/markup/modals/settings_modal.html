@@ -74,11 +74,35 @@
                     <!-- Theme Setting (Toggle Switch) -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span class="setting-title">Dark Theme</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Switch between dark mode and light mode</span>
+                            <div class="label-with-tip">
+                                <span class="setting-title">Dark Theme</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Switch between dark mode and
+                                        light mode"
+                                    aria-label="More info: Dark Theme">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <label
                             class="toggle-switch"
@@ -95,12 +119,35 @@
                     <!-- Base Currency Selector -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span class="setting-title">Base Currency</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Set display currency symbol for deposits and
-                            holdings</span>
+                            <div class="label-with-tip">
+                                <span class="setting-title">Base Currency</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Set display currency symbol
+                                        for deposits and holdings"
+                                    aria-label="More info: Base Currency">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <select
                             id="settingCurrencySelect"
@@ -115,99 +162,42 @@
                         </select>
                     </div>
 
-                    <!-- Whole Dollar Rounding (Toggle Switch) -->
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Whole Dollar Rounding</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Round trade cuts to whole dollars while strictly
-                            preserving total portfolio value</span>
-                        </div>
-                        <label
-                            class="toggle-switch"
-                            for="settingRoundingToggle"
-                            title="Toggle Whole Dollar Rounding">
-                            <input
-                                type="checkbox"
-                                id="settingRoundingToggle"
-                                onchange="onSettingRoundingToggle(this.checked)"
-                            >
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-
-                    <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Share Price &amp; Quantity Input</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Input holdings using share price and number of
-                            shares instead of a single total value</span>
-                        </div>
-                        <label
-                            class="toggle-switch"
-                            for="settingInputModeToggle"
-                            title="Toggle Share Price & Quantity Mode">
-                            <input
-                                type="checkbox"
-                                id="settingInputModeToggle"
-                                onchange="
-                                    onSettingInputModeToggle(this.checked)">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-
-                    <!-- Fractional Shares (Toggle Switch) -->
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Fractional Shares</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Allow purchasing fractional share quantities
-                            instead of whole shares</span>
-                        </div>
-                        <label
-                            class="toggle-switch"
-                            for="settingFractionalSharesToggle"
-                            title="Toggle Fractional Shares">
-                            <input
-                                type="checkbox"
-                                id="settingFractionalSharesToggle"
-                                checked
-                                onchange="
-                                    onSettingFractionalSharesToggle(
-                                        this.checked
-                                    )">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-
                     <!-- Allow Duplicate Holdings (Toggle Switch) -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Allow Duplicate Holdings</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Treat holdings with identical names as separate
-                            positions without merge prompts</span>
+                            <div class="label-with-tip">
+                                <span
+                                    class="setting-title"
+                                >Allow Duplicate Holdings</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Treat holdings with identical
+                                        names as separate positions without
+                                        merge prompts"
+                                    aria-label="More info: Allow Duplicate
+                                        Holdings">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <label
                             class="toggle-switch"
@@ -311,15 +301,38 @@
                     <!-- Auto-Sync Switch -->
                     <div class="setting-row">
                         <div class="setting-info">
-                            <span
-                                class="setting-title"
-                            >
-                            Auto-Sync to Cloud</span>
-                            <span
-                                class="setting-sub"
-                            >
-                            Automatically synchronize portfolio across devices
-                            on every change</span>
+                            <div class="label-with-tip">
+                                <span
+                                    class="setting-title"
+                                >Auto-Sync to Cloud</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Automatically synchronize
+                                        portfolio across devices on every
+                                        change"
+                                    aria-label="More info: Auto-Sync to Cloud">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <label
                             class="toggle-switch"

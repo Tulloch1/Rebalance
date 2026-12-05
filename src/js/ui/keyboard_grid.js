@@ -46,10 +46,9 @@ function handleGridKeyNavigation(e) {
     if (!target || !target.id) return;
 
     const isDeposit = target.id === "deposit";
-    const isMinBuy = target.id === "minBuy";
     const rowMatch = target.id.match(/^(ticker|price|qty|value|weight)_(\d+)$/);
 
-    if (!isDeposit && !isMinBuy && !rowMatch) return;
+    if (!isDeposit && !rowMatch) return;
 
     const key = e.key || "";
     const isDown = key === "ArrowDown" || e.keyCode === 40;
@@ -81,8 +80,6 @@ function handleGridKeyNavigation(e) {
     if (isDown || (isEnter && !e.shiftKey)) {
         e.preventDefault();
         if (isDeposit) {
-            focusAndSelect(document.getElementById("minBuy"));
-        } else if (isMinBuy) {
             focusAndSelect(document.getElementById("ticker_1"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
@@ -100,8 +97,6 @@ function handleGridKeyNavigation(e) {
         e.preventDefault();
         if (isDeposit) {
             // Stay at top boundary
-        } else if (isMinBuy) {
-            focusAndSelect(document.getElementById("deposit"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
             const colType = rowMatch[1];
@@ -109,7 +104,7 @@ function handleGridKeyNavigation(e) {
                 const prevId = colType + "_" + (r - 1);
                 focusAndSelect(document.getElementById(prevId));
             } else if (r === 1) {
-                focusAndSelect(document.getElementById("minBuy"));
+                focusAndSelect(document.getElementById("deposit"));
             }
         }
         return;
@@ -120,8 +115,6 @@ function handleGridKeyNavigation(e) {
         if (!canMoveRight(target)) return;
         e.preventDefault();
         if (isDeposit) {
-            focusAndSelect(document.getElementById("minBuy"));
-        } else if (isMinBuy) {
             focusAndSelect(document.getElementById("ticker_1"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
@@ -146,8 +139,6 @@ function handleGridKeyNavigation(e) {
         e.preventDefault();
         if (isDeposit) {
             // Stay at boundary
-        } else if (isMinBuy) {
-            focusAndSelect(document.getElementById("deposit"));
         } else if (rowMatch) {
             const r = parseInt(rowMatch[2], 10);
             const cols = getRowCols(r);
@@ -161,7 +152,7 @@ function handleGridKeyNavigation(e) {
                         document.getElementById(prevCols[prevCols.length - 1]),
                     );
                 } else if (r === 1) {
-                    focusAndSelect(document.getElementById("minBuy"));
+                    focusAndSelect(document.getElementById("deposit"));
                 }
             }
         }

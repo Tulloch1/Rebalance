@@ -1,3 +1,10 @@
+    window.openConfigModal = openConfigModal;
+    window.closeConfigModal = closeConfigModal;
+    window.handleConfigBackdropClick = handleConfigBackdropClick;
+    window.updateConfigIndicator = updateConfigIndicator;
+    window.showInfoTooltip = showInfoTooltip;
+    window.hideInfoTooltip = hideInfoTooltip;
+    window.initInfoTooltips = initInfoTooltips;
     window.handleManualSyncNow = handleManualSyncNow;
     window.handleResetToExample = handleResetToExample;
     window.handleClearAllHoldings = handleClearAllHoldings;
@@ -36,6 +43,13 @@
     window.checkLowestSharePriceCondition =
         checkLowestSharePriceCondition;
     window.preventNegativeInput = preventNegativeInput;
+    window.getCapitalMode = getCapitalMode;
+    window.isWithdrawMode = isWithdrawMode;
+    window.setCapitalMode = setCapitalMode;
+    window.updateCapitalModeUI = updateCapitalModeUI;
+    window.sanitizeDepositInput = sanitizeDepositInput;
+    window.getSignedCapitalAmount = getSignedCapitalAmount;
+    window.onDepositInput = onDepositInput;
     window.onMinBuyInput = onMinBuyInput;
     window.openCsvModal = openCsvModal;
     window.closeCsvModal = closeCsvModal;

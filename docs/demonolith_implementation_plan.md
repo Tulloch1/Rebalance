@@ -292,5 +292,5 @@ git checkout main -- index.html
 - [x] Phase 2 completed: `src/styles/` modular CSS extracted (6 modules).
 - [x] Phase 3 completed: `src/markup/` modular HTML extracted (9 components/modals).
 - [x] Phase 4 completed: `src/js/` modular JavaScript extracted (17 domain modules).
-- [x] Phase 5 completed: Full test suite green (257 Master + 3,000 Fuzz + 28 Backend).
+- [x] Phase 5 completed: Full test suite green (275 Master [Parts 1–17] + 3,000 Fuzz + 28 Backend = 303 Tests).
 - [x] Strict 80-character hard rule verified across all 37 codebase files (0 violations).

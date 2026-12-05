@@ -13,7 +13,9 @@
   application.
 * **Tech Stack:**
   * **Frontend:** Vanilla HTML5, CSS Custom Properties, and modern JavaScript
-    in a single, zero-dependency file (`index.html`).
+    compiled from modular sources (`src/styles/`, `src/markup/`, `src/js/`)
+    via a zero-dependency build pipeline (`scripts/build.js`) into a standalone,
+    zero-dependency distribution file (`index.html`).
   * **Backend:** Cloudflare Workers (`backend/src/index.js`) + Cloudflare D1
     distributed SQLite (`backend/schema.sql`).
   * **Cryptography:** Client-side Web Crypto API using **PBKDF2** (100,000
@@ -27,17 +29,18 @@
 ---
 
 ## 2. Current Implementation Status (v1.2.2)
-* **Active Branch:** `dev` (tracks `origin/dev`).
-* **Parity Requirement:** Exact **0-diff parity** maintained between root
-  `index.html` and `GitHub/Rebalance/index.html` (verified with `fc.exe /b`).
-* **Test Suite:** **239 / 239 automated tests passing (100%)** plus 3,000 fuzz
+* **Active Branches:** `main` and `dev` (synchronized 1:1).
+* **Build & Validation:** Zero-dependency compiler (`node scripts/build.js`)
+  assembles modular sources into `index.html` with automated enforcement of the
+  strict hard $\le 80$ character line-length rule (0 violations).
+* **Test Suite:** **304 / 304 automated tests passing (100%)** plus 3,000 fuzz
   simulations:
-  * `tests/master_test_suite.js`: 212 tests (Parts 1–14).
-  * `tests/backend_test_suite.js`: 27 tests (Worker API & D1 SQL).
+  * `tests/master_test_suite.js`: 276 tests (Parts 1–17).
+  * `tests/backend_test_suite.js`: 28 tests (Worker API & D1 SQL).
   * `tests/fuzz_invariant_suite.js`: 3,000 simulations (40,334 assertions).
-  * Runner: `node tests/run_all.js` executes all suites in ~3.5s.
+  * Runner: `node tests/run_all.js` executes all suites in ~9s.
 * **Features Fully Completed:**
-  1. **Dual Input Modes:** Toggle in Settings -> Preferences between:
+  1. **Dual Input Modes:** Toggle in Configurations (`#configBtn`) between:
      * **Value Mode (Default):** 5-column grid (`[Ticker] [Value] [Target %]`).
      * **Shares Mode:** 6-column grid (`[Ticker] [Price] [Qty] [Target %]`).
        Auto-calculates $\text{Value} = \text{Price} \times \text{Qty}$.
@@ -57,7 +60,8 @@
        `ArrowLeft`, `ArrowRight`, `Enter`, `Shift+Enter`).
      * Caret-aware horizontal traversal that only leaves an input when the
        cursor reaches the boundary.
-     * Seamless vertical traversal between deposit, minBuy, and holding rows.
+     * Seamless vertical traversal directly between `#deposit` and holding rows
+       (`ticker_1` and below).
      * Automatic bypass when any modal overlay is active.
   4. **Snappy UI Interaction & Hover Animation:**
      * Holding row hover effect optimized from a sluggish 250ms transition
@@ -143,7 +147,81 @@
         sort pill above touch cards for optimal touch ergonomics.
       * Full bidirectional synchronization with DOM fallback elements
         (`#sortPillContainer`, `#sortFieldSelect`, `#sortDirBtn`), maintaining
-        100% passing test suites (248 master tests).
+        100% passing test suites (275 master tests).
+  16. **De-monolith Modular Architecture (`src/` & `scripts/build.js`):**
+      * The monolithic distribution was surgically extracted into domain
+        directories: `src/styles/` (6 CSS modules), `src/markup/` (5 core
+        components + 4 modal dialogs), and `src/js/` (17 domain modules across
+        config, crypto, state, engine, parsers, ui, and api).
+      * Native zero-dependency Node.js compiler (`scripts/build.js`) and live dev
+        watcher (`scripts/watch.js`).
+      * Built-in linter halts builds and verifies $\le 80$ characters per line
+        across all inputs and output.
+  17. **Fractional Shares & Whole Shares Mode Rebalance (Part 15):**
+      * Toggle between Fractional Shares (default) and Whole Shares in
+        Preferences.
+      * Shares calculation engine with `cleanShareQuantity()`,
+        `formatShareQuantity()`, and integer floor allocation.
+      * Leftover unallocated cash is tracked explicitly and displayed cleanly in
+        the breakdown with zero cash leakage.
+  18. **Portfolio Allocation Donut Visualizer Subsystem (Part 16):**
+      * Interactive dual SVG donut visualizers ("Before Rebalance" vs "After
+        Rebalance") generated via parametric annular SVG paths.
+      * Cross-highlighting between donut slices, legend pills, and table rows.
+      * Dynamic tooltip banner displaying asset ticker, target weight, current
+        weight, dollar value, and action badge.
+      * Slice click pinning persists inspection until explicitly cleared.
+  19. **Duplicate Holdings Detection & 3-Way Resolution Subsystem (Part 17):**
+      * Real-time duplicate ticker detection across portfolio entries.
+      * Inline duplicate notice banner with targeted coral red input highlights
+        (`var(--danger)`).
+      * Dynamic per-duplicate resolution rows offering 3 clear actions:
+        * **Merge:** Consolidates value or quantity (weighted average price) and
+          sums target weights.
+        * **Ignore:** Suppresses duplicate warnings for the current session.
+        * **Allow Duplicates:** Global preference setting allowing duplicate
+          holdings without warning banners.
+  20. **Uniform Button Card Styling & Coral Red Reset Button:**
+      * Consistent button design tokens across table actions, modal triggers,
+        and duplicate resolutions (`.btn-add`, `.btn-dup-merge`,
+        `.btn-dup-ignore`, `.btn-dup-allow`).
+      * Clean slate reset button styled with a subtle coral red resting tone
+        (`rgba(239, 68, 68, 0.12)`) and matching border/text for rapid recognition
+        without aggressive neon distraction.
+  21. **Zero-Dollar Blinded Ratio Drift Radar (Pro Tier Specification):**
+      * Complete privacy-preserving architecture codified in
+        `docs/PRO_TIER_SPEC.md`.
+      * Enables daily background drift alerts without transmitting or storing
+        user balances, net worth, portfolio sizes, or share quantities on the
+        server.
+      * Tracks only unitless holding ratios and latest saved states, ensuring
+        paid subscribers retain strict zero-knowledge security guarantees.
+  22. **Account Modal Backup & Recovery Button Polish:**
+      * Corrected malformed SVG tag nesting in `account_modal.html`.
+      * High-contrast, descriptive button labels restored for `#btnExportBackup`
+        (`Export Backup`), `#btnImportBackup` (`Import Backup`),
+        `#btnGenRecoveryKey` (`Generate Emergency Recovery Key`), and
+        `#btnSignOut` (`Sign Out`).
+  23. **Row-Sized Add Asset Cutout (`#btnAddAsset`):**
+      * Relocated `#btnAddAsset` directly beneath `#portfolioContainer` (above
+        `.weight-meter-wrap`) and styled it as a borderless holding-row cutout
+        (`.btn-add-cutout`, `min-height: 50px` desktop / `112px` mobile `< 640px`)
+        with high-contrast `--text-primary` label and cursor-locked auto-scroll.
+  24. **Single-Pane Configurations Modal (`#configModalOverlay`):**
+      * Added `src/markup/modals/config_modal.html` (no sidebar) triggered by
+        a `28px × 28px` horizontal-sliders icon button (`#configBtn`) on the
+        right side of the `Portfolio Holdings` header, with an emerald
+        `.has-active` indicator dot when non-default rules are active.
+      * Consolidated `Complete Rebalance` (`#completeRebalance`), `Minimum
+        Transaction` (`#minBuy`), `Share Price & Quantity Input`
+        (`#settingInputModeToggle`), `Fractional Shares`
+        (`#settingFractionalSharesToggle`), and `Whole Dollar Rounding`
+        (`#settingRoundingToggle`) into uniform `.setting-row` cards.
+  25. **Antigravity Workspace Customisations:**
+      * Added always-on `AGENTS.md` (and scoped `backend/AGENTS.md`,
+        `src/js/parsers/AGENTS.md`), lifecycle hooks in `.agents/hooks.json`
+        (`post-edit-build`, `stop-quality-gate`), and operational skills
+        (`build-parity-release`, `broker-adapter-onboarding`, `wcag-a11y-audit`).
 
 ---
 
@@ -223,7 +301,7 @@
    `fc.exe /b`.
 4. **All Tests Green:** Run `node tests/run_all.js` (or
    `node tests/master_test_suite.js` and `node tests/backend_test_suite.js`)
-   before finishing any task. All 239 tests and 3,000 fuzz simulations must
+   before finishing any task. All 304 tests and 3,000 fuzz simulations must
    pass.
 5. **Zero-Knowledge & Client-Side File Parsing:** CSV, Excel (.xlsx, .xlsm,
    .xls), and PDF (.pdf) parsing must remain 100% client-side and

@@ -263,19 +263,29 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
     });
 }
 
+function formatDonutTicker(raw, idx) {
+    const clean = raw !== undefined && raw !== null
+        ? String(raw).trim()
+        : "";
+    if (!clean) return `Asset ${idx + 1}`;
+    if (/^Asset \d+$/.test(clean)) return clean;
+    return clean.toUpperCase();
+}
+
 function renderDonutLegend(legendEl, beforeItems) {
     if (!legendEl) return;
     legendEl.innerHTML = "";
     beforeItems.forEach((b) => {
+        const label = formatDonutTicker(b.ticker, b.index);
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = "legend-pill";
         pill.setAttribute("data-asset-idx", String(b.index));
-        pill.setAttribute("aria-label", `Highlight ${b.ticker}`);
+        pill.setAttribute("aria-label", `Highlight ${label}`);
         pill.innerHTML =
             `<span class="legend-dot" ` +
             `style="background: ${b.color};"></span>` +
-            `<span>${b.ticker}</span>`;
+            `<span>${label}</span>`;
         pill.onmouseenter = () => onDonutAssetMouseEnter(b.index);
         pill.onmouseleave = () => onDonutAssetMouseLeave();
         pill.onclick = (e) => handleDonutAssetClick(e, b.index);
@@ -384,7 +394,7 @@ function updateDonutTooltip(idx) {
 
     const sym = getCurrencySymbol();
     const h = holdingsData[idx];
-    const ticker = (h.t || "").trim() || `Asset ${idx + 1}`;
+    const ticker = formatDonutTicker(h.t, idx);
     const color = getHoldingColor(idx);
     let currVal = parseFloat(h.v) || 0;
     if (currVal <= 0 && isSharesInputMode()) {
@@ -410,6 +420,7 @@ function updateDonutTooltip(idx) {
         : "0.0";
 
     let deltaHtml = "";
+    let afterPctStr = null;
     const res = lastComputedRebalanceResult;
     if (res && Array.isArray(res.assets)) {
         const a = res.assets.find((item, itemIdx) => {
@@ -420,6 +431,12 @@ function updateDonutTooltip(idx) {
         });
         if (a) {
             const cut = a.cut || 0;
+            const baseVal = a.value !== undefined ? a.value : currVal;
+            const afterVal = Math.max(0, baseVal + cut);
+            const newTotal = res.new_folio_value || 0;
+            afterPctStr = newTotal > 0
+                ? ((afterVal / newTotal) * 100).toFixed(1)
+                : "0.0";
             if (cut > 0.005) {
                 deltaHtml = ` <strong style="color: var(--accent);">` +
                     `+${sym}${cut.toFixed(2)} BUY</strong>`;
@@ -433,12 +450,16 @@ function updateDonutTooltip(idx) {
         }
     }
 
+    const progText = afterPctStr !== null
+        ? `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) → ` +
+          `After: ${afterPctStr}% (Target: ${targetW.toFixed(1)}%)`
+        : `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) → ` +
+          `Target: ${targetW.toFixed(1)}%`;
+
     tip.innerHTML =
         `<span class="legend-dot" style="background: ${color};"></span>` +
         `<span class="donut-tooltip-ticker">${ticker}</span>` +
-        `<span class="donut-tooltip-stat">` +
-        `Current: ${sym}${currVal.toFixed(2)} (${currPct}%) ` +
-        `→ Target: ${targetW.toFixed(1)}%${deltaHtml}</span>`;
+        `<span class="donut-tooltip-stat">${progText}${deltaHtml}</span>`;
 }
 
 function renderDonutCharts(resultData) {
@@ -449,6 +470,9 @@ function renderDonutCharts(resultData) {
     const afterSvg = document.getElementById("donutAfterSvg");
     const beforeValEl = document.getElementById("donutBeforeVal");
     const afterValEl = document.getElementById("donutAfterVal");
+    const afterBadgeEl = document.getElementById("donutAfterBadge");
+    const afterSubEl = document.getElementById("donutAfterSub");
+    const statusEl = document.getElementById("visualizerStatus");
     const legendEl = document.getElementById("donutLegend");
     if (!beforeSvg || !afterSvg) return;
 
@@ -466,7 +490,7 @@ function renderDonutCharts(resultData) {
                 if (p > 0 && q > 0) v = p * q;
             }
             const val = (!isNaN(v) && v > 0) ? v : 0;
-            const ticker = (h.t || "").trim() || `Asset ${idx + 1}`;
+            const ticker = formatDonutTicker(h.t, idx);
             const color = getHoldingColor(idx);
             beforeItems.push({
                 index: idx,
@@ -495,16 +519,51 @@ function renderDonutCharts(resultData) {
                 : (a.targ_weight || 0);
             afterItems.push({
                 index: assetIdx,
-                ticker: a.name || `Asset ${assetIdx + 1}`,
+                ticker: formatDonutTicker(a.name, assetIdx),
                 val: finalVal,
                 color,
                 targetWeight: rawTarget * 100,
                 cut: a.cut || 0
             });
         });
+        if (afterBadgeEl) afterBadgeEl.innerText = "Projected";
+        if (afterSubEl) afterSubEl.innerText = "New Total";
+        if (statusEl) {
+            const isBal = res.isPortfolioBalanced !== undefined
+                ? Boolean(res.isPortfolioBalanced)
+                : (
+                    !res.isThresholdWarning &&
+                    (res.next_deposit === undefined ||
+                     res.next_deposit <= 0.005)
+                );
+            if (isBal) {
+                statusEl.className = "visualizer-status-pill balanced";
+                statusEl.innerText = "Target Reached ✓";
+            } else if (res.next_deposit > 0.005) {
+                const isWhole =
+                    typeof isWholeRoundingEnabled === "function" &&
+                    isWholeRoundingEnabled();
+                const needAmt = isWhole
+                    ? Math.round(res.next_deposit).toLocaleString("en-US")
+                    : res.next_deposit.toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                statusEl.className = "visualizer-status-pill needed";
+                statusEl.innerText =
+                    `+${sym}${needAmt} more to reach target`;
+            } else {
+                statusEl.className = "visualizer-subtitle";
+                statusEl.innerText = "Current vs Projected";
+            }
+        }
     } else {
         const depEl = document.getElementById("deposit");
-        const dep = depEl ? parseFloat(depEl.value) || 0 : 0;
+        const rawDep = depEl ? parseFloat(depEl.value) : NaN;
+        const hasFn = typeof getSignedCapitalAmount === "function";
+        const dep = !isNaN(rawDep) && hasFn
+            ? getSignedCapitalAmount(rawDep)
+            : (rawDep || 0);
         totalAfterVal = Math.max(0, totalBeforeVal + dep);
         let sumTargetW = 0;
         beforeItems.forEach((b) => { sumTargetW += b.targetWeight; });
@@ -521,6 +580,12 @@ function renderDonutCharts(resultData) {
                 cut: projectedVal - b.val
             });
         });
+        if (afterBadgeEl) afterBadgeEl.innerText = "Target Preview";
+        if (afterSubEl) afterSubEl.innerText = "Projected";
+        if (statusEl) {
+            statusEl.className = "visualizer-subtitle";
+            statusEl.innerText = "Current vs Target Preview";
+        }
     }
 
     if (beforeValEl) {

@@ -284,7 +284,7 @@ flowchart LR
 ## 4. Invariant Checklist & Quality Guarantees
 
 ### Key Invariant Guarantees:
-1. **Zero Test Regressions:** All 257 Master Tests pass cleanly
+1. **Zero Test Regressions:** All 275 Master Tests pass cleanly
    (`node tests/master_test_suite.js`). [VERIFIED]
 2. **Fuzz Invariant Integrity:** All 3,000 portfolio runs (40,334 assertions)
    pass (`node tests/fuzz_invariant_suite.js`). [VERIFIED]

@@ -41,7 +41,7 @@ function scheduleReactiveCalculation() {
         const isComplete = compEl ? compEl.checked : false;
         if (!isComplete && depStr === "") return;
         const depVal = parseFloat(depStr);
-        if (!isComplete && (isNaN(depVal) || depVal === 0)) return;
+        if (!isComplete && (isNaN(depVal) || depVal <= 0)) return;
 
         let totalWeight = 0;
         if (Array.isArray(holdingsData)) {
@@ -78,15 +78,18 @@ function calculateRebalance(isAuto = false) {
     const isComplete = document.getElementById("completeRebalance")
         ? document.getElementById("completeRebalance").checked
         : false;
+    sanitizeDepositInput();
     const depositInput = document.getElementById("deposit").value.trim();
-    let added = parseFloat(depositInput);
+    const rawAmount = parseFloat(depositInput);
+    let added = 0;
 
     if (isComplete) {
-        if (depositInput === "" || isNaN(added)) {
-            added = 0;
-        }
+        added =
+            depositInput === "" || isNaN(rawAmount)
+                ? 0
+                : getSignedCapitalAmount(rawAmount);
     } else {
-        if (depositInput === "" || isNaN(added)) {
+        if (depositInput === "" || isNaN(rawAmount) || rawAmount < 0) {
             setCalcButtonUpToDate(false);
             if (!isAuto) {
                 showError(
@@ -95,6 +98,7 @@ function calculateRebalance(isAuto = false) {
             }
             return;
         }
+        added = getSignedCapitalAmount(rawAmount);
     }
 
     const minBuyInput = document.getElementById("minBuy").value.trim();
@@ -848,6 +852,7 @@ function calculateRebalance(isAuto = false) {
     ) {
         resSec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    res.isPortfolioBalanced = isPortfolioBalanced;
     renderDonutCharts(res);
     setCalcButtonUpToDate(true);
 }

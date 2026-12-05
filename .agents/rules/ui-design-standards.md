@@ -1,7 +1,7 @@
 # UI Quality & Anti-Vibe-Coding Rules for Front-End Engineering
 
-Whenever reviewing, editing, refactoring, or generating code in `index.html` or
-front-end CSS/JS:
+Whenever reviewing, editing, refactoring, or generating front-end code in
+`src/styles/`, `src/markup/`, `src/js/ui/`, or `index.html`:
 
 1. **Follow the Institutional UI/UX Skill:** Refer to
    `.agents/skills/institutional-fintech-ui-ux/SKILL.md` as the definitive
@@ -32,7 +32,7 @@ front-end CSS/JS:
      `tests/master_test_suite.js`.
 7. **Strict 80-Character Rule:** Every line of code must strictly be $\le 80$
    characters.
-8. **0-Diff Parity:** Always mirror changes between
-   `GitHub/Rebalance/index.html` and
+8. **Build & 0-Diff Parity:** Edit modular sources under `src/`, rebuild
+   `index.html` via `node scripts/build.js`, and mirror changes to
    `c:\Users\willi\Desktop\Rebalancing\index.html`.
 

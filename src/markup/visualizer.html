@@ -5,7 +5,10 @@
                     <span class="visualizer-title">Allocation Drift</span>
                 </div>
                 <div>
-                    <span class="visualizer-subtitle">Current vs Target</span>
+                    <span
+                        class="visualizer-subtitle"
+                        id="visualizerStatus"
+                    >Current vs Target Preview</span>
                 </div>
             </div>
 
@@ -48,16 +51,22 @@
 
                 <!-- After (Rebalanced) Donut -->
                 <div class="donut-card">
-                    <span class="donut-title-badge">Target</span>
+                    <span
+                        class="donut-title-badge"
+                        id="donutAfterBadge"
+                    >Projected</span>
                     <div class="donut-stage">
                         <svg
                             id="donutAfterSvg"
                             class="donut-svg"
                             viewBox="0 0 160 160"
-                            aria-label="Target Rebalanced Allocation Chart"
+                            aria-label="Projected Portfolio Allocation Chart"
                         ></svg>
                         <div class="donut-center-metric">
-                            <span class="donut-center-sub">Rebalanced</span>
+                            <span
+                                class="donut-center-sub"
+                                id="donutAfterSub"
+                            >New Total</span>
                             <span
                                 class="donut-center-val"
                                 id="donutAfterVal"

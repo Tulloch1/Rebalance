@@ -79,9 +79,9 @@ console.log("--- PART 1: Calculate Button & Min Transaction State Machine Matrix
         assert.strictEqual(state.noticeText, "Minimum transaction exceeds deposit");
     });
 
-    // 6. Complete OFF, deposit='-20', minBuy=50 (Priority 2 check: exceeds withdrawal)
-    runTest("Complete OFF, deposit='-20', minBuy=50 -> Disabled ('Minimum transaction exceeds withdrawal')", () => {
-        env.setInputs({ deposit: '-20', minBuy: '50', complete: false });
+    // 6. Complete OFF, deposit='20' in withdraw mode, minBuy=50 (Priority 2 check: exceeds withdrawal)
+    runTest("Complete OFF, deposit='20' (withdraw), minBuy=50 -> Disabled ('Minimum transaction exceeds withdrawal')", () => {
+        env.setInputs({ deposit: '20', minBuy: '50', complete: false, mode: 'withdraw' });
         const state = env.getCalcButtonState();
         assert.strictEqual(state.disabled, true);
         assert.strictEqual(state.noticeText, "Minimum transaction exceeds withdrawal");
@@ -95,9 +95,9 @@ console.log("--- PART 1: Calculate Button & Min Transaction State Machine Matrix
         assert.strictEqual(state.noticeVisible, false);
     });
 
-    // 8. Complete OFF, deposit='-50', minBuy=50 -> Enabled (|withdrawal| == minBuy)
-    runTest("Complete OFF, deposit='-50', minBuy=50 -> Enabled (|withdrawal| == minBuy)", () => {
-        env.setInputs({ deposit: '-50', minBuy: '50', complete: false });
+    // 8. Complete OFF, deposit='50' in withdraw mode, minBuy=50 -> Enabled (withdrawal == minBuy)
+    runTest("Complete OFF, deposit='50' (withdraw), minBuy=50 -> Enabled (withdrawal == minBuy)", () => {
+        env.setInputs({ deposit: '50', minBuy: '50', complete: false, mode: 'withdraw' });
         const state = env.getCalcButtonState();
         assert.strictEqual(state.disabled, false);
         assert.strictEqual(state.noticeVisible, false);
@@ -143,9 +143,9 @@ console.log("--- PART 1: Calculate Button & Min Transaction State Machine Matrix
         assert.strictEqual(state.noticeVisible, false);
     });
 
-    // 14. Complete ON, deposit='-20', minBuy=50 -> Enabled
-    runTest("Complete ON, deposit='-20', minBuy=50 -> Enabled", () => {
-        env.setInputs({ deposit: '-20', minBuy: '50', complete: true });
+    // 14. Complete ON, deposit='20' in withdraw mode, minBuy=50 -> Enabled
+    runTest("Complete ON, deposit='20' (withdraw), minBuy=50 -> Enabled", () => {
+        env.setInputs({ deposit: '20', minBuy: '50', complete: true, mode: 'withdraw' });
         const state = env.getCalcButtonState();
         assert.strictEqual(state.disabled, false);
         assert.strictEqual(state.noticeVisible, false);
@@ -311,7 +311,7 @@ console.log("\n--- PART 2: Holdings Input Validation & Error Phrasing Matrix ---
 
     // 15. Withdrawal exceeding total portfolio value
     runTest("Withdrawal cannot exceed total portfolio value", () => {
-        env.setInputs({ deposit: '-250', minBuy: '0', complete: false });
+        env.setInputs({ deposit: '250', minBuy: '0', complete: false, mode: 'withdraw' });
         env.setHoldings([
             { t: 'AAPL', v: '100', w: '50' },
             { t: 'BHP', v: '100', w: '50' }
@@ -1443,6 +1443,61 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.ok(!overlay.classList.contains("active"));
         });
 
+        // 1b. Config Modal lifecycle & moved controls
+        runTest("openConfigModal() / closeConfigModal() / Esc / backdrop manage overlay", () => {
+            env.openConfigModal();
+            const overlay = env.getEl("configModalOverlay");
+            assert.ok(overlay.classList.contains("active"));
+            assert.strictEqual(env.sandbox.document.body.style.overflow, "hidden");
+
+            env.dispatchDocumentEvent({ type: "keydown", key: "Escape" });
+            assert.ok(!overlay.classList.contains("active"));
+            assert.strictEqual(env.sandbox.document.body.style.overflow, "");
+
+            env.openConfigModal();
+            env.handleConfigBackdropClick({ target: { id: "configModalOverlay" } });
+            assert.ok(!overlay.classList.contains("active"));
+        });
+
+        runTest("Config modal markup houses the 5 moved settings without a sidebar", () => {
+            const htmlPath = path.resolve(
+                __dirname,
+                "../src/markup/modals/config_modal.html"
+            );
+            const configHtml = fs.readFileSync(htmlPath, "utf8");
+            assert.ok(!configHtml.includes("modal-sidebar"));
+            assert.ok(configHtml.includes('id="completeRebalance"'));
+            assert.ok(configHtml.includes('id="minBuy"'));
+            assert.ok(configHtml.includes('id="settingInputModeToggle"'));
+            assert.ok(configHtml.includes('id="settingFractionalSharesToggle"'));
+            assert.ok(configHtml.includes('id="settingRoundingToggle"'));
+
+            const wsHtml = fs.readFileSync(
+                path.resolve(__dirname, "../src/markup/workspace.html"),
+                "utf8"
+            );
+            assert.ok(wsHtml.includes('id="configBtn"'));
+            assert.ok(!wsHtml.includes('id="completeRebalance"'));
+            assert.ok(!wsHtml.includes('id="minBuy"'));
+        });
+
+        runTest("openConfigModal() syncs whole rounding toggle and configBtn active dot", () => {
+            env.onSettingInputModeToggle(false);
+            env.onSettingFractionalSharesToggle(true);
+            env.onSettingRoundingToggle(false);
+            env.setInputs({ deposit: "100", minBuy: "0", complete: false });
+            assert.ok(!env.getEl("configBtn").classList.contains("has-active"));
+
+            env.onSettingRoundingToggle(true);
+            env.openConfigModal();
+            assert.strictEqual(env.getEl("settingRoundingToggle").checked, true);
+            assert.ok(env.getEl("configBtn").classList.contains("has-active"));
+
+            env.onSettingRoundingToggle(false);
+            env.closeConfigModal();
+            assert.ok(!env.getEl("configBtn").classList.contains("has-active"));
+        });
+
         runTest("switchSettingsTab() switches active tab buttons and panes", () => {
             env.switchSettingsTab("sync");
             assert.ok(env.getEl("tab-btn-set-sync").classList.contains("active"));
@@ -1461,6 +1516,102 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             env.onSettingThemeToggle(true); // dark
             assert.strictEqual(env.sandbox.localStorage.getItem("rebalancer_theme"), "dark");
         });
+
+        runTest(
+            "default theme is light and head bootstrap prevents reload flash",
+            () => {
+                const fs = require("fs");
+                const path = require("path");
+                const vm = require("vm");
+                const rootDir = path.resolve(__dirname, "..");
+                const builtHtml = fs.readFileSync(
+                    path.join(rootDir, "index.html"),
+                    "utf8"
+                );
+                const tokCss = fs.readFileSync(
+                    path.join(rootDir, "src", "styles", "01_tokens.css"),
+                    "utf8"
+                );
+                const baseCss = fs.readFileSync(
+                    path.join(rootDir, "src", "styles", "02_base.css"),
+                    "utf8"
+                );
+
+                assert.ok(
+                    builtHtml.includes('<html lang="en" data-theme="light">')
+                );
+                const bootIdx = builtHtml.indexOf(
+                    '<script id="themeBootstrap">'
+                );
+                const styleIdx = builtHtml.indexOf("<style>");
+                assert.ok(bootIdx !== -1 && styleIdx !== -1);
+                assert.ok(bootIdx < styleIdx);
+
+                const bootMatch = builtHtml.match(
+                    /<script id="themeBootstrap">([\s\S]*?)<\/script>/
+                );
+                assert.ok(bootMatch, "Expected #themeBootstrap script");
+                const bootCode = bootMatch[1];
+
+                function runBoot(storedVal, shouldThrow) {
+                    const attrs = { "data-theme": "light" };
+                    const ctx = {
+                        document: {
+                            documentElement: {
+                                setAttribute(k, v) {
+                                    attrs[k] = v;
+                                }
+                            }
+                        },
+                        localStorage: {
+                            getItem() {
+                                if (shouldThrow) {
+                                    throw new Error("denied");
+                                }
+                                return storedVal;
+                            }
+                        }
+                    };
+                    vm.runInNewContext(bootCode, ctx);
+                    return attrs["data-theme"];
+                }
+
+                assert.strictEqual(runBoot(null, false), "light");
+                assert.strictEqual(runBoot("dark", false), "dark");
+                assert.strictEqual(runBoot("light", false), "light");
+                assert.strictEqual(runBoot("invalid", false), "light");
+                assert.strictEqual(runBoot("dark", true), "light");
+
+                const ls = env.sandbox.localStorage;
+                const docEl = env.sandbox.document.documentElement;
+                const prevStored = ls.getItem("rebalancer_theme");
+                const chk = env.getEl("settingThemeToggle");
+
+                ls.removeItem("rebalancer_theme");
+                env.initTheme();
+                assert.strictEqual(docEl.getAttribute("data-theme"), "light");
+                assert.strictEqual(chk.checked, false);
+
+                ls.setItem("rebalancer_theme", "dark");
+                env.initTheme();
+                assert.strictEqual(docEl.getAttribute("data-theme"), "dark");
+                assert.strictEqual(chk.checked, true);
+
+                if (prevStored) {
+                    ls.setItem("rebalancer_theme", prevStored);
+                } else {
+                    ls.removeItem("rebalancer_theme");
+                }
+                env.initTheme();
+
+                assert.ok(tokCss.includes("color-scheme: dark;"));
+                assert.ok(tokCss.includes("color-scheme: light;"));
+                assert.ok(
+                    baseCss.includes("html {") &&
+                    baseCss.includes("background-color: var(--bg-base);")
+                );
+            }
+        );
 
         runTest("onSettingCurrencyChange() updates currency symbol across inputs and calculations", () => {
             env.onSettingCurrencyChange("€");
@@ -1864,14 +2015,14 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(holdings[0].v, "5000");
         });
 
-        // 12. openSettingsModal initializes input mode toggle checkbox
-        runTest("openSettingsModal() initializes settingInputModeToggle checkbox state", () => {
+        // 12. openConfigModal initializes input mode toggle checkbox
+        runTest("openConfigModal() initializes settingInputModeToggle checkbox state", () => {
             env.onSettingInputModeToggle(true);
-            env.openSettingsModal();
+            env.openConfigModal();
             assert.strictEqual(env.getEl("settingInputModeToggle").checked, true);
 
             env.onSettingInputModeToggle(false);
-            env.openSettingsModal();
+            env.openConfigModal();
             assert.strictEqual(env.getEl("settingInputModeToggle").checked, false);
         });
 
@@ -4085,7 +4236,7 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
 
         function dispatchKey(targetId, key, options = {}) {
             if (!options.allowModal) {
-                ["infoModalOverlay", "accountModalOverlay", "settingsModalOverlay", "csvModalOverlay"].forEach(id => {
+                ["infoModalOverlay", "accountModalOverlay", "configModalOverlay", "settingsModalOverlay", "csvModalOverlay"].forEach(id => {
                     const el = env.getEl(id);
                     if (el && el.classList) el.classList.remove("active");
                 });
@@ -4111,8 +4262,8 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             };
         }
 
-        // 1. ArrowDown and Enter on deposit navigates to minBuy with auto-selection
-        runTest("ArrowDown and Enter on deposit navigates to minBuy with auto-selection", () => {
+        // 1. ArrowDown and Enter on deposit navigate directly to ticker_1 with auto-selection
+        runTest("ArrowDown and Enter on deposit navigate directly to ticker_1 with auto-selection", () => {
             env.onSettingInputModeToggle(true);
             env.setHoldings([
                 { t: "VAS", p: "90", q: "10", w: "40" },
@@ -4122,41 +4273,23 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
 
             const res1 = dispatchKey("deposit", "ArrowDown");
             assert.strictEqual(res1.defaultPrevented, true, "ArrowDown on deposit must prevent default number decrement");
-            assert.strictEqual(res1.activeId, "minBuy", "Focus must advance to minBuy");
+            assert.strictEqual(res1.activeId, "ticker_1", "Focus must advance directly to ticker_1");
             assert.strictEqual(res1.selected, true, "Field contents must be auto-selected");
 
             const res2 = dispatchKey("deposit", "Enter");
             assert.strictEqual(res2.defaultPrevented, true, "Enter on deposit must prevent default submit");
-            assert.strictEqual(res2.activeId, "minBuy", "Focus must advance to minBuy");
+            assert.strictEqual(res2.activeId, "ticker_1", "Focus must advance directly to ticker_1");
         });
 
-        // 2. ArrowRight on deposit navigates to minBuy with auto-selection
-        runTest("ArrowRight on deposit navigates to minBuy with auto-selection", () => {
+        // 2. ArrowRight on deposit navigates directly to ticker_1 with auto-selection
+        runTest("ArrowRight on deposit navigates directly to ticker_1 with auto-selection", () => {
             const res = dispatchKey("deposit", "ArrowRight");
             assert.strictEqual(res.defaultPrevented, true);
-            assert.strictEqual(res.activeId, "minBuy");
+            assert.strictEqual(res.activeId, "ticker_1");
             assert.strictEqual(res.selected, true);
         });
 
-        // 3. ArrowDown and Enter on minBuy navigates to ticker_1
-        runTest("ArrowDown and Enter on minBuy navigates to row 1 asset field (ticker_1)", () => {
-            const res1 = dispatchKey("minBuy", "ArrowDown");
-            assert.strictEqual(res1.defaultPrevented, true);
-            assert.strictEqual(res1.activeId, "ticker_1");
-
-            const res2 = dispatchKey("minBuy", "Enter");
-            assert.strictEqual(res2.defaultPrevented, true);
-            assert.strictEqual(res2.activeId, "ticker_1");
-        });
-
-        // 4. ArrowLeft on minBuy navigates back to deposit
-        runTest("ArrowLeft on minBuy navigates back to deposit", () => {
-            const res = dispatchKey("minBuy", "ArrowLeft");
-            assert.strictEqual(res.defaultPrevented, true);
-            assert.strictEqual(res.activeId, "deposit");
-        });
-
-        // 5. ArrowDown and Enter navigate vertically down same column without modifying numbers
+        // 3. ArrowDown and Enter navigate vertically down same column without modifying numbers
         runTest("ArrowDown and Enter navigate vertically down same column without modifying numbers", () => {
             const price1 = env.getEl("price_1");
             const originalPrice = price1.value;
@@ -4171,7 +4304,7 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(res2.activeId, "qty_2");
         });
 
-        // 6. ArrowUp and Shift+Enter navigate vertically up same column
+        // 4. ArrowUp and Shift+Enter navigate vertically up same column
         runTest("ArrowUp and Shift+Enter navigate vertically up same column", () => {
             const res1 = dispatchKey("price_2", "ArrowUp");
             assert.strictEqual(res1.defaultPrevented, true);
@@ -4182,31 +4315,23 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(res2.activeId, "weight_1");
         });
 
-        // 7. ArrowUp from any field in row 1 connects to minBuy, and up from minBuy connects to deposit
-        runTest("ArrowUp from any field in row 1 connects to minBuy, and up from minBuy connects to deposit", () => {
+        // 5. ArrowUp from any field in row 1 connects directly to deposit
+        runTest("ArrowUp from any field in row 1 connects directly to deposit", () => {
             const res1 = dispatchKey("ticker_1", "ArrowUp");
             assert.strictEqual(res1.defaultPrevented, true);
-            assert.strictEqual(res1.activeId, "minBuy");
+            assert.strictEqual(res1.activeId, "deposit");
 
             const res2 = dispatchKey("price_1", "ArrowUp");
             assert.strictEqual(res2.defaultPrevented, true);
-            assert.strictEqual(res2.activeId, "minBuy");
+            assert.strictEqual(res2.activeId, "deposit");
 
             const res3 = dispatchKey("weight_1", "ArrowUp");
             assert.strictEqual(res3.defaultPrevented, true);
-            assert.strictEqual(res3.activeId, "minBuy");
-
-            const resUpMinBuy = dispatchKey("minBuy", "ArrowUp");
-            assert.strictEqual(resUpMinBuy.defaultPrevented, true);
-            assert.strictEqual(resUpMinBuy.activeId, "deposit");
+            assert.strictEqual(res3.activeId, "deposit");
         });
 
-        // 8. ArrowRight navigates across columns, wraps from minBuy to ticker_1, and wraps from weight_1 to ticker_2
-        runTest("ArrowRight navigates across columns, wraps from minBuy to ticker_1, and wraps from weight_1 to ticker_2", () => {
-            const resMinBuyRight = dispatchKey("minBuy", "ArrowRight");
-            assert.strictEqual(resMinBuyRight.defaultPrevented, true);
-            assert.strictEqual(resMinBuyRight.activeId, "ticker_1");
-
+        // 6. ArrowRight navigates across columns and wraps from weight_1 to ticker_2
+        runTest("ArrowRight navigates across columns and wraps from weight_1 to ticker_2", () => {
             const res1 = dispatchKey("ticker_1", "ArrowRight");
             assert.strictEqual(res1.defaultPrevented, true);
             assert.strictEqual(res1.activeId, "price_1");
@@ -4224,8 +4349,8 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             assert.strictEqual(res4.activeId, "ticker_2");
         });
 
-        // 9. ArrowLeft navigates across columns and wraps from ticker_2 to weight_1, ticker_1 to minBuy, and minBuy to deposit
-        runTest("ArrowLeft navigates across columns and wraps from ticker_2 to weight_1, ticker_1 to minBuy, and minBuy to deposit", () => {
+        // 7. ArrowLeft navigates across columns and wraps from ticker_2 to weight_1 and ticker_1 to deposit
+        runTest("ArrowLeft navigates across columns and wraps from ticker_2 to weight_1 and ticker_1 to deposit", () => {
             const res1 = dispatchKey("ticker_2", "ArrowLeft");
             assert.strictEqual(res1.defaultPrevented, true);
             assert.strictEqual(res1.activeId, "weight_1");
@@ -4236,11 +4361,7 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
 
             const res3 = dispatchKey("ticker_1", "ArrowLeft");
             assert.strictEqual(res3.defaultPrevented, true);
-            assert.strictEqual(res3.activeId, "minBuy");
-
-            const res4 = dispatchKey("minBuy", "ArrowLeft");
-            assert.strictEqual(res4.defaultPrevented, true);
-            assert.strictEqual(res4.activeId, "deposit");
+            assert.strictEqual(res3.activeId, "deposit");
         });
 
         // 10. Arrow keys respect caret position inside text inputs
@@ -4311,17 +4432,17 @@ console.log(
         }
     );
 
-    // 3. Settings modal syncs toggle checkbox
+    // 3. Config modal syncs toggle checkbox
     runTest(
-        "openSettingsModal synchronizes settingFractionalSharesToggle",
+        "openConfigModal synchronizes settingFractionalSharesToggle",
         () => {
             env.onSettingFractionalSharesToggle(true);
-            env.openSettingsModal();
+            env.openConfigModal();
             const toggle = env.getEl("settingFractionalSharesToggle");
             assert.strictEqual(toggle.checked, true);
 
             env.onSettingFractionalSharesToggle(false);
-            env.openSettingsModal();
+            env.openConfigModal();
             assert.strictEqual(toggle.checked, false);
         }
     );
@@ -5159,6 +5280,120 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
                 modalCss.includes(".csv-upload-btn:hover") &&
                 modalCss.includes("transform: translateY(-1px) translateZ(0);")
             );
+
+            // Modal exit buttons share square geometry with holding remove btn
+            const closeBtnMatch = modalCss.match(
+                /\.modal-close-btn\s*\{([^}]*)\}/
+            );
+            assert.ok(closeBtnMatch, "Expected .modal-close-btn rule");
+            const closeBtnCss = closeBtnMatch[1];
+            assert.ok(closeBtnCss.includes("width: 32px;"));
+            assert.ok(closeBtnCss.includes("height: 32px;"));
+            assert.ok(
+                closeBtnCss.includes("border-radius: var(--radius-input);")
+            );
+            assert.ok(
+                !closeBtnCss.includes("border-radius: var(--radius-pill);")
+            );
+        }
+    );
+
+    // 10b. Hover Info Icon Tooltips & Subheading Consolidation
+    runTest(
+        "hover info icons replace static subheadings and manage tooltip state",
+        () => {
+            const fs = require("fs");
+            const path = require("path");
+            const read = (rel) =>
+                fs.readFileSync(
+                    path.resolve(__dirname, "..", rel),
+                    "utf8"
+                );
+            const workHtml = read("src/markup/workspace.html");
+            const cfgHtml = read("src/markup/modals/config_modal.html");
+            const setHtml = read("src/markup/modals/settings_modal.html");
+            const accHtml = read("src/markup/modals/account_modal.html");
+            const builtHtml = read("index.html");
+
+            assert.ok(
+                builtHtml.includes('id="infoTooltipPopover"'),
+                "Compiled index.html must include #infoTooltipPopover"
+            );
+            assert.ok(workHtml.includes("info-tip-btn"));
+            assert.ok(
+                !workHtml.includes(
+                    "<span>Funds available to allocate"
+                )
+            );
+
+            const cfgTips = cfgHtml.match(/class="info-tip-btn"/g) || [];
+            assert.strictEqual(cfgTips.length, 5);
+            assert.ok(!cfgHtml.includes("setting-sub"));
+
+            const setTips = setHtml.match(/class="info-tip-btn"/g) || [];
+            assert.strictEqual(setTips.length, 4);
+            assert.ok(setHtml.includes('id="settingSyncStatusSub"'));
+            assert.ok(setHtml.includes('id="settingLastSyncLabel"'));
+
+            const remIdx = accHtml.indexOf('id="statusRememberMeRow"');
+            assert.ok(remIdx !== -1);
+            const remSlice = accHtml.slice(remIdx, remIdx + 1200);
+            assert.ok(remSlice.includes("info-tip-btn"));
+
+            const builtBg = builtHtml.match(/class="info-tip-bg"/g) || [];
+            assert.strictEqual(builtBg.length, 11);
+            const compCss = read("src/styles/04_components.css");
+            assert.ok(compCss.includes(".info-tip-bg"));
+            assert.ok(compCss.includes("fill: var(--track-bg);"));
+
+            let rect = {
+                top: 10,
+                bottom: 30,
+                left: 100,
+                width: 20,
+                height: 20
+            };
+            const attrs = {
+                "data-tooltip": "Line one\n   line two   description"
+            };
+            const cls = new Set();
+            const mockBtn = {
+                classList: {
+                    add: (c) => cls.add(c),
+                    remove: (c) => cls.delete(c),
+                    contains: (c) => cls.has(c)
+                },
+                getAttribute: (k) => attrs[k] || null,
+                setAttribute: (k, v) => {
+                    attrs[k] = v;
+                },
+                removeAttribute: (k) => {
+                    delete attrs[k];
+                },
+                getBoundingClientRect: () => rect
+            };
+
+            const pop = env.getEl("infoTooltipPopover");
+            env.showInfoTooltip(mockBtn);
+            assert.strictEqual(pop.textContent, "Line one line two description");
+            assert.ok(pop.classList.contains("visible"));
+            assert.strictEqual(pop.getAttribute("aria-hidden"), "false");
+            assert.strictEqual(pop.getAttribute("data-placement"), "bottom");
+
+            rect = {
+                top: 300,
+                bottom: 320,
+                left: 100,
+                width: 20,
+                height: 20
+            };
+            env.showInfoTooltip(mockBtn);
+            assert.strictEqual(pop.getAttribute("data-placement"), "top");
+
+            env.openConfigModal();
+            env.closeConfigModal();
+            assert.ok(!pop.classList.contains("visible"));
+            assert.strictEqual(pop.getAttribute("aria-hidden"), "true");
         }
     );
 
@@ -5189,6 +5424,48 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
         }
     );
 
+    // 11b. Header Icon Removal & Uppercase Tickers in Donut Breakdown
+    runTest(
+        "header omits brand-icon and donut breakdown uppercases tickers",
+        () => {
+            const fs = require("fs");
+            const path = require("path");
+            const rootDir = path.resolve(__dirname, "..");
+            const headerHtml = fs.readFileSync(
+                path.join(rootDir, "src", "markup", "header.html"),
+                "utf8"
+            );
+            const builtHtml = fs.readFileSync(
+                path.join(rootDir, "index.html"),
+                "utf8"
+            );
+
+            assert.ok(!headerHtml.includes('class="brand-icon"'));
+            assert.ok(!builtHtml.includes('class="brand-icon"'));
+
+            env.setHoldings([
+                { t: "vas", v: "500", w: "50" },
+                { t: "vgs", v: "500", w: "50" },
+                { t: "", v: "100", w: "0" }
+            ]);
+            env.renderDonutCharts();
+
+            const legendEl = env.getEl("donutLegend");
+            assert.strictEqual(legendEl.children.length, 3);
+            assert.ok(legendEl.children[0].innerHTML.includes(">VAS<"));
+            assert.ok(legendEl.children[1].innerHTML.includes(">VGS<"));
+            assert.ok(legendEl.children[2].innerHTML.includes(">Asset 3<"));
+            assert.ok(!legendEl.children[0].innerHTML.includes(">vas<"));
+            assert.ok(!legendEl.children[1].innerHTML.includes(">vgs<"));
+
+            const tipEl = env.getEl("donutTooltipInfo");
+            env.updateDonutTooltip(0);
+            assert.ok(tipEl.innerHTML.includes(">VAS<"));
+            env.updateDonutTooltip(2);
+            assert.ok(tipEl.innerHTML.includes(">Asset 3<"));
+        }
+    );
+
     // 12. End-to-End Rebalance Execution Updates Visualizer
     runTest(
         "calculateRebalance updates donut metrics and After allocation chart",
@@ -5210,6 +5487,54 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
                 afterSvg.children && afterSvg.children.length > 0,
                 "After SVG must render slices"
             );
+        }
+    );
+
+    // 13. Option A: After Trades Labels, Needed Pill & Tooltip After %
+    runTest(
+        "visualizer displays After Trades, needed pill, and tooltip After %",
+        () => {
+            env.onSettingCurrencyChange("$");
+            env.onSettingRoundingToggle(false);
+            env.resetPage();
+            const badgeEl = env.getEl("donutAfterBadge");
+            const subEl = env.getEl("donutAfterSub");
+            const statusEl = env.getEl("visualizerStatus");
+            assert.strictEqual(badgeEl.innerText, "Target Preview");
+            assert.strictEqual(subEl.innerText, "Projected");
+            assert.strictEqual(
+                statusEl.innerText,
+                "Current vs Target Preview"
+            );
+
+            env.setInputs({ deposit: "1000", minBuy: "0", complete: false });
+            env.setHoldings([
+                { t: "VOO", v: "8000", w: "50" },
+                { t: "BND", v: "2000", w: "50" }
+            ]);
+            env.calculateRebalance();
+
+            assert.strictEqual(badgeEl.innerText, "Projected");
+            assert.strictEqual(subEl.innerText, "New Total");
+            assert.strictEqual(
+                env.getEl("donutAfterVal").innerText,
+                "$11.0k"
+            );
+            assert.ok(statusEl.classList.contains("needed"));
+            assert.strictEqual(
+                statusEl.innerText,
+                "+$5,000.00 more to reach target"
+            );
+
+            env.updateDonutTooltip(1);
+            const tipHtml = env.getEl("donutTooltipInfo").innerHTML;
+            assert.ok(tipHtml.includes("After: 27.3%"));
+            assert.ok(tipHtml.includes("(Target: 50.0%)"));
+
+            env.setInputs({ deposit: "0", minBuy: "0", complete: true });
+            env.calculateRebalance();
+            assert.ok(statusEl.classList.contains("balanced"));
+            assert.strictEqual(statusEl.innerText, "Target Reached ✓");
         }
     );
 }
@@ -5675,6 +6000,187 @@ console.log(
             assert.ok(
                 compCss.includes("filter: brightness(1.15);"),
                 "Duplicate buttons must brighten without turning red"
+            );
+        }
+    );
+}
+
+// =========================================================================
+// PART 18: DEPOSIT/WITHDRAW CAPITAL TOGGLE & NON-NEGATIVE INPUT
+// =========================================================================
+console.log(
+    "--- PART 18: Deposit/Withdraw Capital Toggle & Non-Negative Input ---"
+);
+
+{
+    const env = createTestEnv();
+
+    // 1. Default capitalMode & mutual exclusivity
+    runTest(
+        "capitalMode defaults to deposit and toggles mutually exclusively",
+        () => {
+            env.resetPage();
+            const depBtn = env.getEl("btnModeDeposit");
+            const witBtn = env.getEl("btnModeWithdraw");
+            assert.strictEqual(env.getCapitalMode(), "deposit");
+            assert.strictEqual(env.isWithdrawMode(), false);
+            assert.strictEqual(depBtn.classList.contains("active"), true);
+            assert.strictEqual(witBtn.classList.contains("active"), false);
+            assert.strictEqual(depBtn.getAttribute("aria-pressed"), "true");
+            assert.strictEqual(witBtn.getAttribute("aria-pressed"), "false");
+
+            env.setCapitalMode("withdraw");
+            assert.strictEqual(env.getCapitalMode(), "withdraw");
+            assert.strictEqual(env.isWithdrawMode(), true);
+            assert.strictEqual(depBtn.classList.contains("active"), false);
+            assert.strictEqual(witBtn.classList.contains("active"), true);
+            assert.strictEqual(depBtn.getAttribute("aria-pressed"), "false");
+            assert.strictEqual(witBtn.getAttribute("aria-pressed"), "true");
+
+            env.setCapitalMode("deposit");
+            assert.strictEqual(env.getCapitalMode(), "deposit");
+            assert.strictEqual(depBtn.classList.contains("active"), true);
+            assert.strictEqual(witBtn.classList.contains("active"), false);
+        }
+    );
+
+    // 2. onDepositInput strips minus signs and blocks negative numbers
+    runTest(
+        "onDepositInput strips minus signs and enforces non-negative input",
+        () => {
+            const depEl = env.getEl("deposit");
+            depEl.value = "-500";
+            env.onDepositInput();
+            assert.strictEqual(depEl.value, "500");
+
+            depEl.value = "-0.25";
+            env.onDepositInput();
+            assert.strictEqual(depEl.value, "0.25");
+
+            depEl.value = "-";
+            env.onDepositInput();
+            assert.strictEqual(depEl.value, "");
+        }
+    );
+
+    // 3. End-to-end withdrawal calculation & Target Preview donut
+    runTest(
+        "withdraw mode drives withdrawal math and Target Preview donut",
+        () => {
+            env.onSettingCurrencyChange("$");
+            env.onSettingRoundingToggle(false);
+            env.resetPage();
+            env.setHoldings([
+                { t: "VOO", v: "500", w: "50" },
+                { t: "BND", v: "500", w: "50" }
+            ]);
+            env.setInputs({
+                deposit: "100",
+                minBuy: "0",
+                complete: false,
+                mode: "withdraw"
+            });
+            env.renderDonutCharts();
+            assert.strictEqual(
+                env.getEl("donutAfterVal").innerText,
+                "$900.00",
+                "Target Preview must subtract withdrawal before calculate"
+            );
+
+            env.calculateRebalance();
+            assert.strictEqual(
+                env.getEl("statDepositLabel").innerText,
+                "Withdrawal"
+            );
+            assert.strictEqual(
+                env.getEl("statNewTotal").innerText,
+                "$900.00"
+            );
+            assert.strictEqual(
+                env.getEl("donutAfterVal").innerText,
+                "$900.00"
+            );
+        }
+    );
+
+    // 4. Persistence & legacy negative-deposit state migration
+    runTest(
+        "state persists capitalMode and migrates legacy negative deposit",
+        () => {
+            env.setInputs({
+                deposit: "250",
+                minBuy: "0",
+                complete: false,
+                mode: "withdraw"
+            });
+            const saved = env.getCurrentPortfolioState();
+            assert.strictEqual(saved.capitalMode, "withdraw");
+            assert.strictEqual(saved.deposit, "250");
+
+            env.setCapitalMode("deposit");
+            env.loadPortfolioFromState({
+                deposit: "-500",
+                holdings: [{ t: "VOO", v: "1000", w: "100" }]
+            });
+            assert.strictEqual(env.getCapitalMode(), "withdraw");
+            assert.strictEqual(env.getEl("deposit").value, "500");
+        }
+    );
+
+    // 5. resetPage and handleResetToExample restore deposit mode
+    runTest(
+        "resetPage and handleResetToExample restore default deposit mode",
+        () => {
+            env.setCapitalMode("withdraw");
+            env.resetPage();
+            assert.strictEqual(env.getCapitalMode(), "deposit");
+
+            env.setCapitalMode("withdraw");
+            env.handleResetToExample();
+            assert.strictEqual(env.getCapitalMode(), "deposit");
+        }
+    );
+
+    // 6. Markup & CSS verification for header, toggle buttons, and input
+    runTest(
+        "workspace markup and layout CSS implement section title and buttons",
+        () => {
+            const read = (rel) =>
+                fs.readFileSync(
+                    path.resolve(__dirname, "..", rel),
+                    "utf8"
+                ).replace(/\r\n/g, "\n");
+            const workHtml = read("src/markup/workspace.html");
+            const layoutCss = read("src/styles/03_layout.css");
+
+            const titlePos = workHtml.indexOf("Deposit/Withdraw Capital");
+            const wellPos = workHtml.indexOf('class="deposit-well"');
+            assert.ok(titlePos !== -1 && wellPos !== -1);
+            assert.ok(
+                titlePos < wellPos,
+                "Deposit/Withdraw Capital header must sit above .deposit-well"
+            );
+            assert.ok(
+                workHtml.includes('class="section-title"') &&
+                !workHtml.includes("enter\n                                negative value for withdrawal"),
+                "Header must use .section-title and drop negative-value hint"
+            );
+            assert.ok(workHtml.includes('id="btnModeDeposit"'));
+            assert.ok(workHtml.includes('id="btnModeWithdraw"'));
+            assert.ok(workHtml.includes('min="0"'));
+            assert.ok(
+                workHtml.includes('onkeydown="preventNegativeInput(event)"')
+            );
+            assert.ok(layoutCss.includes(".capital-mode-group"));
+            assert.ok(
+                layoutCss.includes(".capital-mode-btn") &&
+                layoutCss.includes("border: 1px solid var(--accent);") &&
+                layoutCss.includes("color: var(--accent);")
+            );
+            assert.ok(
+                layoutCss.includes(".capital-mode-btn.active") &&
+                layoutCss.includes("background: var(--accent);") &&
+                layoutCss.includes("color: var(--accent-on-text);")
             );
         }
     );

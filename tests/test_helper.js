@@ -13,11 +13,13 @@ if (fs.existsSync(configPath)) {
     } catch (e) {}
 }
 
-const scriptMatch = htmlContent.match(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/i);
-if (!scriptMatch) {
+const scriptMatches = Array.from(
+    htmlContent.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)
+);
+if (scriptMatches.length === 0) {
     throw new Error("Could not find inline <script> tag in index.html");
 }
-const scriptCode = scriptMatch[1];
+const scriptCode = scriptMatches[scriptMatches.length - 1][1];
 
 function createTestEnv() {
     const elements = {};
@@ -183,7 +185,7 @@ function createTestEnv() {
                 return [getOrCreateElement(sel.replace(/^[.#]/, ''))];
             },
             documentElement: {
-                _attrs: { "data-theme": "dark" },
+                _attrs: { "data-theme": "light" },
                 setAttribute(attr, val) { this._attrs[attr] = val; },
                 getAttribute(attr) { return this._attrs[attr] || null; }
             },
@@ -280,6 +282,7 @@ function createTestEnv() {
         setCurrentAccount: (val) => { vm.runInContext(`currentAccount = ${val ? JSON.stringify(val) : 'null'};`, sandbox); },
         getCurrentPortfolioState: sandbox.getCurrentPortfolioState,
         loadPortfolioFromState: sandbox.loadPortfolioFromState,
+        deserializePortfolioState: sandbox.deserializePortfolioState,
         RebalanceCrypto: vm.runInContext('RebalanceCrypto', sandbox),
         RebalanceSync: vm.runInContext('RebalanceSync', sandbox),
         handleGenerateRecoveryKey: sandbox.handleGenerateRecoveryKey,
@@ -293,10 +296,17 @@ function createTestEnv() {
         handleExecuteCleanSlate: sandbox.handleExecuteCleanSlate,
         getStoredAccounts: sandbox.getStoredAccounts,
         setStoredAccounts: sandbox.setStoredAccounts,
+        openConfigModal: sandbox.openConfigModal,
+        closeConfigModal: sandbox.closeConfigModal,
+        handleConfigBackdropClick: sandbox.handleConfigBackdropClick,
+        updateConfigIndicator: sandbox.updateConfigIndicator,
+        showInfoTooltip: sandbox.showInfoTooltip,
+        hideInfoTooltip: sandbox.hideInfoTooltip,
         openSettingsModal: sandbox.openSettingsModal,
         closeSettingsModal: sandbox.closeSettingsModal,
         switchSettingsTab: sandbox.switchSettingsTab,
         handleSettingsBackdropClick: sandbox.handleSettingsBackdropClick,
+        initTheme: sandbox.initTheme,
         onSettingThemeToggle: sandbox.onSettingThemeToggle,
         onSettingCurrencyChange: sandbox.onSettingCurrencyChange,
         onSettingRoundingToggle: sandbox.onSettingRoundingToggle,
@@ -357,7 +367,15 @@ function createTestEnv() {
         getHoldings() {
             return vm.runInContext(`holdingsData;`, sandbox);
         },
-        setInputs({ deposit = "", minBuy = "", complete = false }) {
+        setInputs({ deposit = "", minBuy = "", complete = false, mode = "deposit" }) {
+            const nextMode = mode === "withdraw" ? "withdraw" : "deposit";
+            vm.runInContext(
+                `if (typeof capitalMode !== "undefined") capitalMode = ${JSON.stringify(nextMode)};`,
+                sandbox
+            );
+            if (typeof sandbox.updateCapitalModeUI === "function") {
+                sandbox.updateCapitalModeUI();
+            }
             getOrCreateElement("deposit").value = String(deposit);
             getOrCreateElement("minBuy").value = String(minBuy);
             getOrCreateElement("completeRebalance").checked = Boolean(complete);
@@ -375,6 +393,13 @@ function createTestEnv() {
         checkLowestSharePriceCondition:
             sandbox.checkLowestSharePriceCondition,
         preventNegativeInput: sandbox.preventNegativeInput,
+        getCapitalMode: sandbox.getCapitalMode,
+        isWithdrawMode: sandbox.isWithdrawMode,
+        setCapitalMode: sandbox.setCapitalMode,
+        updateCapitalModeUI: sandbox.updateCapitalModeUI,
+        sanitizeDepositInput: sandbox.sanitizeDepositInput,
+        getSignedCapitalAmount: sandbox.getSignedCapitalAmount,
+        onDepositInput: sandbox.onDepositInput,
         onMinBuyInput: sandbox.onMinBuyInput,
         getCalcButtonState() {
             const btn = getOrCreateElement("btnCalc");

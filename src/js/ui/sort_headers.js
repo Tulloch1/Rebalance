@@ -62,6 +62,9 @@ function onSettingRoundingToggle(isWhole) {
             isWhole ? "whole" : "cents",
         );
     } catch (e) {}
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
     const resultsSection = document.getElementById("resultsSection");
     if (
         resultsSection &&
@@ -102,6 +105,9 @@ function onSettingFractionalSharesToggle(isEnabled) {
         );
     } catch (e) {}
     clearError();
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
     const resultsSection = document.getElementById("resultsSection");
     if (
         resultsSection &&
@@ -405,6 +411,9 @@ function onSettingInputModeToggle(isShares) {
 
     saveFormData();
     clearError();
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
 }
 
 function renderTableHeaders() {

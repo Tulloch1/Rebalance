@@ -6,6 +6,7 @@
            ================================================================= */
 
         :root[data-theme="dark"] {
+            color-scheme: dark;
             --bg-base: #0F1115;
             --surface-card: #181B20;
             --surface-elevated: #1F232B;
@@ -43,6 +44,7 @@
         }
 
         :root[data-theme="light"] {
+            color-scheme: light;
             --bg-base: #F8F9FA;
             --surface-card: #FFFFFF;
             --surface-elevated: #F1F3F5;

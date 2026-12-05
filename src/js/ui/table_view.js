@@ -380,6 +380,68 @@ function preventNegativeInput(e) {
     }
 }
 
+function getCapitalMode() {
+    return typeof capitalMode !== "undefined" && capitalMode === "withdraw"
+        ? "withdraw"
+        : "deposit";
+}
+
+function isWithdrawMode() {
+    return getCapitalMode() === "withdraw";
+}
+
+function updateCapitalModeUI() {
+    const isWithdraw = isWithdrawMode();
+    const depBtn = document.getElementById("btnModeDeposit");
+    const witBtn = document.getElementById("btnModeWithdraw");
+    if (depBtn) {
+        if (depBtn.classList) depBtn.classList.toggle("active", !isWithdraw);
+        if (typeof depBtn.setAttribute === "function") {
+            depBtn.setAttribute("aria-pressed", isWithdraw ? "false" : "true");
+        }
+    }
+    if (witBtn) {
+        if (witBtn.classList) witBtn.classList.toggle("active", isWithdraw);
+        if (typeof witBtn.setAttribute === "function") {
+            witBtn.setAttribute("aria-pressed", isWithdraw ? "true" : "false");
+        }
+    }
+}
+
+function sanitizeDepositInput() {
+    const depEl = document.getElementById("deposit");
+    if (depEl && typeof depEl.value === "string") {
+        if (depEl.value.includes("-")) {
+            depEl.value = depEl.value.replace(/-/g, "");
+        }
+        const val = parseFloat(depEl.value);
+        if (!isNaN(val) && val < 0) {
+            depEl.value = String(Math.abs(val));
+        }
+    }
+}
+
+function getSignedCapitalAmount(rawVal) {
+    if (isNaN(rawVal) || rawVal === 0) return 0;
+    const mag = Math.abs(rawVal);
+    return isWithdrawMode() ? -mag : mag;
+}
+
+function setCapitalMode(mode) {
+    const next = mode === "withdraw" ? "withdraw" : "deposit";
+    if (getCapitalMode() === next) {
+        updateCapitalModeUI();
+        return;
+    }
+    capitalMode = next;
+    updateCapitalModeUI();
+    clearError();
+    setCalcButtonUpToDate(false);
+    saveFormData();
+    scheduleReactiveCalculation();
+    renderDonutCharts();
+}
+
 function onMinBuyInput() {
     const minBuyEl = document.getElementById("minBuy");
     if (minBuyEl && typeof minBuyEl.value === "string") {
@@ -400,11 +462,12 @@ function updateMinBuyState() {
     const isComplete = document.getElementById("completeRebalance")
         ? document.getElementById("completeRebalance").checked
         : false;
+    sanitizeDepositInput();
     const depositInput = document.getElementById("deposit")
         ? document.getElementById("deposit").value.trim()
         : "";
     const depositVal = parseFloat(depositInput);
-    const isWithdrawal = !isNaN(depositVal) && depositVal < 0;
+    const isWithdrawal = isWithdrawMode();
 
     const minBuyWell = document.getElementById("minBuyWell");
     const minBuyEl = document.getElementById("minBuy");
@@ -456,7 +519,7 @@ function updateMinBuyState() {
     // Calculate Allocation button validation:
     const absDeposit = !isNaN(depositVal) ? Math.abs(depositVal) : NaN;
     const isDepositEmptyOrZero =
-        !isComplete && (isNaN(depositVal) || depositVal === 0);
+        !isComplete && (isNaN(depositVal) || depositVal <= 0);
     const isDepositLessThanMinBuy =
         !isComplete &&
         !isNaN(minBuyVal) &&
@@ -494,6 +557,9 @@ function updateMinBuyState() {
             if (calcNotice) calcNotice.style.display = "none";
         }
     }
+    if (typeof updateConfigIndicator === "function") {
+        updateConfigIndicator();
+    }
 }
 
 function onToggleCompleteRebalance() {
@@ -505,6 +571,7 @@ function onToggleCompleteRebalance() {
 }
 
 function onDepositInput() {
+    sanitizeDepositInput();
     clearError();
     setCalcButtonUpToDate(false);
     scheduleReactiveCalculation();
@@ -543,11 +610,15 @@ function loadFormData() {
         try {
             deserializePortfolioState(JSON.parse(saved));
         } catch (e) {
+            capitalMode = "deposit";
+            updateCapitalModeUI();
             initDefaultHoldings();
             onToggleCompleteRebalance();
             renderRows();
         }
     } else {
+        capitalMode = "deposit";
+        updateCapitalModeUI();
         initDefaultHoldings();
         onToggleCompleteRebalance();
         renderRows();
@@ -562,6 +633,8 @@ function initDefaultHoldings() {
 function resetPage() {
     currentSortField = "none";
     currentSortDirection = "desc";
+    capitalMode = "deposit";
+    updateCapitalModeUI();
     document.getElementById("deposit").value = "";
     document.getElementById("minBuy").value = "0";
     if (document.getElementById("completeRebalance")) {

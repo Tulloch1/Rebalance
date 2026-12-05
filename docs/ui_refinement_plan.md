@@ -3,7 +3,7 @@
 **Target Milestone:** Institutional FinTech UI Polish (9.5/10 Quality Grade)  
 **Branch:** `main` (mirrored from `dev`)  
 **Parity Target:** `c:\Users\willi\Desktop\Rebalancing\index.html` (100% 0-diff)  
-**Testing Target:** 232 Master Tests + 3,000 Fuzz Invariants + 27 Worker Tests (100% passing)  
+**Testing Target:** 275 Master Tests + 3,000 Fuzz Invariants + 28 Worker Tests (100% passing)  
 
 ---
 
@@ -25,7 +25,7 @@ flowchart TD
     end
 
     subgraph Phase3["Phase 3: Verification & Parity"]
-        C1["Run node tests/run_all.js (All 259 tests green)"]
+        C1["Run node tests/run_all.js (All 303 tests green)"]
         C2["Enforce Strict 80-Character Rule across all lines"]
         C3["Mirror to root index.html & verify fc.exe /b parity"]
     end
@@ -224,7 +224,7 @@ Following user feedback and reference analysis of the **Betashares Direct** inte
 * **Full Invariant Preservation:**
   * Retained `#sortPillContainer`, `#sortFieldSelect`, and `#sortDirBtn` in the
     DOM, synchronized 100% bidirectionally with column header clicks.
-  * 248 master tests, 3,000 fuzz simulations, and 27 backend tests passing.
+  * 275 master tests, 3,000 fuzz simulations, and 28 backend tests passing.
 
 
 

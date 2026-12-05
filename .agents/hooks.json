@@ -1,0 +1,25 @@
+{
+  "post-edit-build": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/post_edit_build.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "stop-quality-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop_quality_gate.js",
+        "timeout": 15
+      }
+    ]
+  }
+}

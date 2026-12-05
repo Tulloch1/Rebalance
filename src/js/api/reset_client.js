@@ -804,6 +804,10 @@ async function handleExecuteCleanSlate() {
 
         // Reset current portfolio to default empty/clean slate
         initDefaultHoldings();
+        capitalMode = "deposit";
+        if (typeof updateCapitalModeUI === "function") {
+            updateCapitalModeUI();
+        }
         const depositEl = document.getElementById("deposit");
         if (depositEl) depositEl.value = "";
         const minBuyEl = document.getElementById("minBuy");
@@ -812,6 +816,9 @@ async function handleExecuteCleanSlate() {
         if (completeEl) completeEl.checked = false;
         renderRows();
         saveFormData();
+        if (typeof updateConfigIndicator === "function") {
+            updateConfigIndicator();
+        }
 
         // Sign in user with new master key
         currentAccount = {
