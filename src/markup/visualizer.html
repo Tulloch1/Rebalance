@@ -20,7 +20,7 @@
                         <svg
                             id="donutBeforeSvg"
                             class="donut-svg"
-                            viewBox="0 0 160 160"
+                            viewBox="0 0 144 144"
                             aria-label="Current Portfolio Allocation Chart"
                         ></svg>
                         <div class="donut-center-metric">
@@ -59,7 +59,7 @@
                         <svg
                             id="donutAfterSvg"
                             class="donut-svg"
-                            viewBox="0 0 160 160"
+                            viewBox="0 0 144 144"
                             aria-label="Projected Portfolio Allocation Chart"
                         ></svg>
                         <div class="donut-center-metric">
@@ -74,12 +74,63 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Target Directional Flow Indicator -->
+                <div
+                    class="donut-flow-indicator"
+                    id="donutTargetArrow"
+                    style="display: none;"
+                    aria-hidden="true">
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+
+                <!-- Target Allocation Donut -->
+                <div
+                    class="donut-card"
+                    id="donutTargetCard"
+                    style="display: none;">
+                    <span
+                        class="donut-title-badge"
+                        id="donutTargetBadge"
+                    >Target</span>
+                    <div class="donut-stage">
+                        <svg
+                            id="donutTargetSvg"
+                            class="donut-svg"
+                            viewBox="0 0 144 144"
+                            aria-label="Target Portfolio Allocation Chart"
+                        ></svg>
+                        <div class="donut-center-metric">
+                            <span
+                                class="donut-center-sub"
+                                id="donutTargetSub"
+                            >Balanced</span>
+                            <span
+                                class="donut-center-val"
+                                id="donutTargetVal"
+                            >$0.00</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Tabular Interactive Tooltip Banner -->
-            <div id="donutTooltip" class="donut-tooltip-banner">
-                <div class="donut-tooltip-info" id="donutTooltipInfo">
-                    <span>Hover or tap a slice to inspect drift</span>
+            <div class="donut-tooltip-slot">
+                <div id="donutTooltip" class="donut-tooltip-banner">
+                    <div class="donut-tooltip-info" id="donutTooltipInfo">
+                        <span>Hover or tap a slice to inspect drift</span>
+                    </div>
                 </div>
             </div>
 

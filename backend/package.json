@@ -17,5 +17,8 @@
     "rebalance"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
 }

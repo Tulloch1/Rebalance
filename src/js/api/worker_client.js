@@ -35,8 +35,123 @@ function getInitialApiBaseUrl() {
     return prodUrl;
 }
 
+const CORE_QUOTES_STORAGE_KEY = "rebalance_core_quotes";
+const CORE_QUOTES_TTL_MS = 15 * 60 * 1000;
+
+function isLiveQuotesEnabled() {
+    const cfg = getAppConfig();
+    return Boolean(
+        cfg && cfg.features && cfg.features.enableLiveQuotes === true,
+    );
+}
+
 const RebalanceSync = {
     apiBaseUrl: getInitialApiBaseUrl(),
+    _coreQuotesCache: null,
+    _coreQuotesInflight: null,
+
+    clearCoreQuotesCache() {
+        this._coreQuotesCache = null;
+        this._coreQuotesInflight = null;
+        try {
+            if (typeof localStorage !== "undefined") {
+                localStorage.removeItem(CORE_QUOTES_STORAGE_KEY);
+            }
+        } catch (e) {}
+    },
+
+    async fetchCoreQuotes(forceRefresh = false) {
+        if (!isLiveQuotesEnabled() || !this.apiBaseUrl) {
+            return null;
+        }
+        const now = Date.now();
+        if (!forceRefresh) {
+            const mem = this._coreQuotesCache;
+            if (
+                mem &&
+                mem.data &&
+                now - Number(mem.fetchedAt || 0) < CORE_QUOTES_TTL_MS
+            ) {
+                return mem.data;
+            }
+            try {
+                if (typeof localStorage !== "undefined") {
+                    const raw = localStorage.getItem(CORE_QUOTES_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (
+                            parsed &&
+                            parsed.data &&
+                            parsed.data.quotes &&
+                            typeof parsed.data.quotes === "object" &&
+                            now - Number(parsed.fetchedAt || 0) <
+                                CORE_QUOTES_TTL_MS
+                        ) {
+                            this._coreQuotesCache = {
+                                fetchedAt: Number(parsed.fetchedAt),
+                                data: parsed.data,
+                            };
+                            return parsed.data;
+                        }
+                    }
+                }
+            } catch (e) {}
+            if (this._coreQuotesInflight) {
+                return await this._coreQuotesInflight;
+            }
+        }
+
+        const baseUrl = this.apiBaseUrl.replace(/\/+$/, "");
+        const reqPromise = (async () => {
+            try {
+                const res = await fetch(`${baseUrl}/api/quotes/core`, {
+                    method: "GET",
+                });
+                if (!res || !res.ok) {
+                    console.warn(
+                        "Core quotes fetch failed:",
+                        res ? res.status : "no_response",
+                    );
+                    return null;
+                }
+                const data = await res.json();
+                if (
+                    !data ||
+                    typeof data !== "object" ||
+                    !data.quotes ||
+                    typeof data.quotes !== "object"
+                ) {
+                    return null;
+                }
+                const entry = { fetchedAt: Date.now(), data };
+                this._coreQuotesCache = entry;
+                try {
+                    if (typeof localStorage !== "undefined") {
+                        localStorage.setItem(
+                            CORE_QUOTES_STORAGE_KEY,
+                            JSON.stringify(entry),
+                        );
+                    }
+                } catch (e) {}
+                return data;
+            } catch (err) {
+                console.warn(
+                    "Core quotes unreachable, using manual entry:",
+                    err,
+                );
+                return null;
+            }
+        })();
+
+        this._coreQuotesInflight = reqPromise;
+        try {
+            return await reqPromise;
+        } finally {
+            if (this._coreQuotesInflight === reqPromise) {
+                this._coreQuotesInflight = null;
+            }
+        }
+    },
 
     setApiBaseUrl(url) {
         const clean = (url || "").trim().replace(/\/+$/, "");
@@ -375,6 +490,79 @@ const RebalanceSync = {
     },
 };
 
+function lookupCoreQuote(ticker, quotesBundle, defaultMarket) {
+    const quotes =
+        quotesBundle &&
+        quotesBundle.quotes &&
+        typeof quotesBundle.quotes === "object"
+            ? quotesBundle.quotes
+            : quotesBundle;
+    if (
+        !ticker ||
+        typeof ticker !== "string" ||
+        !quotes ||
+        typeof quotes !== "object"
+    ) {
+        return null;
+    }
+
+    let norm = ticker.trim().toUpperCase();
+    if (!norm) return null;
+
+    if (norm.startsWith("ASX:")) {
+        norm = norm.slice(4).trim();
+        if (norm && !norm.includes(".")) {
+            norm = `${norm}.AX`;
+        }
+    } else {
+        const prefixMatch = norm.match(
+            /^(?:NYSEARCA|NYSE|NASDAQ|AMEX|BATS):(.+)$/,
+        );
+        if (prefixMatch && prefixMatch[1]) {
+            norm = prefixMatch[1].trim();
+        }
+    }
+    if (!norm) return null;
+
+    const toMatch = (symbol, entry) => {
+        if (!entry || typeof entry !== "object") return null;
+        const p = Number(entry.p);
+        if (!Number.isFinite(p) || p <= 0) return null;
+        return {
+            symbol,
+            price: p,
+            currency: entry.c || "",
+            exchange: entry.ex || "",
+            stale: Boolean(entry.stale),
+        };
+    };
+
+    if (norm.includes(".")) {
+        return toMatch(norm, quotes[norm]);
+    }
+
+    const mkt = String(
+        defaultMarket ||
+            (typeof getDefaultMarket === "function"
+                ? getDefaultMarket()
+                : "US") ||
+            "US",
+    )
+        .trim()
+        .toUpperCase();
+
+    if (mkt === "ASX") {
+        return (
+            toMatch(`${norm}.AX`, quotes[`${norm}.AX`]) ||
+            toMatch(norm, quotes[norm])
+        );
+    }
+    return (
+        toMatch(norm, quotes[norm]) ||
+        toMatch(`${norm}.AX`, quotes[`${norm}.AX`])
+    );
+}
+
 function serializePortfolioState() {
     const depositEl = document.getElementById("deposit");
     const minBuyEl = document.getElementById("minBuy");
@@ -576,9 +764,17 @@ async function handleSignUpSubmit(event) {
             false,
         );
 
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 400);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("signup", null);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 400);
+        }
     } catch (err) {
         showFeedback(
             "signUpFeedback",
@@ -613,18 +809,17 @@ async function handleSignInSubmit(event) {
         return;
     }
 
-    const account = await RebalanceSync.getAccount(email);
-    if (!account) {
-        showFeedback(
-            "signInFeedback",
-            "No account found with this email. Please create an account.",
-            true,
-        );
-        return;
-    }
-
     try {
         const keys = await RebalanceCrypto.deriveKeys(email, password);
+        const account = await RebalanceSync.getAccount(email, keys.authHash);
+        if (!account) {
+            showFeedback(
+                "signInFeedback",
+                "No account found with this email. Please create an account.",
+                true,
+            );
+            return;
+        }
         if (keys.authHash !== account.authHash) {
             showFeedback(
                 "signInFeedback",
@@ -670,13 +865,14 @@ async function handleSignInSubmit(event) {
         const rememberMeSignIn = remSignInEl ? remSignInEl.checked : true;
         saveSession(email, keys.rawKeyHex, keys.authHash, rememberMeSignIn);
 
+        let decryptedVault = null;
         if (account.vault) {
             try {
-                const decrypted = await RebalanceCrypto.decryptPortfolio(
+                decryptedVault = await RebalanceCrypto.decryptPortfolio(
                     account.vault,
                     keys.encryptionKey,
                 );
-                loadPortfolioFromState(decrypted);
+                loadPortfolioFromState(decryptedVault);
             } catch (decErr) {
                 console.error("Failed to decrypt stored vault:", decErr);
             }
@@ -688,9 +884,17 @@ async function handleSignInSubmit(event) {
             signInForm.reset();
         showFeedback("signInFeedback", "Signed in successfully!", false);
 
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 400);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("signin", decryptedVault);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 400);
+        }
     } catch (err) {
         showFeedback(
             "signInFeedback",

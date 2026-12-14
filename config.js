@@ -23,10 +23,10 @@
         brand: {
             appName: "Rebalance",
             version: "v1.2.2",
-            supportEmail: "rebalancecalculator@gmail.com",
-            feedbackEmail: "rebalancecalculator@gmail.com",
+            supportEmail: "support@rebalancefolio.com",
+            feedbackEmail: "support@rebalancefolio.com",
             companyName: "Rebalance",
-            websiteUrl: "https://rebalance-calculator.pages.dev/",
+            websiteUrl: "https://rebalancefolio.com/",
             disclaimerTitle: "Disclaimers",
             disclaimerText:
                 "Rebalance is a portfolio calculation tool for " +
@@ -68,7 +68,8 @@
             enableCloudSync: true,
             enableEmergencyRecovery: true,
             enableCsvBrokerAdapters: true,
-            enableNativePdfParser: true
+            enableNativePdfParser: true,
+            enableLiveQuotes: false
         }
     };
 }));

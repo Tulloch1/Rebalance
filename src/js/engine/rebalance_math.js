@@ -28,6 +28,7 @@ function setCalcButtonUpToDate(isUpToDate) {
 let reactiveCalcTimer = null;
 
 function scheduleReactiveCalculation() {
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
     if (typeof window === "undefined" || window.innerWidth < 900) return;
     if (reactiveCalcTimer) {
         clearTimeout(reactiveCalcTimer);

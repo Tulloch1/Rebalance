@@ -1389,6 +1389,50 @@ function downloadCsvTemplate(event, formatOverride) {
     return { fileName, csvContent };
 }
 
+function buildGenericCsvExampleHtml(formatId) {
+    let columns = null;
+    let tableClass = "";
+    let ariaLabel = "";
+    if (formatId === "generic_shares") {
+        columns = ["Holding", "Quantity", "Share Price", "Weight"];
+        tableClass = "csv-example-table csv-example-shares";
+        ariaLabel =
+            "Blank example spreadsheet for Generic Share Price " +
+            "and Quantity Table";
+    } else if (formatId === "generic_value") {
+        columns = ["Holding", "Value", "Weight"];
+        tableClass = "csv-example-table csv-example-value";
+        ariaLabel =
+            "Blank example spreadsheet for Generic Value per " +
+            "Holding Table";
+    } else {
+        return "";
+    }
+
+    const headCols = columns
+        .map((col) => `<th scope="col">${col}</th>`)
+        .join("");
+    const emptyCells = columns.map(() => "<td></td>").join("");
+    const bodyRows = [1, 2, 3]
+        .map(
+            (num) =>
+                `<tr><th scope="row" class="csv-example-row-num">` +
+                `${num}</th>${emptyCells}</tr>`,
+        )
+        .join("");
+
+    return (
+        `<table class="${tableClass}" aria-label="${ariaLabel}">` +
+        `<thead><tr>` +
+        `<th scope="col" class="csv-example-corner" ` +
+        `aria-label="Row number"></th>` +
+        `${headCols}` +
+        `</tr></thead>` +
+        `<tbody>${bodyRows}</tbody>` +
+        `</table>`
+    );
+}
+
 function updateCsvGuide(formatId) {
     const guideEl = document.getElementById("csvGuideContent");
     if (!guideEl) return;
@@ -1426,6 +1470,14 @@ function updateCsvGuide(formatId) {
             );
         }
     }
+    const exampleBox = document.getElementById("csvFormatExampleBox");
+    const exampleWrap = document.getElementById("csvFormatExampleWrap");
+    if (exampleBox && exampleWrap) {
+        exampleBox.style.display = isGeneric ? "block" : "none";
+        exampleWrap.innerHTML = isGeneric
+            ? buildGenericCsvExampleHtml(formatId)
+            : "";
+    }
 }
 
 function openCsvModal() {
@@ -1439,6 +1491,13 @@ function openCsvModal() {
 }
 
 function closeCsvModal() {
+    if (
+        typeof isOnboardingUploadActive === "function" &&
+        isOnboardingUploadActive()
+    ) {
+        closeOnboardingUploadView();
+        return;
+    }
     ModalManager.close("csvModalOverlay", () => {
         resetCsvDropState();
         hideCsvError();

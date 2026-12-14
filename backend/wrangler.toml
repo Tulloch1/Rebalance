@@ -8,3 +8,14 @@ binding = "DB"
 database_name = "rebalance_db"
 database_id = "7b498f7d-4eb7-4c83-bc25-63c47239826d"
 
+# Core ETF Reference Quotes KV Cache
+# Setup: npx wrangler kv namespace create QUOTES_KV
+# Secrets: SHEETS_PROXY_URL, SHEETS_PROXY_TOKEN (wrangler secret put)
+[[kv_namespaces]]
+binding = "QUOTES_KV"
+id = "6aaef9ee6e534eefb9ad9f96447ed195"
+
+# Cron Trigger: Refresh Core Quotes every 30 minutes
+[triggers]
+crons = ["*/30 * * * *"]
+

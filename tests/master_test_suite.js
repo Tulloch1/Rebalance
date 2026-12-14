@@ -172,6 +172,7 @@ console.log("\n--- PART 2: Holdings Input Validation & Error Phrasing Matrix ---
 
 {
     const env = createTestEnv();
+    env.onSettingInputModeToggle(false);
 
     // 1. Valid holdings row passes
     runTest("0 invalid fields passes without errors", () => {
@@ -362,6 +363,7 @@ console.log("\n--- PART 3: Algorithmic Edge Cases & Reference Tests ---");
 
 {
     const env = createTestEnv();
+    env.onSettingInputModeToggle(false);
 
     // 1. Proportional underweight allocation test (matches dynaReb.c)
     runTest("Dynamic Rebalance Deposit: Standard 3-holding portfolio proportional allocation", () => {
@@ -1482,10 +1484,15 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
         });
 
         runTest("openConfigModal() syncs whole rounding toggle and configBtn active dot", () => {
-            env.onSettingInputModeToggle(false);
+            env.onSettingInputModeToggle(true);
             env.onSettingFractionalSharesToggle(true);
             env.onSettingRoundingToggle(false);
             env.setInputs({ deposit: "100", minBuy: "0", complete: false });
+            assert.ok(!env.getEl("configBtn").classList.contains("has-active"));
+
+            env.onSettingInputModeToggle(false);
+            assert.ok(env.getEl("configBtn").classList.contains("has-active"));
+            env.onSettingInputModeToggle(true);
             assert.ok(!env.getEl("configBtn").classList.contains("has-active"));
 
             env.onSettingRoundingToggle(true);
@@ -1614,6 +1621,7 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
         );
 
         runTest("onSettingCurrencyChange() updates currency symbol across inputs and calculations", () => {
+            env.onSettingInputModeToggle(false);
             env.onSettingCurrencyChange("€");
             assert.strictEqual(env.getCurrencySymbol(), "€");
             env.setInputs({ deposit: '100', minBuy: '0', complete: false });
@@ -1627,6 +1635,7 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             // Reset to $
             env.onSettingCurrencyChange("$");
             assert.strictEqual(env.getCurrencySymbol(), "$");
+            env.onSettingInputModeToggle(true);
         });
 
         runTest("applyWholeDollarRounding() strictly preserves total deposit with zero leaked or extra dollars (Dynamic)", () => {
@@ -1873,9 +1882,9 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
     {
         const env = createTestEnv();
 
-        // 1. Default mode is value mode
-        runTest("isSharesInputMode() defaults to false for new users", () => {
-            assert.strictEqual(env.isSharesInputMode(), false);
+        // 1. Default mode is shares mode
+        runTest("isSharesInputMode() defaults to true for new users", () => {
+            assert.strictEqual(env.isSharesInputMode(), true);
         });
 
         // 2. onSettingInputModeToggle(true) enables shares mode and updates storage
@@ -2024,6 +2033,8 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             env.onSettingInputModeToggle(false);
             env.openConfigModal();
             assert.strictEqual(env.getEl("settingInputModeToggle").checked, false);
+            env.closeConfigModal();
+            env.onSettingInputModeToggle(true);
         });
 
         // 13. saveFormData and loadFormData persist and restore inputMode
@@ -3752,6 +3763,110 @@ console.log("\n--- PART 4: Information Guide Modal & Chrome Tab Navigation ---")
             env.closeCsvModal();
         });
 
+        // 72. updateCsvGuide("generic_shares") renders blank 3-row Share Price & Quantity spreadsheet example
+        runTest("updateCsvGuide('generic_shares') renders blank 3-row Share Price & Quantity example", () => {
+            env.updateCsvGuide("generic_shares");
+            const box = env.getEl("csvFormatExampleBox");
+            const wrap = env.getEl("csvFormatExampleWrap");
+            const html = wrap.innerHTML;
+            assert.strictEqual(box.style.display, "block");
+            assert.ok(html.includes('<th scope="col">Holding</th>'));
+            assert.ok(html.includes('<th scope="col">Quantity</th>'));
+            assert.ok(html.includes('<th scope="col">Share Price</th>'));
+            assert.ok(html.includes('<th scope="col">Weight</th>'));
+            assert.ok(html.includes('<th scope="row" class="csv-example-row-num">1</th>'));
+            assert.ok(html.includes('<th scope="row" class="csv-example-row-num">2</th>'));
+            assert.ok(html.includes('<th scope="row" class="csv-example-row-num">3</th>'));
+            assert.ok(!html.includes('<th scope="row" class="csv-example-row-num">4</th>'));
+            const emptyCells = html.match(/<td><\/td>/g) || [];
+            const allCells = html.match(/<td\b[^>]*>[\s\S]*?<\/td>/g) || [];
+            assert.strictEqual(emptyCells.length, 12);
+            assert.strictEqual(allCells.length, 12);
+        });
+
+        // 73. updateCsvGuide("generic_value") renders blank 3-row Value per Holding spreadsheet example
+        runTest("updateCsvGuide('generic_value') renders blank 3-row Value per Holding example", () => {
+            env.updateCsvGuide("generic_value");
+            const box = env.getEl("csvFormatExampleBox");
+            const wrap = env.getEl("csvFormatExampleWrap");
+            const html = wrap.innerHTML;
+            assert.strictEqual(box.style.display, "block");
+            assert.ok(html.includes('<th scope="col">Holding</th>'));
+            assert.ok(html.includes('<th scope="col">Value</th>'));
+            assert.ok(html.includes('<th scope="col">Weight</th>'));
+            assert.strictEqual(html.includes("Quantity"), false);
+            assert.strictEqual(html.includes("Share Price"), false);
+            assert.ok(html.includes('<th scope="row" class="csv-example-row-num">1</th>'));
+            assert.ok(html.includes('<th scope="row" class="csv-example-row-num">2</th>'));
+            assert.ok(html.includes('<th scope="row" class="csv-example-row-num">3</th>'));
+            assert.ok(!html.includes('<th scope="row" class="csv-example-row-num">4</th>'));
+            const emptyCells = html.match(/<td><\/td>/g) || [];
+            const allCells = html.match(/<td\b[^>]*>[\s\S]*?<\/td>/g) || [];
+            assert.strictEqual(emptyCells.length, 9);
+            assert.strictEqual(allCells.length, 9);
+        });
+
+        // 74. Switching to non-generic broker adapters hides and clears the blank example spreadsheet
+        runTest("updateCsvGuide() hides and clears blank example for non-generic brokers", () => {
+            ["nabtrade", "betashares_direct", "commsec", "pearler", "vanguard"].forEach(id => {
+                env.updateCsvGuide("generic_shares");
+                assert.strictEqual(env.getEl("csvFormatExampleBox").style.display, "block");
+                env.updateCsvGuide(id);
+                assert.strictEqual(env.getEl("csvFormatExampleBox").style.display, "none");
+                assert.strictEqual(env.getEl("csvFormatExampleWrap").innerHTML, "");
+            });
+            env.updateCsvGuide("generic_shares");
+        });
+
+        // 75. openCsvModal, openOnboardingUploadView, and compiled index.html preserve example placement
+        runTest("openCsvModal() and openOnboardingUploadView() show generic example below Guide", () => {
+            const ls = env.sandbox.localStorage;
+            const prevDone = ls.getItem("rebalance_onboarding_done");
+            const prevStep = ls.getItem("rebalance_onboarding_step");
+            const prevState = ls.getItem("rebalancer_state");
+
+            env.openCsvModal();
+            assert.strictEqual(env.getEl("csvFormatExampleBox").style.display, "block");
+            assert.ok(env.getEl("csvFormatExampleWrap").innerHTML.includes("Holding"));
+            env.onCsvFormatChange("generic_value");
+            assert.strictEqual(env.getEl("csvFormatExampleBox").style.display, "block");
+            assert.ok(env.getEl("csvFormatExampleWrap").innerHTML.includes("Value"));
+            env.onCsvFormatChange("generic_shares");
+            env.closeCsvModal();
+
+            env.openOnboardingModal(0);
+            env.handleContinueAsGuest();
+            env.openOnboardingUploadView();
+            assert.strictEqual(env.getEl("csvFormatExampleBox").style.display, "block");
+            assert.ok(env.getEl("csvFormatExampleWrap").innerHTML.includes("Share Price"));
+            env.onCsvFormatChange("generic_value");
+            assert.strictEqual(env.getEl("csvFormatExampleBox").style.display, "block");
+            assert.ok(env.getEl("csvFormatExampleWrap").innerHTML.includes("Value"));
+            env.onCsvFormatChange("generic_shares");
+            env.closeOnboardingUploadView();
+            env.completeOnboarding(false);
+
+            if (prevDone === null) ls.removeItem("rebalance_onboarding_done");
+            else ls.setItem("rebalance_onboarding_done", prevDone);
+            if (prevStep === null) ls.removeItem("rebalance_onboarding_step");
+            else ls.setItem("rebalance_onboarding_step", prevStep);
+            if (prevState === null) ls.removeItem("rebalancer_state");
+            else ls.setItem("rebalancer_state", prevState);
+
+            const builtHtml = fs.readFileSync(
+                path.resolve(__dirname, "../index.html"),
+                "utf8"
+            );
+            const bodyStart = builtHtml.indexOf('id="csvModalBodyContent"');
+            const guideStart = builtHtml.indexOf('class="csv-guide-box"');
+            const exStart = builtHtml.indexOf('id="csvFormatExampleBox"');
+            const stratStart = builtHtml.indexOf('id="csvStrategyNote"');
+            assert.ok(bodyStart !== -1 && guideStart !== -1 && exStart !== -1 && stratStart !== -1);
+            assert.ok(bodyStart < guideStart);
+            assert.ok(guideStart < exStart);
+            assert.ok(exStart < stratStart);
+        });
+
         // =========================================================================
         // PART 12: Holdings Sort By Feature
         // =========================================================================
@@ -4961,6 +5076,7 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
 
 {
     const env = createTestEnv();
+    env.onSettingInputModeToggle(false);
 
     // 1. Visualizer DOM Elements Scaffolding
     runTest(
@@ -5331,7 +5447,7 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
             assert.ok(!cfgHtml.includes("setting-sub"));
 
             const setTips = setHtml.match(/class="info-tip-btn"/g) || [];
-            assert.strictEqual(setTips.length, 4);
+            assert.strictEqual(setTips.length, 5);
             assert.ok(setHtml.includes('id="settingSyncStatusSub"'));
             assert.ok(setHtml.includes('id="settingLastSyncLabel"'));
 
@@ -5341,7 +5457,7 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
             assert.ok(remSlice.includes("info-tip-btn"));
 
             const builtBg = builtHtml.match(/class="info-tip-bg"/g) || [];
-            assert.strictEqual(builtBg.length, 11);
+            assert.strictEqual(builtBg.length, 12);
             const compCss = read("src/styles/04_components.css");
             assert.ok(compCss.includes(".info-tip-bg"));
             assert.ok(compCss.includes("fill: var(--track-bg);"));
@@ -5535,6 +5651,150 @@ console.log("--- PART 16: Portfolio Allocation Donut Visualizer Subsystem ---");
             env.calculateRebalance();
             assert.ok(statusEl.classList.contains("balanced"));
             assert.strictEqual(statusEl.innerText, "Target Reached ✓");
+        }
+    );
+
+    // 14. 3rd Target Donut Ring & Trimmed 144px Layout
+    runTest(
+        "Target ring shows when unbalanced, hides when balanced, and fits 144px stage",
+        () => {
+            env.onSettingCurrencyChange("$");
+            env.onSettingRoundingToggle(false);
+            env.resetPage();
+
+            const rowWrap = env.getEl("donutChartsRow");
+            const targetArrow = env.getEl("donutTargetArrow");
+            const targetCard = env.getEl("donutTargetCard");
+            const targetSvg = env.getEl("donutTargetSvg");
+            const targetValEl = env.getEl("donutTargetVal");
+
+            assert.strictEqual(targetCard.style.display, "none");
+            assert.strictEqual(targetArrow.style.display, "none");
+            assert.strictEqual(rowWrap.classList.contains("has-target"), false);
+
+            env.setInputs({ deposit: "1000", minBuy: "0", complete: false });
+            env.setHoldings([
+                { t: "VOO", v: "8000", w: "50" },
+                { t: "BND", v: "2000", w: "50" }
+            ]);
+            env.calculateRebalance();
+
+            assert.strictEqual(targetCard.style.display, "");
+            assert.strictEqual(targetArrow.style.display, "");
+            assert.strictEqual(rowWrap.classList.contains("has-target"), true);
+            assert.strictEqual(targetValEl.innerText, "$16.0k");
+            assert.strictEqual(targetSvg.children.length, 2);
+            assert.strictEqual(
+                targetSvg.children[0].getAttribute("data-asset-idx"),
+                "0"
+            );
+            assert.strictEqual(
+                targetSvg.children[1].getAttribute("data-asset-idx"),
+                "1"
+            );
+
+            env.highlightDonutAsset(0);
+            assert.strictEqual(rowWrap.classList.contains("has-hover"), true);
+            assert.ok(
+                env.getEl("donutTooltipInfo").innerHTML.includes("Target: 50.0%")
+            );
+            env.resetDonutHighlight(true);
+
+            env.setInputs({ deposit: "0", minBuy: "0", complete: true });
+            env.calculateRebalance();
+            assert.strictEqual(targetCard.style.display, "none");
+            assert.strictEqual(targetArrow.style.display, "none");
+            assert.strictEqual(rowWrap.classList.contains("has-target"), false);
+            assert.strictEqual(targetSvg.children.length, 0);
+
+            const fs = require("fs");
+            const path = require("path");
+            const read = (rel) =>
+                fs.readFileSync(
+                    path.resolve(__dirname, "..", rel),
+                    "utf8"
+                ).replace(/\r\n/g, "\n");
+            const visHtml = read("src/markup/visualizer.html");
+            const visCss = read("src/styles/06_visualizer.css");
+
+            assert.ok(visHtml.includes('id="donutTargetArrow"'));
+            assert.ok(visHtml.includes('id="donutTargetCard"'));
+            assert.ok(visHtml.includes('id="donutTargetSvg"'));
+            assert.ok(visHtml.includes(">Target</span>"));
+            assert.strictEqual(
+                (visHtml.match(/viewBox="0 0 144 144"/g) || []).length,
+                3,
+                "All 3 donut SVGs must use trimmed 144x144 viewBox"
+            );
+            assert.ok(visCss.includes("width: 144px;\n            height: 144px;"));
+            assert.ok(visCss.includes(".donut-charts-row.has-target"));
+        }
+    );
+
+    // 23. Tooltip reserved 2-line slot prevents legend shift / hover flicker
+    runTest(
+        "Tooltip slot reserves 2-line height and wraps stat badge inline",
+        () => {
+            const fs = require("fs");
+            const path = require("path");
+            const read = (rel) =>
+                fs.readFileSync(
+                    path.resolve(__dirname, "..", rel),
+                    "utf8"
+                ).replace(/\r\n/g, "\n");
+            const visHtml = read("src/markup/visualizer.html");
+            const visCss = read("src/styles/06_visualizer.css");
+
+            assert.ok(
+                /<div class="donut-tooltip-slot">\s*<div id="donutTooltip"/.test(
+                    visHtml
+                ),
+                "donutTooltip must be wrapped inside .donut-tooltip-slot"
+            );
+
+            const slotMatch = visCss.match(
+                /\.donut-tooltip-slot\s*\{([^}]*)\}/
+            );
+            assert.ok(slotMatch, ".donut-tooltip-slot rule must exist");
+            assert.ok(
+                slotMatch[1].includes("min-height: 58px;"),
+                ".donut-tooltip-slot must reserve 58px min-height"
+            );
+            assert.ok(
+                slotMatch[1].includes("align-items: flex-start;"),
+                ".donut-tooltip-slot must top-align tooltip banner"
+            );
+
+            const bannerMatch = visCss.match(
+                /\.donut-tooltip-banner\s*\{([^}]*)\}/
+            );
+            assert.ok(bannerMatch, ".donut-tooltip-banner rule must exist");
+            assert.ok(
+                bannerMatch[1].includes("line-height: 18px;"),
+                ".donut-tooltip-banner must set line-height: 18px"
+            );
+
+            const statMatch = visCss.match(
+                /\.donut-tooltip-stat\s*\{([^}]*)\}/
+            );
+            assert.ok(statMatch, ".donut-tooltip-stat rule must exist");
+            assert.ok(
+                statMatch[1].includes("display: block;"),
+                ".donut-tooltip-stat must use block display for inline wrap"
+            );
+            assert.ok(
+                !statMatch[1].includes("flex-wrap: wrap;"),
+                ".donut-tooltip-stat must not use flex-wrap: wrap"
+            );
+
+            const strongMatch = visCss.match(
+                /\.donut-tooltip-stat strong\s*\{([^}]*)\}/
+            );
+            assert.ok(strongMatch, ".donut-tooltip-stat strong rule must exist");
+            assert.ok(
+                strongMatch[1].includes("white-space: nowrap;"),
+                ".donut-tooltip-stat strong must prevent mid-badge line break"
+            );
         }
     );
 }
@@ -6067,6 +6327,7 @@ console.log(
     runTest(
         "withdraw mode drives withdrawal math and Target Preview donut",
         () => {
+            env.onSettingInputModeToggle(false);
             env.onSettingCurrencyChange("$");
             env.onSettingRoundingToggle(false);
             env.resetPage();
@@ -6182,6 +6443,956 @@ console.log(
                 layoutCss.includes("background: var(--accent);") &&
                 layoutCss.includes("color: var(--accent-on-text);")
             );
+        }
+    );
+}
+
+// =========================================================================
+// PART 19: FIRST-TIME GUIDED ONBOARDING WIZARD & FRESH-DEVICE SIGN-IN
+// =========================================================================
+console.log(
+    "--- PART 19: First-Time Guided Onboarding Wizard & Fresh-Device Sign-In ---"
+);
+
+{
+    const env = createTestEnv();
+
+    // 1. shouldStartOnboarding detection across clean, Option B done, & returning users
+    runTest(
+        "shouldStartOnboarding detects first-time vs Option B done vs returning users",
+        () => {
+            const ls = env.sandbox.localStorage;
+            const ss = env.sandbox.sessionStorage;
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+            ls.removeItem("rebalancer_state");
+            ls.removeItem("rebalance_session");
+            ss.removeItem("rebalance_session");
+
+            assert.strictEqual(env.hasLocalSavedData(), false);
+            assert.strictEqual(env.shouldStartOnboarding(), true);
+            assert.strictEqual(env.getSavedOnboardingStep(), 0);
+
+            // Option B: after finishing onboarding, Clear All / Reset keeps onboarding done
+            ls.setItem("rebalance_onboarding_done", "true");
+            env.handleClearAllHoldings();
+            assert.strictEqual(ls.getItem("rebalancer_state"), null);
+            assert.strictEqual(env.shouldStartOnboarding(), false);
+
+            // Pre-existing returning user with saved holdings skips onboarding
+            ls.removeItem("rebalance_onboarding_done");
+            ls.setItem(
+                "rebalancer_state",
+                JSON.stringify({
+                    deposit: "",
+                    holdings: [{ t: "VOO", p: "500", q: "2", w: "100" }]
+                })
+            );
+            assert.strictEqual(env.hasLocalSavedData(), true);
+            assert.strictEqual(env.shouldStartOnboarding(), false);
+
+            // Returning user with active session skips onboarding
+            ls.removeItem("rebalancer_state");
+            ls.setItem(
+                "rebalance_session",
+                JSON.stringify({ email: "user@example.com" })
+            );
+            assert.strictEqual(env.hasLocalSavedData(), true);
+            assert.strictEqual(env.shouldStartOnboarding(), false);
+            ls.removeItem("rebalance_session");
+        }
+    );
+
+    // 2. loadFormData on empty storage does not write empty rebalancer_state
+    runTest(
+        "loadFormData on empty storage does not prematurely persist rebalancer_state",
+        () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalancer_state");
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+
+            env.sandbox.loadFormData();
+            assert.strictEqual(ls.getItem("rebalancer_state"), null);
+            assert.strictEqual(env.shouldStartOnboarding(), true);
+        }
+    );
+
+    // 3. Mid-wizard reload resumes at saved step even after entering holdings
+    runTest(
+        "mid-wizard holdings entry preserves saved step and resumes onboarding on reload",
+        () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+            ls.removeItem("rebalancer_state");
+
+            env.openOnboardingModal(0);
+            env.handleContinueAsGuest();
+            assert.strictEqual(ls.getItem("rebalance_onboarding_step"), "1");
+
+            env.setHoldings([
+                { t: "VAS", p: "95", q: "10", v: "950", w: "100" }
+            ]);
+            env.updateHolding(0, "q", "12");
+            assert.ok(ls.getItem("rebalancer_state"));
+            assert.strictEqual(env.shouldStartOnboarding(), true);
+            assert.strictEqual(env.getSavedOnboardingStep(), 1);
+
+            env.completeOnboarding(false);
+        }
+    );
+
+    // 4. Fresh-device Sign-In sends Bearer authHash before validating account
+    await runTest(
+        "handleSignInSubmit derives keys first and sends Bearer authHash on fresh device",
+        async () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalance_accounts");
+            ls.removeItem("rebalance_session");
+            ls.removeItem("rebalancer_state");
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+
+            const email = "fresh_device@example.com";
+            const pass = "StrongVaultPass2026!";
+            const keys = await env.RebalanceCrypto.deriveKeys(email, pass);
+            const cloudPortfolio = {
+                deposit: "500",
+                capitalMode: "deposit",
+                minBuy: "0",
+                completeRebalance: false,
+                inputMode: "shares",
+                fractionalShares: true,
+                holdings: [{ t: "VOO", p: "500", q: "4", v: "2000", w: "100" }]
+            };
+            const encVault = await env.RebalanceCrypto.encryptPortfolio(
+                cloudPortfolio,
+                keys.encryptionKey
+            );
+
+            let capturedGetAuth = null;
+            const origFetch = env.sandbox.fetch;
+            env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+            env.sandbox.fetch = async (url, opts = {}) => {
+                if (url.includes("/api/account?email=")) {
+                    capturedGetAuth = opts.headers && opts.headers.Authorization;
+                    return {
+                        ok: true,
+                        status: 200,
+                        json: async () => ({
+                            email,
+                            authHash: capturedGetAuth === `Bearer ${keys.authHash}`
+                                ? keys.authHash
+                                : undefined,
+                            schemaVersion: 2,
+                            vaultVersion: 1,
+                            tier: "free",
+                            vault: encVault
+                        })
+                    };
+                }
+                if (url.endsWith("/api/account") && opts.method === "POST") {
+                    return { ok: false, status: 409 };
+                }
+                return { ok: true, status: 200, json: async () => ({}) };
+            };
+
+            try {
+                env.openOnboardingModal(0);
+                env.getEl("signInEmail").value = email;
+                env.getEl("signInPassword").value = pass;
+                await env.handleSignInSubmit();
+
+                assert.strictEqual(capturedGetAuth, `Bearer ${keys.authHash}`);
+                assert.ok(env.getCurrentAccount());
+                assert.strictEqual(env.getCurrentAccount().email, email);
+                assert.strictEqual(env.isOnboardingOpen(), false);
+                assert.strictEqual(
+                    ls.getItem("rebalance_onboarding_done"),
+                    "true"
+                );
+                assert.strictEqual(env.getHoldings()[0].t, "VOO");
+                assert.strictEqual(
+                    env.getEl("resultsSection").style.display,
+                    "block"
+                );
+            } finally {
+                env.RebalanceSync.apiBaseUrl = "";
+                env.sandbox.fetch = origFetch;
+                env.handleSignOut();
+            }
+        }
+    );
+
+    // 5. Sign-In with empty vault or Create Account advances to Step 1
+    await runTest(
+        "Step 0 empty-vault sign-in and Create Account advance to Step 1",
+        async () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+            ls.removeItem("rebalance_accounts");
+            ls.removeItem("rebalancer_state");
+            env.setHoldings([]);
+            env.setInputs({ deposit: "", minBuy: "0", complete: false });
+
+            env.openOnboardingModal(0);
+            env.toggleOnboardingAuthMode("signup");
+            assert.strictEqual(
+                env.getEl("onboardingModalTitle").innerText,
+                "Create Account"
+            );
+            assert.strictEqual(
+                env.getEl("btnOnboardingToggleAuth").innerText,
+                "Sign In"
+            );
+
+            env.getEl("signUpEmail").value = "new_onboard@example.com";
+            env.getEl("signUpPassword").value = "OnboardPass2026!";
+            env.getEl("signUpConfirmPassword").value = "OnboardPass2026!";
+            await env.handleSignUpSubmit();
+
+            assert.strictEqual(env.isOnboardingOpen(), true);
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            assert.strictEqual(
+                env.getEl("btnOnboardingBack").style.display,
+                "none",
+                "Signed-in user on Step 1 must not go back to Sign In"
+            );
+
+            env.handleSignOut();
+            env.completeOnboarding(false);
+
+            // Empty-vault sign-in also advances to Step 1
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+            const emptyAccs = env.getStoredAccounts();
+            emptyAccs["new_onboard@example.com"].vault = null;
+            env.setStoredAccounts(emptyAccs);
+
+            env.openOnboardingModal(0);
+            env.getEl("signInEmail").value = "new_onboard@example.com";
+            env.getEl("signInPassword").value = "OnboardPass2026!";
+            await env.handleSignInSubmit();
+
+            assert.strictEqual(env.isOnboardingOpen(), true);
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            env.handleSignOut();
+            env.completeOnboarding(false);
+        }
+    );
+
+    // 6. Strictly guided dismissal & inline Step 1 upload subview (no stacked overlay)
+    runTest(
+        "onboarding is strictly guided and Step 1 Upload switches inline without stacking overlays",
+        () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalance_onboarding_done");
+            env.openOnboardingModal(0);
+            env.handleContinueAsGuest();
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            assert.strictEqual(env.sandbox.document.body.style.overflow, "hidden");
+
+            // Escape does NOT dismiss onboarding when on Step 1 Entry
+            env.dispatchDocumentEvent({ type: "keydown", key: "Escape" });
+            assert.strictEqual(env.isOnboardingOpen(), true);
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+
+            // Switch Step 1 inline to Upload view (must NOT activate csvModalOverlay)
+            env.openOnboardingUploadView();
+            assert.strictEqual(env.isOnboardingUploadActive(), true);
+            assert.strictEqual(
+                env.getEl("csvModalOverlay").classList.contains("active"),
+                false,
+                "Must not stack csvModalOverlay above onboarding"
+            );
+            assert.strictEqual(
+                env.getEl("onboardingModalTitle").innerText,
+                "Upload Portfolio CSV / Excel"
+            );
+            assert.strictEqual(
+                env.getEl("onboardingStep1Entry").style.display,
+                "none"
+            );
+            assert.strictEqual(
+                env.getEl("onboardingStep1Upload").style.display,
+                ""
+            );
+            assert.strictEqual(
+                env.getEl("btnOnboardingNext").style.display,
+                "none"
+            );
+            assert.strictEqual(
+                env.getEl("btnOnboardingBack").style.display,
+                ""
+            );
+
+            // Escape returns from inline Upload view to Step 1 Entry
+            env.dispatchDocumentEvent({ type: "keydown", key: "Escape" });
+            assert.strictEqual(env.isOnboardingUploadActive(), false);
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            assert.strictEqual(
+                env.getEl("onboardingModalTitle").innerText,
+                "Enter Data"
+            );
+            assert.strictEqual(
+                env.getEl("btnOnboardingNext").style.display,
+                ""
+            );
+            assert.strictEqual(
+                env.sandbox.document.body.style.overflow,
+                "hidden",
+                "Body scroll lock must persist while onboarding remains open"
+            );
+
+            // Back button also returns from inline Upload view to Step 1 Entry
+            env.openOnboardingUploadView();
+            assert.strictEqual(env.isOnboardingUploadActive(), true);
+            env.onboardingPrevStep();
+            assert.strictEqual(env.isOnboardingUploadActive(), false);
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+
+            // Importing CSV inside inline Upload view returns to Step 1 Entry & notifies inline
+            env.openOnboardingUploadView();
+            env.onCsvFormatChange("generic_shares");
+            const csv =
+                "Holding,Quantity,Share Price,Weight\n" +
+                "VOO,4,500,60\nBND,10,80,40";
+            env.processCsvText(csv, "inline_onb.csv", 512);
+            env.getEl("calcNotice").innerText = "";
+            env.executeCsvImport();
+            assert.strictEqual(env.isOnboardingUploadActive(), false);
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            assert.ok(
+                env.getEl("onboardingImportNotice").innerText.includes(
+                    "Successfully imported 2 holdings"
+                )
+            );
+            assert.strictEqual(
+                env.getEl("calcNotice").innerText,
+                "",
+                "Background calcNotice must not be updated during onboarding"
+            );
+
+            // Static markup invariants
+            const onbHtml = fs.readFileSync(
+                path.resolve(
+                    __dirname,
+                    "../src/markup/modals/onboarding_modal.html"
+                ),
+                "utf8"
+            );
+            assert.ok(!onbHtml.includes("modal-close-btn"));
+            assert.ok(!onbHtml.includes("handleOnboardingBackdropClick"));
+            assert.ok(!onbHtml.includes("info-tip-bg"));
+            assert.ok(onbHtml.includes('id="btnOnboardingUpload"'));
+            assert.ok(onbHtml.includes("openOnboardingUploadView()"));
+            assert.ok(onbHtml.includes('id="onboardingUploadSlot"'));
+            assert.ok(onbHtml.includes("Upload Data"));
+
+            env.completeOnboarding(false);
+        }
+    );
+
+    // 7. Step 1 input mode buttons toggle mutually exclusively & sync
+    runTest(
+        "Step 1 input mode buttons default to Shares and toggle Value/Shares",
+        () => {
+            env.sandbox.localStorage.removeItem("rebalancer_input_mode");
+            env.openOnboardingModal(1);
+            const sharesBtn = env.getEl("btnInputModeShares");
+            const valueBtn = env.getEl("btnInputModeValue");
+
+            assert.strictEqual(env.isSharesInputMode(), true);
+            assert.strictEqual(sharesBtn.classList.contains("active"), true);
+            assert.strictEqual(valueBtn.classList.contains("active"), false);
+            assert.strictEqual(sharesBtn.getAttribute("aria-pressed"), "true");
+            assert.strictEqual(valueBtn.getAttribute("aria-pressed"), "false");
+
+            env.setOnboardingInputMode("value");
+            assert.strictEqual(env.isSharesInputMode(), false);
+            assert.strictEqual(sharesBtn.classList.contains("active"), false);
+            assert.strictEqual(valueBtn.classList.contains("active"), true);
+            assert.strictEqual(sharesBtn.getAttribute("aria-pressed"), "false");
+            assert.strictEqual(valueBtn.getAttribute("aria-pressed"), "true");
+
+            env.setOnboardingInputMode("shares");
+            assert.strictEqual(env.isSharesInputMode(), true);
+            assert.strictEqual(sharesBtn.classList.contains("active"), true);
+
+            env.completeOnboarding(false);
+        }
+    );
+
+    // 8. Step navigation (Next/Back), Step 3 config composition & Finish auto-calc
+    runTest(
+        "onboarding steps 1->2->3 navigate, exclude Input Mode in Step 3, and auto-calculate on Finish",
+        () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+            env.onSettingInputModeToggle(true);
+            env.onSettingCurrencyChange("$");
+            env.onSettingRoundingToggle(false);
+            env.onSettingFractionalSharesToggle(true);
+
+            env.openOnboardingModal(0);
+            env.handleContinueAsGuest();
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            assert.strictEqual(env.getEl("btnOnboardingNext").innerText, "Next");
+            assert.strictEqual(env.getEl("btnOnboardingBack").style.display, "");
+
+            // Enter holdings on Step 1
+            env.setHoldings([
+                { t: "VOO", p: "500", q: "10", v: "5000", w: "50" },
+                { t: "BND", p: "80", q: "25", v: "2000", w: "50" }
+            ]);
+
+            // Next -> Step 2 (Set Deposit / Withdrawal)
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingStepActive(2), true);
+            assert.strictEqual(ls.getItem("rebalance_onboarding_step"), "2");
+            assert.strictEqual(env.getEl("btnOnboardingNext").innerText, "Next");
+            env.setInputs({ deposit: "1000", minBuy: "0", complete: false });
+
+            // Back -> Step 1 and forward again -> Step 2 -> Step 3
+            env.onboardingPrevStep();
+            assert.strictEqual(env.isOnboardingStepActive(1), true);
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingStepActive(2), true);
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingStepActive(3), true);
+            assert.strictEqual(ls.getItem("rebalance_onboarding_step"), "3");
+            assert.strictEqual(
+                env.getEl("btnOnboardingNext").innerText,
+                "Finish"
+            );
+
+            // Step 3 mounts the 6 config/settings rows and excludes Input Mode
+            const configSlot = env.getEl("onboardingConfigSlot");
+            const mountedIds = (configSlot.children || []).map((c) => c.id);
+            assert.deepStrictEqual(mountedIds, [
+                "configRowComplete",
+                "minBuyWell",
+                "configRowFractional",
+                "configRowRounding",
+                "settingRowCurrency",
+                "settingRowDuplicates"
+            ]);
+            assert.strictEqual(mountedIds.includes("configRowInputMode"), false);
+
+            // Clicking Next ("Finish") on Step 3 completes onboarding & auto-calculates
+            env.getEl("resultsSection").style.display = "none";
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingOpen(), false);
+            assert.strictEqual(ls.getItem("rebalance_onboarding_done"), "true");
+            assert.strictEqual(ls.getItem("rebalance_onboarding_step"), null);
+            assert.strictEqual(
+                (configSlot.children || []).length,
+                0,
+                "Mounted nodes must be unmounted on completion"
+            );
+            assert.strictEqual(
+                env.getEl("resultsSection").style.display,
+                "block",
+                "Valid inputs must auto-calculate rebalance on Finish"
+            );
+
+            // Soft validation: Finish with blank inputs shows no error banner
+            ls.removeItem("rebalance_onboarding_done");
+            env.resetPage();
+            env.openOnboardingModal(1);
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingStepActive(2), true);
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingStepActive(3), true);
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingOpen(), false);
+            assert.deepStrictEqual(env.getErrorMessages(), []);
+        }
+    );
+
+    // 9. Background dashboard visuals stay frozen during onboarding until Finish
+    runTest(
+        "main dashboard charts, config dot, and results stay frozen behind onboarding until Finish",
+        () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalance_onboarding_done");
+            ls.removeItem("rebalance_onboarding_step");
+            env.onSettingInputModeToggle(true);
+            env.onSettingCurrencyChange("$");
+            env.onSettingRoundingToggle(false);
+            env.resetPage();
+            env.renderDonutCharts();
+
+            const snapBeforeVal = env.getEl("donutBeforeVal").innerText;
+            const snapAfterVal = env.getEl("donutAfterVal").innerText;
+            const snapLegendCount =
+                (env.getEl("donutLegend").children || []).length;
+            const snapResultsDisplay =
+                env.getEl("resultsSection").style.display;
+            const snapConfigActive =
+                env.getEl("configBtn").classList.contains("has-active");
+            assert.strictEqual(snapConfigActive, false);
+
+            // Open onboarding and mutate holdings, deposit, rounding & currency
+            env.openOnboardingModal(1);
+            env.setHoldings([
+                { t: "VOO", p: "500", q: "10", v: "5000", w: "50" },
+                { t: "BND", p: "80", q: "25", v: "2000", w: "50" }
+            ]);
+            env.updateHolding(0, "q", "10");
+
+            assert.strictEqual(
+                env.getEl("donutBeforeVal").innerText,
+                snapBeforeVal,
+                "Donut Before must stay frozen during Step 1"
+            );
+            assert.strictEqual(
+                (env.getEl("donutLegend").children || []).length,
+                snapLegendCount,
+                "Donut Legend must stay frozen during Step 1"
+            );
+
+            env.onboardingNextStep();
+            env.getEl("deposit").value = "1000";
+            env.onDepositInput();
+            assert.strictEqual(
+                env.getEl("donutAfterVal").innerText,
+                snapAfterVal,
+                "Donut After must stay frozen during Step 2"
+            );
+
+            env.onboardingNextStep();
+            env.onSettingRoundingToggle(true);
+            env.onSettingCurrencyChange("€");
+            assert.strictEqual(
+                env.getEl("configBtn").classList.contains("has-active"),
+                false,
+                "Background config indicator dot must stay frozen during Step 3"
+            );
+            assert.strictEqual(
+                env.getEl("resultsSection").style.display,
+                snapResultsDisplay
+            );
+            assert.strictEqual(
+                env.getEl("donutBeforeVal").innerText,
+                snapBeforeVal
+            );
+
+            // Click Finish -> background unfreezes & displays calculated dashboard
+            env.onboardingNextStep();
+            assert.strictEqual(env.isOnboardingOpen(), false);
+            assert.strictEqual(
+                env.getEl("configBtn").classList.contains("has-active"),
+                true
+            );
+            assert.strictEqual(
+                env.getEl("resultsSection").style.display,
+                "block"
+            );
+            assert.ok(
+                env.getEl("donutBeforeVal").innerText.includes("€"),
+                "Donut Before must update with € value after Finish"
+            );
+            assert.ok(
+                env.getEl("donutAfterVal").innerText.includes("€"),
+                "Donut After must update with € value after Finish"
+            );
+            assert.strictEqual(
+                (env.getEl("donutLegend").children || []).length,
+                2
+            );
+
+            env.onSettingCurrencyChange("$");
+            env.onSettingRoundingToggle(false);
+        }
+    );
+}
+
+// =========================================================================
+// PART 20: CORE ETF REFERENCE QUOTES & NON-DESTRUCTIVE AUTO-FILL
+// =========================================================================
+console.log(
+    "--- PART 20: Core ETF Reference Quotes & Non-Destructive Auto-Fill ---"
+);
+
+{
+    const env = createTestEnv();
+
+    // 1. Default flag enableLiveQuotes: false & offline/disabled zero-call guard
+    await runTest(
+        "enableLiveQuotes defaults to false and fetchCoreQuotes makes 0 calls when disabled or offline",
+        async () => {
+            const cfg = require("../config.js");
+            assert.strictEqual(cfg.features.enableLiveQuotes, false);
+            assert.strictEqual(env.getAppConfig().features.enableLiveQuotes, false);
+            assert.strictEqual(env.isLiveQuotesEnabled(), false);
+
+            let fetchCalls = 0;
+            const origFetch = env.sandbox.fetch;
+            const origApiBase = env.RebalanceSync.apiBaseUrl;
+            env.sandbox.fetch = async () => {
+                fetchCalls++;
+                return { ok: true, json: async () => ({ quotes: {} }) };
+            };
+            try {
+                env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+                assert.strictEqual(await env.RebalanceSync.fetchCoreQuotes(), null);
+                assert.strictEqual(fetchCalls, 0);
+
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = true;
+                env.RebalanceSync.apiBaseUrl = "";
+                assert.strictEqual(await env.RebalanceSync.fetchCoreQuotes(), null);
+                assert.strictEqual(fetchCalls, 0);
+            } finally {
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = false;
+                env.RebalanceSync.apiBaseUrl = origApiBase;
+                env.sandbox.fetch = origFetch;
+            }
+        }
+    );
+
+    // 2. fetchCoreQuotes fetches /api/quotes/core, caches 15m TTL, and respects forceRefresh
+    await runTest(
+        "fetchCoreQuotes caches bundle in memory & localStorage for 15m and bypasses on forceRefresh",
+        async () => {
+            const ls = env.sandbox.localStorage;
+            const origFetch = env.sandbox.fetch;
+            const origApiBase = env.RebalanceSync.apiBaseUrl;
+            env.RebalanceSync.clearCoreQuotesCache();
+            env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = true;
+            env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+
+            let fetchCount = 0;
+            let capturedUrl = null;
+            let currentVooPrice = 542.10;
+            env.sandbox.fetch = async (url) => {
+                fetchCount++;
+                capturedUrl = url;
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        ok: true,
+                        updatedAt: "2026-12-09T04:00:00.000Z",
+                        quotes: {
+                            VOO: { p: currentVooPrice, c: "USD", ex: "NYSEARCA" }
+                        }
+                    })
+                };
+            };
+
+            try {
+                const res1 = await env.RebalanceSync.fetchCoreQuotes(false);
+                assert.strictEqual(fetchCount, 1);
+                assert.strictEqual(
+                    capturedUrl,
+                    "https://mock-worker.api/api/quotes/core"
+                );
+                assert.strictEqual(res1.quotes.VOO.p, 542.10);
+
+                const rawStored = ls.getItem("rebalance_core_quotes");
+                assert.ok(rawStored, "Must persist bundle in localStorage");
+
+                // Second call hits memory cache
+                currentVooPrice = 550.00;
+                const res2 = await env.RebalanceSync.fetchCoreQuotes(false);
+                assert.strictEqual(fetchCount, 1);
+                assert.strictEqual(res2.quotes.VOO.p, 542.10);
+
+                // Memory cleared -> hits valid localStorage TTL cache
+                env.RebalanceSync._coreQuotesCache = null;
+                const res3 = await env.RebalanceSync.fetchCoreQuotes(false);
+                assert.strictEqual(fetchCount, 1);
+                assert.strictEqual(res3.quotes.VOO.p, 542.10);
+
+                // forceRefresh bypasses cache
+                const res4 = await env.RebalanceSync.fetchCoreQuotes(true);
+                assert.strictEqual(fetchCount, 2);
+                assert.strictEqual(res4.quotes.VOO.p, 550.00);
+            } finally {
+                env.RebalanceSync.clearCoreQuotesCache();
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = false;
+                env.RebalanceSync.apiBaseUrl = origApiBase;
+                env.sandbox.fetch = origFetch;
+            }
+        }
+    );
+
+    // 3. lookupCoreQuote normalizes case/whitespace/prefixes and disambiguates bare tickers
+    runTest(
+        "lookupCoreQuote normalizes tickers, resolves .AX suffixes, and disambiguates IVV vs IVV.AX",
+        () => {
+            const bundle = {
+                quotes: {
+                    "VAS.AX": { p: 98.45, c: "AUD", ex: "ASX" },
+                    "IVV.AX": { p: 58.20, c: "AUD", ex: "ASX" },
+                    "IVV": { p: 605.10, c: "USD", ex: "NYSEARCA" },
+                    "VOO": { p: 542.10, c: "USD", ex: "NYSEARCA", stale: true }
+                }
+            };
+
+            const m1 = env.lookupCoreQuote("  vas.ax ", bundle, "US");
+            assert.strictEqual(m1.symbol, "VAS.AX");
+            assert.strictEqual(m1.price, 98.45);
+            assert.strictEqual(m1.currency, "AUD");
+
+            const mPrefixAsx = env.lookupCoreQuote("ASX:vas", bundle, "US");
+            assert.strictEqual(mPrefixAsx.symbol, "VAS.AX");
+            assert.strictEqual(mPrefixAsx.price, 98.45);
+
+            const mPrefixUs = env.lookupCoreQuote("NYSEARCA:voo", bundle, "ASX");
+            assert.strictEqual(mPrefixUs.symbol, "VOO");
+            assert.strictEqual(mPrefixUs.price, 542.10);
+            assert.strictEqual(mPrefixUs.stale, true);
+
+            const mIvvUs = env.lookupCoreQuote("IVV", bundle, "US");
+            assert.strictEqual(mIvvUs.symbol, "IVV");
+            assert.strictEqual(mIvvUs.price, 605.10);
+            assert.strictEqual(mIvvUs.currency, "USD");
+
+            const mIvvAsx = env.lookupCoreQuote("IVV", bundle, "ASX");
+            assert.strictEqual(mIvvAsx.symbol, "IVV.AX");
+            assert.strictEqual(mIvvAsx.price, 58.20);
+            assert.strictEqual(mIvvAsx.currency, "AUD");
+
+            const mExplicitAsx = env.lookupCoreQuote("ivv.ax", bundle, "US");
+            assert.strictEqual(mExplicitAsx.symbol, "IVV.AX");
+            assert.strictEqual(mExplicitAsx.price, 58.20);
+
+            assert.strictEqual(
+                env.lookupCoreQuote("UNKNOWN_ETF", bundle, "US"),
+                null
+            );
+        }
+    );
+
+    // 4. Default Market preference persistence & Settings modal hydration
+    runTest(
+        "getDefaultMarket, onSettingDefaultMarketChange, and openSettingsModal hydrate selector",
+        () => {
+            const ls = env.sandbox.localStorage;
+            ls.removeItem("rebalancer_default_market");
+            assert.strictEqual(env.getDefaultMarket(), "US");
+
+            env.onSettingDefaultMarketChange("ASX");
+            assert.strictEqual(env.getDefaultMarket(), "ASX");
+            assert.strictEqual(
+                ls.getItem("rebalancer_default_market"),
+                "ASX"
+            );
+
+            env.getEl("settingDefaultMarketSelect").value = "US";
+            env.openSettingsModal();
+            assert.strictEqual(
+                env.getEl("settingDefaultMarketSelect").value,
+                "ASX"
+            );
+            env.closeSettingsModal();
+
+            env.onSettingDefaultMarketChange("US");
+            assert.strictEqual(env.getDefaultMarket(), "US");
+        }
+    );
+
+    // 5. handleTickerBlur auto-fills blank price in Shares Mode & never overwrites manual price
+    await runTest(
+        "handleTickerBlur auto-fills blank price in Shares Mode, calculates value, and preserves manual prices",
+        async () => {
+            const origFetch = env.sandbox.fetch;
+            const origApiBase = env.RebalanceSync.apiBaseUrl;
+            env.RebalanceSync.clearCoreQuotesCache();
+            env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = true;
+            env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+            env.onSettingDefaultMarketChange("ASX");
+            env.onSettingInputModeToggle(true);
+            env.sandbox.fetch = async () => ({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    ok: true,
+                    quotes: {
+                        "VAS.AX": { p: 98.40, c: "AUD", ex: "ASX" },
+                        "VOO": { p: 542.10, c: "USD", ex: "NYSEARCA" }
+                    }
+                })
+            });
+
+            try {
+                env.setHoldings([
+                    { t: "VAS", p: "", q: "10", v: "", w: "60" },
+                    { t: "VOO", p: "500", q: "2", v: "1000", w: "40" }
+                ]);
+                env.renderRows();
+
+                const filled1 = await env.handleTickerBlur(0);
+                assert.strictEqual(filled1, true);
+                assert.strictEqual(env.getHoldings()[0].p, "98.4");
+                assert.strictEqual(env.getHoldings()[0].v, "984");
+                assert.strictEqual(env.getEl("price_1").value, "98.4");
+
+                // Manual price must never be overwritten on blur
+                const filled2 = await env.handleTickerBlur(1);
+                assert.strictEqual(filled2, false);
+                assert.strictEqual(env.getHoldings()[1].p, "500");
+
+                // Value Mode must not auto-fill
+                env.onSettingInputModeToggle(false);
+                env.setHoldings([{ t: "VAS", p: "", q: "10", v: "", w: "100" }]);
+                assert.strictEqual(await env.handleTickerBlur(0), false);
+            } finally {
+                env.onSettingInputModeToggle(true);
+                env.onSettingDefaultMarketChange("US");
+                env.RebalanceSync.clearCoreQuotesCache();
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = false;
+                env.RebalanceSync.apiBaseUrl = origApiBase;
+                env.sandbox.fetch = origFetch;
+            }
+        }
+    );
+
+    // 6. handleRefreshCoreQuotes updates matched rows, leaves unlisted untouched, notes symbols & stale
+    await runTest(
+        "handleRefreshCoreQuotes updates matched prices, preserves unlisted rows, and shows neutral status",
+        async () => {
+            const origFetch = env.sandbox.fetch;
+            const origApiBase = env.RebalanceSync.apiBaseUrl;
+            env.RebalanceSync.clearCoreQuotesCache();
+            env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = true;
+            env.RebalanceSync.apiBaseUrl = "https://mock-worker.api";
+            env.onSettingDefaultMarketChange("ASX");
+            env.onSettingInputModeToggle(true);
+
+            env.sandbox.fetch = async () => ({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    ok: true,
+                    quotes: {
+                        "IVV.AX": { p: 58.25, c: "AUD", ex: "ASX" },
+                        "VOO": {
+                            p: 542.10,
+                            c: "USD",
+                            ex: "NYSEARCA",
+                            stale: true
+                        }
+                    }
+                })
+            });
+
+            try {
+                env.setHoldings([
+                    { t: "IVV", p: "55", q: "10", v: "550", w: "40" },
+                    { t: "VOO", p: "", q: "2", v: "", w: "40" },
+                    { t: "CUSTOM_PRIVATE", p: "12.5", q: "4", v: "50", w: "20" }
+                ]);
+                env.renderRows();
+
+                const res = await env.handleRefreshCoreQuotes();
+                assert.strictEqual(res.updatedCount, 2);
+                assert.strictEqual(res.anyStale, true);
+                assert.strictEqual(res.unmatchedCount, 1);
+
+                const h = env.getHoldings();
+                assert.strictEqual(h[0].p, "58.25");
+                assert.strictEqual(h[0].v, "582.5");
+                assert.strictEqual(h[1].p, "542.1");
+                assert.strictEqual(h[1].v, "1084.2");
+                assert.strictEqual(h[2].p, "12.5");
+
+                const notice = env.getEl("quoteStatusNotice");
+                assert.strictEqual(notice.style.display, "block");
+                assert.ok(notice.classList.contains("is-stale"));
+                assert.ok(notice.innerText.includes("IVV.AX · AUD"));
+                assert.ok(notice.innerText.includes("VOO · USD"));
+                assert.ok(
+                    notice.innerText.includes(
+                        "Core ETF Reference Prices (Delayed)"
+                    )
+                );
+                assert.ok(notice.innerText.includes("Stale price notice"));
+            } finally {
+                env.hideQuoteStatusNotice();
+                env.onSettingDefaultMarketChange("US");
+                env.RebalanceSync.clearCoreQuotesCache();
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = false;
+                env.RebalanceSync.apiBaseUrl = origApiBase;
+                env.sandbox.fetch = origFetch;
+            }
+        }
+    );
+
+    // 7. #btnRefreshQuotes visibility tracks enableLiveQuotes & Shares vs Value mode
+    runTest(
+        "btnRefreshQuotes visibility toggles with enableLiveQuotes flag and Shares vs Value mode",
+        () => {
+            const btn = env.getEl("btnRefreshQuotes");
+            try {
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = false;
+                env.onSettingInputModeToggle(true);
+                env.updateRefreshQuotesButtonVisibility();
+                assert.strictEqual(btn.style.display, "none");
+
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = true;
+                env.onSettingInputModeToggle(true);
+                assert.strictEqual(btn.style.display, "inline-flex");
+
+                env.onSettingInputModeToggle(false);
+                assert.strictEqual(btn.style.display, "none");
+            } finally {
+                env.sandbox.REBALANCE_CONFIG.features.enableLiveQuotes = false;
+                env.onSettingInputModeToggle(true);
+                env.updateRefreshQuotesButtonVisibility();
+            }
+        }
+    );
+
+    // 8. Static markup & neutral attribution invariant check
+    runTest(
+        "markup contains quote controls & Default Market setting with zero Google references in src/",
+        () => {
+            const workHtml = fs.readFileSync(
+                path.resolve(__dirname, "../src/markup/workspace.html"),
+                "utf8"
+            );
+            const setHtml = fs.readFileSync(
+                path.resolve(
+                    __dirname,
+                    "../src/markup/modals/settings_modal.html"
+                ),
+                "utf8"
+            );
+            assert.ok(workHtml.includes('id="btnRefreshQuotes"'));
+            assert.ok(workHtml.includes('id="quoteStatusNotice"'));
+            assert.ok(setHtml.includes('id="settingRowDefaultMarket"'));
+            assert.ok(setHtml.includes('id="settingDefaultMarketSelect"'));
+
+            function collectFiles(dir) {
+                let out = [];
+                fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+                    const full = path.join(dir, entry.name);
+                    if (entry.isDirectory()) {
+                        out = out.concat(collectFiles(full));
+                    } else if (/\.(html|js|css)$/i.test(entry.name)) {
+                        out.push(full);
+                    }
+                });
+                return out;
+            }
+
+            const srcFiles = collectFiles(
+                path.resolve(__dirname, "../src")
+            );
+            srcFiles.forEach((f) => {
+                const text = fs.readFileSync(f, "utf8");
+                assert.strictEqual(
+                    /google\s*(finance|sheets)/i.test(text),
+                    false,
+                    `Neutral attribution violated in ${f}`
+                );
+            });
         }
     );
 }

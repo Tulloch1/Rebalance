@@ -33,18 +33,19 @@
 * **Build & Validation:** Zero-dependency compiler (`node scripts/build.js`)
   assembles modular sources into `index.html` with automated enforcement of the
   strict hard $\le 80$ character line-length rule (0 violations).
-* **Test Suite:** **304 / 304 automated tests passing (100%)** plus 3,000 fuzz
+* **Test Suite:** **344 / 344 automated tests passing (100%)** plus 3,000 fuzz
   simulations:
-  * `tests/master_test_suite.js`: 276 tests (Parts 1–17).
-  * `tests/backend_test_suite.js`: 28 tests (Worker API & D1 SQL).
+  * `tests/master_test_suite.js`: 309 tests (Parts 1–20).
+  * `tests/backend_test_suite.js`: 35 tests (Worker API, D1 SQL & KV Quotes).
   * `tests/fuzz_invariant_suite.js`: 3,000 simulations (40,334 assertions).
-  * Runner: `node tests/run_all.js` executes all suites in ~9s.
+  * Runner: `node tests/run_all.js` executes all suites cleanly.
 * **Features Fully Completed:**
-  1. **Dual Input Modes:** Toggle in Configurations (`#configBtn`) between:
-     * **Value Mode (Default):** 5-column grid (`[Ticker] [Value] [Target %]`).
-     * **Shares Mode:** 6-column grid (`[Ticker] [Price] [Qty] [Target %]`).
+  1. **Dual Input Modes:** Toggle in Configurations (`#configBtn`) or Step 1 of
+     first-time onboarding between:
+     * **Shares Mode (Default):** 6-column grid (`[Ticker] [Price] [Qty] [Target %]`).
        Auto-calculates $\text{Value} = \text{Price} \times \text{Qty}$.
        Fractional shares and decimals supported.
+     * **Value Mode:** 5-column grid (`[Ticker] [Value] [Target %]`).
   2. **Holdings Sorting Subsystem (`--sort by--`):**
      * Dynamic sorting dropdown anchored above the delete button (`✕`) with an
        ascending/descending directional toggle button.
@@ -147,11 +148,11 @@
         sort pill above touch cards for optimal touch ergonomics.
       * Full bidirectional synchronization with DOM fallback elements
         (`#sortPillContainer`, `#sortFieldSelect`, `#sortDirBtn`), maintaining
-        100% passing test suites (275 master tests).
+        100% passing test suites (301 master tests).
   16. **De-monolith Modular Architecture (`src/` & `scripts/build.js`):**
       * The monolithic distribution was surgically extracted into domain
         directories: `src/styles/` (6 CSS modules), `src/markup/` (5 core
-        components + 4 modal dialogs), and `src/js/` (17 domain modules across
+        components + 6 modal dialogs), and `src/js/` (18 domain modules across
         config, crypto, state, engine, parsers, ui, and api).
       * Native zero-dependency Node.js compiler (`scripts/build.js`) and live dev
         watcher (`scripts/watch.js`).
@@ -159,18 +160,29 @@
         across all inputs and output.
   17. **Fractional Shares & Whole Shares Mode Rebalance (Part 15):**
       * Toggle between Fractional Shares (default) and Whole Shares in
-        Preferences.
+        Configurations (`#configBtn`).
       * Shares calculation engine with `cleanShareQuantity()`,
         `formatShareQuantity()`, and integer floor allocation.
       * Leftover unallocated cash is tracked explicitly and displayed cleanly in
         the breakdown with zero cash leakage.
   18. **Portfolio Allocation Donut Visualizer Subsystem (Part 16):**
-      * Interactive dual SVG donut visualizers ("Before Rebalance" vs "After
-        Rebalance") generated via parametric annular SVG paths.
-      * Cross-highlighting between donut slices, legend pills, and table rows.
-      * Dynamic tooltip banner displaying asset ticker, target weight, current
-        weight, dollar value, and action badge.
-      * Slice click pinning persists inspection until explicitly cleared.
+      * Adaptive SVG donut visualizers (`Current` → `Projected`, plus a
+        conditional 3rd `Target` ring when unbalanced) generated via parametric
+        annular SVG paths inside trimmed `144px × 144px` `.donut-stage`
+        containers (`viewBox="0 0 144 144"`, `140px` outer / `92px` inner
+        diameter) with ring-centered flow arrows.
+      * Pre-calculation renders `Target Preview`; post-calculation renders
+        `Projected` (`New Total`), `#visualizerStatus` pill (`Target Reached ✓`
+        or `+$X more to reach target`), and `#donutTargetCard` (`Balanced` =
+        `New Total + Needed`) when additional capital is needed to reach target.
+      * `Allocation Drift` heading matches `.section-title` typography,
+        `formatDonutTicker()` enforces uppercase tickers across legend pills and
+        tooltips, synced cross-highlighting spans all rings and legend pills,
+        tooltips show `Current → After % (Target %)` + trade action badges
+        inside a reserved 2-line `.donut-tooltip-slot` (`min-height: 58px`)
+        with inline `.donut-tooltip-stat` wrapping so `#donutLegend` never
+        shifts on hover, and click-to-pin persists slice inspection until
+        cleared.
   19. **Duplicate Holdings Detection & 3-Way Resolution Subsystem (Part 17):**
       * Real-time duplicate ticker detection across portfolio entries.
       * Inline duplicate notice banner with targeted coral red input highlights
@@ -211,7 +223,9 @@
       * Added `src/markup/modals/config_modal.html` (no sidebar) triggered by
         a `28px × 28px` horizontal-sliders icon button (`#configBtn`) on the
         right side of the `Portfolio Holdings` header, with an emerald
-        `.has-active` indicator dot when non-default rules are active.
+        `.has-active` indicator dot when non-default rules (including Value
+        Mode, since Shares Mode is the default) are active (frozen behind
+        onboarding until **Finish**).
       * Consolidated `Complete Rebalance` (`#completeRebalance`), `Minimum
         Transaction` (`#minBuy`), `Share Price & Quantity Input`
         (`#settingInputModeToggle`), `Fractional Shares`
@@ -222,6 +236,115 @@
         `src/js/parsers/AGENTS.md`), lifecycle hooks in `.agents/hooks.json`
         (`post-edit-build`, `stop-quality-gate`), and operational skills
         (`build-parity-release`, `broker-adapter-onboarding`, `wcag-a11y-audit`).
+  26. **Light Mode Default & Anti-FOUC Theme Bootstrap:**
+      * Standardized `light` as the default theme (`data-theme="light"` in
+        `shell_head.html` and `initTheme()` in `preferences.js`) while preserving
+        saved Dark Mode preferences via a synchronous `<script id="themeBootstrap">`
+        tag executed before `<style>` to prevent first-paint flicker.
+  27. **Header Cleanup, Square Close Buttons & Circular Hover `(i)` Tooltips:**
+      * Removed the top-left `.brand-icon` `$` badge (`header.html`), squared
+        `.modal-close-btn` (`32px × 32px`, `var(--radius-btn)`), and replaced
+        verbose inline subtitles with 11 `.info-tip-btn` triggers (`20×20` unified
+        SVG with concentric circular `.info-tip-bg` hover fill) backed by
+        `#infoTooltipPopover` (`modal_view.js`).
+  28. **Deposit/Withdraw Capital Rework & Non-Negative Input (Part 18):**
+      * Moved `Deposit/Withdraw Capital` into a `.section-header` above
+        `.deposit-well` using `.section-title` + `.info-tip-btn`; replaced the
+        old left-hand label with mutually exclusive **Deposit**
+        (`#btnModeDeposit`, default active, `var(--accent)` fill) and
+        **Withdraw** (`#btnModeWithdraw`, `var(--surface-card)` with green
+        border/text) buttons inside `#capitalModeGroup`.
+      * Enforced non-negative `#deposit` input (`min="0"`,
+        `preventNegativeInput()`, `sanitizeDepositInput()`) and routed withdrawal
+        sign through `capitalMode` + `getSignedCapitalAmount()` across
+        `rebalance_math.js`, `table_view.js`, `donut_view.js`, persistence
+        (including migration of legacy negative `deposit` strings), and resets.
+  29. **3-Ring `Allocation Drift` Fit & Ring-Centered Flow Arrows:**
+      * Trimmed SVG stage padding (`160px → 144px`) and added
+        `.donut-charts-row.has-target` desktop (`>= 1100px`), narrow-desktop
+        (`900px–1099px` `clamp`), and mobile (`< 640px` 2-top / 1-bottom wrapped)
+        layouts, plus `line-height: 16px` on `.donut-title-badge` and
+        `margin-top: 24px` on `.donut-flow-indicator` (`margin-top: 0` on
+        mobile `#donutTargetArrow`) so flow arrows center cleanly on the rings.
+  30. **First-Time Guided Onboarding Wizard, Default Shares Mode & Fresh-Device Auth Fix (Part 19):**
+      * Added strictly guided first-time onboarding (`onboarding_modal.html`,
+        `onboarding_view.js`) triggered only when no local data / session exists
+        and `rebalance_onboarding_done` is not `"true"`, or when resuming an
+        interrupted wizard via `rebalance_onboarding_step`. Initial empty
+        `loadFormData()` no longer writes blank `rebalancer_state` prematurely,
+        and `done` persists across later **Clear All** / **Reset** actions
+        (Option B).
+      * **Step 0:** Live-mounts Sign In (with Create Account toggle link) +
+        **Continue as Guest** button (`#btnOnboardingGuest`); signing in with
+        cloud holdings closes onboarding immediately to the dashboard, while
+        empty-vault Sign In, Create Account, or Guest proceeds to Step 1.
+      * **Step 1 (`Enter Data`):** Shows **Portfolio Holdings** with an explicit
+        **Upload Data** button that switches inline (`#onboardingStep1Upload`)
+        to `#csvModalBodyContent` inside the onboarding card (with `Back` /
+        `Esc` returning via `ModalManager.closeTopmostOnEscape()` without
+        stacked dark overlays, import status shown in
+        `#onboardingImportNotice`, and `keyboard_grid.js` active during Asset
+        Entry while bypassed in Upload view), plus `Share Price & Quantity` /
+        `Current Value` mode buttons (`Share Price & Quantity` is now the
+        app-wide default).
+      * **Step 2 (`Set Deposit / Withdrawal`):** Live-mounts
+        `#workspaceCapitalGroup`.
+      * **Step 3 (`Set Configurations`):** Live-mounts Complete Rebalance,
+        Minimum Transaction, Fractional Shares, Whole Dollar Rounding, Base
+        Currency, and Allow Duplicate Holdings (excluding input mode), ending
+        with **Finish** which unfreezes the background dashboard, restores live
+        DOM nodes, and auto-runs `calculateRebalance()` if valid. Background
+        donut charts, breakdown results, and `#configDot` stay frozen behind the
+        blurred overlay until **Finish**, and `ModalManager` guards body scroll
+        unlocks with `if (!this.isAnyOpen())`.
+      * Fixed `handleSignInSubmit()` to derive `keys` before calling
+        `RebalanceSync.getAccount(email, keys.authHash)` and updated
+        `restoreSession()` to pass `session.authHash` so fresh-device logins
+        send the Bearer header cleanly.
+  31. **Allocation Drift Reserved 2-Line Tooltip Slot & Anti-Flicker Hover Layout:**
+      * Wrapped `#donutTooltip` inside `.donut-tooltip-slot` (`min-height: 58px`,
+        `align-items: flex-start`) in `visualizer.html` and `06_visualizer.css`
+        so hovering assets whose tooltip expands to 2 lines grows into reserved
+        slot space instead of pushing `#donutLegend` downward into an infinite
+        mouseenter/mouseleave loop (`36px` 1-line / `54px` 2-line banner with
+        `padding: 9px 12px`, `line-height: 18px`).
+      * Updated `.donut-tooltip-stat` from wrapped flex to inline block flow
+        (`display: block; flex: 1; min-width: 0; line-height: 18px`) with
+        `.donut-tooltip-stat strong { white-space: nowrap; }`, top-aligned
+        `.donut-tooltip-info` and `.legend-dot` (`margin-top: 5.5px`), zeroed
+        `.donut-legend` `padding-top`, and added a regression test in Part 16.
+  32. **Generic CSV Format Blank Spreadsheet Example (Part 11 #72–75):**
+      * Added `#csvFormatExampleBox` (`.csv-example-box`) and
+        `#csvFormatExampleWrap` directly below `.csv-guide-box` inside
+        `#csvModalBodyContent` (`csv_modal.html`, `05_modals.css`) so it appears
+        automatically in both the standalone Upload CSV/Excel modal and
+        Onboarding Step 1's inline Upload Data view.
+      * Implemented `buildGenericCsvExampleHtml(formatId)` and updated
+        `updateCsvGuide(formatId)` (`broker_adapters.js`, exposed in `app.js`
+        and `test_helper.js`) to render a completely blank 3-row (`1`–`3` left
+        index column) spreadsheet preview for `generic_shares` (`Holding`,
+        `Quantity`, `Share Price`, `Weight` — 12 empty cells) and
+        `generic_value` (`Holding`, `Value`, `Weight` — 9 empty cells), while
+        hiding and clearing for all 5 non-generic broker adapters.
+      * Styled with Light/Dark theme CSS tokens (`var(--text-secondary)` on
+        `var(--surface-elevated)`, $\ge 5.2:1$ WCAG 2.1 AA contrast), tabular
+        row numbers, and horizontal scroll safety on narrow viewports.
+  33. **Core ETF Reference Quotes Proxy, KV Cache & Auto-Fill (Part 20):**
+      * Added starter Apps Script proxy and 32-ticker CSV templates
+        (`backend/apps_script/core_quotes_proxy.gs`, `core_quotes_starter.csv`),
+        `QUOTES_KV` + 30-minute Cron trigger (`*/30 * * * *`) in
+        `backend/wrangler.toml`, and isolated `fetchUpstreamQuotes(env)` /
+        `refreshCoreQuotesCache(env)` / `scheduled()` / `GET /api/quotes/core`
+        in `backend/src/index.js` with `stale: true` last-known-good retention.
+      * Feature-flagged via `REBALANCE_CONFIG.features.enableLiveQuotes: false`
+        in `config.js` and `bootstrap_config.js` so offline `file:///` and
+        manual entry remain unaffected until enabled.
+      * Added `RebalanceSync.fetchCoreQuotes()` (15m memory + `localStorage`
+        TTL cache), `lookupCoreQuote()` with `Default Market` (`US` vs `ASX`)
+        disambiguation in Settings (`#settingRowDefaultMarket`), non-destructive
+        `handleTickerBlur()` auto-fill on blank `#price_X` fields in Shares
+        Mode, explicit `#btnRefreshQuotes` refresh action, and neutral
+        `#quoteStatusNotice` (`"Core ETF Reference Prices (Delayed)"`).
 
 ---
 
@@ -301,7 +424,7 @@
    `fc.exe /b`.
 4. **All Tests Green:** Run `node tests/run_all.js` (or
    `node tests/master_test_suite.js` and `node tests/backend_test_suite.js`)
-   before finishing any task. All 304 tests and 3,000 fuzz simulations must
+   before finishing any task. All 344 tests and 3,000 fuzz simulations must
    pass.
 5. **Zero-Knowledge & Client-Side File Parsing:** CSV, Excel (.xlsx, .xlsm,
    .xls), and PDF (.pdf) parsing must remain 100% client-side and

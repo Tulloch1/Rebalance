@@ -66,19 +66,20 @@ GitHub/Rebalance/
 │   │   ├── 04_components.css   # Buttons, inputs, tables, sort chevrons
 │   │   ├── 05_modals.css       # Modal dialogs, tabs, OTP discrete inputs
 │   │   └── 06_visualizer.css   # Donut charts, tooltips, legend pills
-│   ├── markup/                 # Modular HTML templates (10 files)
-│   │   ├── shell_head.html     # Doctype, metadata, stylesheet link
-│   │   ├── header.html         # Brand tag, account pill, settings gear
-│   │   ├── workspace.html      # Deposit well, holdings table, Add cutout
-│   │   ├── visualizer.html     # Allocation donut SVG container & cards
+│   ├── markup/                 # Modular HTML templates (11 files)
+│   │   ├── shell_head.html     # Doctype, light default, themeBootstrap script
+│   │   ├── header.html         # Brand title/tag, account, info, settings
+│   │   ├── workspace.html      # Deposit/Withdraw toggle, holdings, Add cutout
+│   │   ├── visualizer.html     # Adaptive 2/3-ring allocation donuts & tooltips
 │   │   ├── ticket.html         # Output order ticket & breakdown
 │   │   └── modals/
-│   │       ├── account_modal.html  # Vault sync, backup, emergency keys
-│   │       ├── config_modal.html   # Single-pane rebalance configurations
-│   │       ├── csv_modal.html      # Broker import dropzone & parser
-│   │       ├── info_modal.html     # Guide, formula walkthrough, FAQ
-│   │       └── settings_modal.html # Theme, currency, duplicates, sync
-│   └── js/                     # Modular domain JavaScript (17 modules)
+│   │       ├── account_modal.html    # Vault sync, backup, emergency keys
+│   │       ├── config_modal.html     # Single-pane rebalance configurations
+│   │       ├── csv_modal.html        # Broker import dropzone, parser & example
+│   │       ├── info_modal.html       # Guide, formula walkthrough, FAQ
+│   │       ├── onboarding_modal.html # Strictly guided first-time setup
+│   │       └── settings_modal.html   # Theme, currency, duplicates, sync
+│   └── js/                     # Modular domain JavaScript (18 modules)
 │       ├── config/
 │       │   └── bootstrap_config.js # Fallback config & domain salts
 │       ├── crypto/
@@ -98,16 +99,20 @@ GitHub/Rebalance/
 │       │   ├── keyboard_grid.js    # 2D spreadsheet keyboard navigation
 │       │   ├── table_view.js       # Holdings grid & duplicate engine
 │       │   ├── donut_view.js       # SVG donut charts & hover tooltips
-│       │   └── modal_view.js       # Unified modal lifecycle management
+│       │   ├── modal_view.js       # Unified modal lifecycle management
+│       │   └── onboarding_view.js  # First-time wizard & live mounting
 │       ├── api/
 │       │   ├── worker_client.js    # Edge sync API & Bearer auth
 │       │   └── reset_client.js     # Clean Slate OTP & card challenge
 │       └── app.js                  # App bootstrap & event wiring
 ├── backend/
+│   ├── apps_script/
+│   │   ├── core_quotes_proxy.gs  # Read-only Google Apps Script doGet() proxy
+│   │   └── core_quotes_starter.csv # 32 starter ASX/US/FX quote rows
 │   ├── src/
-│   │   └── index.js            # Cloudflare Worker API edge handler
+│   │   └── index.js            # Cloudflare Worker API & Quotes Cron handler
 │   ├── schema.sql              # Cloudflare D1 SQL schema (accounts, tokens)
-│   ├── wrangler.toml           # Cloudflare deployment configuration
+│   ├── wrangler.toml           # D1, QUOTES_KV, and 30m Cron config
 │   └── package.json            # Miniflare / Wrangler testing dependencies
 ├── docs/                       # Architecture, specs & implementation plans
 │   ├── ARCHITECTURE.md         # This technical specification
@@ -115,16 +120,17 @@ GitHub/Rebalance/
 │   ├── PRO_TIER_SPEC.md        # Monetization, pricing, and MoR specifications
 │   ├── demonolith_implementation_plan.md
 │   ├── devibecoding_implementation_plan.md
+│   ├── google_sheets_proxy_plan.md
 │   ├── implementation_plan.md
 │   ├── legal_considerations.md
 │   ├── sort_feature_plan.md
 │   └── ui_refinement_plan.md
 └── tests/
-    ├── master_test_suite.js    # 276 unit & integration tests (Parts 1-17)
-    ├── backend_test_suite.js   # 28 Cloudflare Worker & D1 SQL tests
+    ├── master_test_suite.js    # 309 unit & integration tests (Parts 1-20)
+    ├── backend_test_suite.js   # 35 Cloudflare Worker, D1 & KV tests
     ├── fuzz_invariant_suite.js # 3,000 simulation fuzz invariant suite
     ├── test_helper.js          # Mock DOM & Web Crypto environment
-    └── run_all.js              # Complete test runner (304 tests + 3k fuzz)
+    └── run_all.js              # Complete test runner (344 tests + 3k fuzz)
 ```
 
 ---
@@ -142,21 +148,27 @@ Pages, or GitHub Pages).
 1. **Embedded CSS Design System (`<style>`):**
    * Uses CSS Custom Properties (`--bg-primary`, `--surface-card`,
      `--accent: #10B981`, `--text-primary`, `--radius-pill`).
-   * Seamless light/dark mode theming with smooth transitions
-     (`data-theme="light"` / `data-theme="dark"`).
+   * Light Mode default (`data-theme="light"`) with seamless Light/Dark
+     switching backed by a synchronous `<script id="themeBootstrap">` executed
+     before `<style>` to eliminate first-paint flicker.
    * Fully responsive layouts utilizing CSS Grid and Flexbox with mobile
      media queries.
 2. **Accessible HTML5 Markup (`<body>`):**
-   * Header with brand tag (`v1.2.2`), account controls, and settings gear.
-   * Portfolio Inputs: Total Deposit, Holdings Table with row-sized `#btnAddAsset`
-     cutout, and a right-aligned Configurations sliders button (`#configBtn`).
+   * Header with brand title/version (`v1.2.2`, no `$` icon), account controls,
+     info guide, and settings gear.
+   * Portfolio Inputs: `Deposit/Withdraw Capital` section header, mutually
+     exclusive Deposit/Withdraw toggle buttons (`#btnModeDeposit`,
+     `#btnModeWithdraw`), non-negative `#deposit` amount input, Holdings Table
+     with row-sized `#btnAddAsset` cutout, and a right-aligned Configurations
+     sliders button (`#configBtn`).
    * Holdings Table: Dynamic grid supporting both 5-column (Current Value)
      and 6-column (Share Price & Quantity) layouts.
    * Output Section: Summary cards, allocation lists, cash remainder alerts,
      and comparative progress bars.
-   * Modals: Configurations (`#configModalOverlay`), Settings & Preferences,
-     Authentication (Sign In / Register), Account Management, Emergency
-     Recovery, and Financial Disclaimers.
+   * Modals & Tooltips: First-Time Onboarding (`#onboardingModalOverlay`),
+     Configurations (`#configModalOverlay`), Settings & Preferences,
+     Authentication / Account Management, CSV Import, Info Guide, plus
+     `#infoTooltipPopover` triggered by unified `.info-tip-btn` icons.
 3. **Embedded JavaScript Application Engine (`<script>`):**
    * Reactive state synchronization via `saveFormData()` and `loadFormData()`.
    * Input formatting, currency conversions, and DOM rendering.
@@ -164,7 +176,10 @@ Pages, or GitHub Pages).
 
 ### B. Dual Input Mode Architecture
 Users can toggle between two primary holding input modes in
-**Configurations** (`#configBtn` sliders icon):
+**Configurations** (`#configBtn` sliders icon) or in **Step 1 of First-Time
+Onboarding** (`#btnInputModeShares` / `#btnInputModeValue`). When Value Mode is
+active (`!isSharesInputMode()`), `#configDot` flags it as a non-default
+configuration override:
 
 ```mermaid
 flowchart LR
@@ -176,15 +191,15 @@ flowchart LR
     ModeVal --> Engine
 ```
 
-* **Value Mode (Default):** Direct monetary value input (`#val-X`). Ideal for
-  multi-asset funds, dollar-based accounts, or quick rebalancing.
-* **Shares Mode:** Two separate fields: **Share Price** (`#price-X`) and
-  **Quantity** (`#qty-X`).
+* **Shares Mode (Default):** Two separate fields: **Share Price** (`#price-X`)
+  and **Quantity** (`#qty-X`).
   * Current value is automatically calculated: $\text{Current Value} =
     \text{Share Price} \times \text{Quantity}$.
   * Supports fractional shares and fractional prices (`step="any"`).
   * State transitions preserve calculated current values when toggling
     between modes.
+* **Value Mode:** Direct monetary value input (`#val-X`). Ideal for
+  multi-asset funds, dollar-based accounts, or quick rebalancing.
 
 ### C. Rebalancing Calculation Engines
 1. **Standard Cash-Injection Rebalance (Buys Only):**
@@ -254,9 +269,11 @@ holdings table and portfolio controls:
   fields) connects directly to `#deposit`, and moving down / `Enter` /
   `ArrowRight` from `#deposit` advances directly to `ticker_1` (since `#minBuy`
   resides inside `#configModalOverlay`).
-* **Modal Overlay Suppression:** Keyboard grid navigation automatically
-  bypasses itself when any modal overlay is active to avoid hijacking modal
-  form inputs.
+* **Modal Overlay Suppression:** Keyboard grid navigation remains active for
+  live-mounted holding rows during Onboarding Step 1 Asset Entry, while
+  automatically bypassing itself when Step 1's inline Upload view
+  (`isOnboardingUploadActive()`) or any other modal overlay is open to avoid
+  hijacking modal form inputs.
 
 ### G. UI Performance & Snappy Hover Response
 Interaction responsiveness on the holding row elements (`.holding-row`) was
@@ -271,10 +288,13 @@ optimized to eliminate cursor lag:
 ### H. Multi-Phase Architectural Consolidation
 During active refactoring, the codebase underwent structural consolidation
 that eliminated over 413 lines of redundant code:
-* **Modal Lifecycle Standard:** Unified modal open/close lifecycles, background
-  scroll locking (`document.body.style.overflow = "hidden"`), escape key
-  dispatchers, and backdrop dismissal across settings, info, CSV import, and
-  authentication dialogs.
+* **Modal Lifecycle Standard:** Unified modal open/close lifecycles, stacked
+  background scroll locking (`document.body.style.overflow = "hidden"`, guarded
+  on close by `if (!this.isAnyOpen())`), escape key dispatch via
+  `ModalManager.closeTopmostOnEscape()` (dismissing Step 1's inline Upload view
+  back to Asset Entry while keeping `#onboardingModalOverlay` strictly guided),
+  and backdrop dismissal across configurations, settings, info, CSV import,
+  onboarding, and authentication dialogs.
 * **Broker CSV Strategy Patterns:** Standardized declarative CSV and
   transaction ledger adapters into reusable inheritance structures:
   `DeclarativeCsvAdapter`, `SnapshotBrokerAdapter`, and
@@ -365,20 +385,45 @@ Users can choose between Fractional Shares (default) and Whole Shares in
   drift, while `formatShareQuantity(qty)` ensures clean UI presentation.
 
 ### M. Portfolio Allocation Donut Visualizer Subsystem (Part 16)
-Interactive dual SVG donut visualizers ("Before Rebalance" vs "After
-Rebalance") render portfolio distributions in real time:
+Adaptive SVG donut visualizers (`Current` $\rightarrow$ `Projected`, plus a
+conditional 3rd `Target` ring when unbalanced) render portfolio distributions in
+real time inside `#visualizerSection` (styled with `.section-title` typography on
+`Allocation Drift`):
 * **Zero-Dependency SVG Mathematics:** Generates pure SVG annular slice paths
-  (`buildDonutSlicePath()`) using inner radius ($r = 46\text{px}$), outer radius
-  ($R = 70\text{px}$), and center coordinates ($cx = cy = 80\text{px}$).
-* **Synchronized Legend Pills:** Renders color-coded legend swatches with
-  ticker symbols and percentage weights.
-* **Cross-Highlighting:** Hovering over any donut slice, legend pill, or
-  holding table row simultaneously highlights the corresponding asset across
-  all views (`.slice-hover`, `.row-hover`).
-* **Dynamic Tooltip Banner:** Displays asset ticker, target weight, current
-  weight, dollar value, and rebalance action badge.
-* **Persistent Slice Pinning:** Clicking any slice or legend pill pins the
-  inspection state, persisting through mouseleave until clicked again.
+  (`buildDonutSlicePath()`) inside trimmed `144px × 144px` `.donut-stage`
+  containers (`viewBox="0 0 144 144"`) using inner radius ($r = 46\text{px}$),
+  outer radius ($R = 70\text{px}$), and center coordinates
+  ($cx = cy = 72\text{px}$), keeping `140px` outer / `92px` inner ring geometry.
+* **Adaptive 2-Ring vs 3-Ring Mode:** Before calculation, renders `Current`
+  $\rightarrow$ `Target Preview`. After calculation, renders `Current`
+  $\rightarrow$ `Projected` (`New Total`) and updates `#visualizerStatus`
+  (`Target Reached ✓` or `+$X more to reach target`). Whenever `!isBalanced`,
+  `.has-target` reveals `#donutTargetArrow` and `#donutTargetCard` (`Target` /
+  `Balanced` at `totalAfterVal + next_deposit`), with responsive `clamp` sizing
+  on `900px–1099px` and a 2-top / 1-bottom wrapped layout below `640px`.
+* **Ring-Centered Flow Arrows:** `.donut-title-badge` uses `line-height: 16px`
+  and `.donut-flow-indicator` uses `margin-top: 24px` (reset to `0` on mobile
+  wrapped `#donutTargetArrow`) so flow arrows center cleanly on the rings.
+* **Uppercase Tickers & Synchronized Legend Pills:** `formatDonutTicker()`
+  normalizes lowercase user tickers to uppercase across `#donutLegend` pills and
+  `#donutTooltipInfo`, falling back to `Asset N` when blank.
+* **Cross-Highlighting & Click Pinning:** Hovering or clicking any donut slice,
+  legend pill, or holding highlights the asset across all rings, updates the
+  tooltip (`Current → After % (Target %)` + BUY/SELL/HOLD badge), and pins
+  inspection until clicked again or cleared.
+* **Hover-Flicker-Free 2-Line Tooltip Slot & Inline Badge Wrapping:**
+  `visualizer.html` wraps `#donutTooltip` inside `.donut-tooltip-slot`
+  (`min-height: 58px`, `align-items: flex-start`), sized for a `36px` 1-line /
+  `54px` 2-line `.donut-tooltip-banner` (`padding: 9px 12px`,
+  `line-height: 18px`, `min-height: 36px`) plus a `4px` glyph/DPI buffer so
+  hovering an asset with a 2-line tooltip never pushes `#donutLegend` downward
+  or causes hover-flicker loops. `.donut-tooltip-stat` uses
+  `display: block; flex: 1; min-width: 0; line-height: 18px` with
+  `.donut-tooltip-stat strong { white-space: nowrap; }`, `.donut-tooltip-info`
+  and `.legend-dot` (`margin-top: 5.5px`) are top-aligned, `.donut-legend` sets
+  `padding-top: 0`, and `renderDonutCharts()` caches
+  `lastComputedRebalanceResult` and returns early while `isOnboardingOpen()`
+  so background charts stay frozen during onboarding.
 
 ### N. Duplicate Holdings Detection & 3-Way Resolution Subsystem (Part 17)
 Real-time duplicate ticker scanning protects portfolios from conflicting
@@ -410,6 +455,133 @@ allocations:
   for `#btnExportBackup` (`Export Backup`), `#btnImportBackup`
   (`Import Backup`), `#btnGenRecoveryKey` (`Generate Emergency Recovery Key`),
   and `#btnSignOut` (`Sign Out`) with properly nested SVG icons.
+
+### P. Deposit/Withdraw Toggle, Non-Negative Input, Light Default & Hover Tooltips (Part 18)
+* **Deposit/Withdraw Capital Rework (`workspace.html`, `03_layout.css`,
+  `bootstrap_config.js`, `table_view.js`):**
+  * Promoted `Deposit/Withdraw Capital` to a `.section-header` using
+    `.section-title` above `.deposit-well`, replacing the old inline label and
+    negative-value hint.
+  * Added mutually exclusive `#btnModeDeposit` (default `"deposit"`, emerald fill)
+    and `#btnModeWithdraw` (card background with emerald border and text) buttons
+    inside `#capitalModeGroup`, synchronized via `setCapitalMode()`,
+    `getCapitalMode()`, `isWithdrawMode()`, and `updateCapitalModeUI()`.
+  * Enforced non-negative values on `#deposit` (`min="0"`,
+    `preventNegativeInput()`, `sanitizeDepositInput()`), computing signed cash
+    flow via `getSignedCapitalAmount()` across `rebalance_math.js` and
+    `donut_view.js` Target Preview.
+  * `serializePortfolioState()` stores `capitalMode` explicitly and
+    `deserializePortfolioState()` migrates legacy negative `deposit` strings to
+    `"withdraw"` mode with a positive amount (`worker_client.js`); `resetPage()`,
+    `handleResetToExample()`, and Clean Slate reset restore `"deposit"` mode.
+* **Circular Hover `(i)` Tooltip Subsystem (`modal_view.js`, `04_components.css`):**
+  * Replaced static modal/workspace explanatory subheadings with 11 uniform
+    `.info-tip-btn` buttons rendering a concentric `20×20` SVG icon (`.info-tip-bg`
+    circle fills `var(--track-bg)` on hover/focus/active) anchored above or
+    below triggers via floating `#infoTooltipPopover`.
+* **Light Default & Chrome Cleanup (`shell_head.html`, `header.html`, `05_modals.css`):**
+  * Default theme set to `light` with anti-FOUC `<script id="themeBootstrap">`
+    before `<style>`; top-left `.brand-icon` `$` badge removed; `.modal-close-btn`
+    styled cleanly as a `32px × 32px` rounded-square control (`var(--radius-btn)`).
+
+### Q. First-Time Guided Onboarding Wizard & Fresh-Device Sign-In (Part 19)
+* **Trigger & Persistence (`onboarding_view.js`, `preferences.js`, `table_view.js`):**
+  * Launches on `DOMContentLoaded` only when no local data (`rebalancer_state`
+    holdings/deposit or `rebalance_session`) exists and
+    `rebalance_onboarding_done !== "true"`, or when resuming an interrupted
+    wizard via `rebalance_onboarding_step`. Blank initial `loadFormData()` no
+    longer writes empty placeholder state to `localStorage`, and `done` stays
+    persisted across later Reset / Clear All actions (Option B).
+* **Live DOM Mounting, Inline Upload & Strictly Guided Flow
+  (`onboarding_modal.html`, `05_modals.css`, `modal_view.js`,
+  `xlsx_parser.js`, `broker_adapters.js`, `keyboard_grid.js`):**
+  * Strictly guided dialog (no close `✕` button, no backdrop click dismissal,
+    and `Esc` ignores `#onboardingModalOverlay` while still closing Step 1's
+    inline upload view back to asset entry via
+    `ModalManager.closeTopmostOnEscape()`).
+  * Live-mounts canonical DOM sections once (`mountNodeOnce` /
+    `unmountOnboardingContent`) with `.onboarding-home-spacer` placeholders so
+    every control ID stays unique:
+    * **Step 0 (`Welcome`):** Live-mounts Sign In (with Create Account switcher)
+      and **Continue as Guest** (`#btnOnboardingGuest`).
+    * **Step 1 (`Enter Data`):** Adds **Upload Data**
+      (`openOnboardingUploadView()` — swaps inline with `#csvModalBodyContent`
+      inside `#onboardingStep1Upload` without double-darkening overlays, routing
+      import confirmations into `#onboardingImportNotice` in `xlsx_parser.js`
+      and delegating `closeCsvModal()` in `broker_adapters.js` back to
+      `closeOnboardingUploadView()`) and **Share Price & Quantity** /
+      **Current Value** mode toggle buttons above `#workspaceHoldingsGroup`.
+      `addHolding()` auto-scrolls `#onboardingModalBody` when adding rows in
+      Step 1, and `keyboard_grid.js` supports grid traversal during Asset Entry
+      while bypassing during Upload view.
+    * **Step 2 (`Set Deposit / Withdrawal`):** Live-mounts
+      `#workspaceCapitalGroup`.
+    * **Step 3 (`Set Configurations`):** Live-mounts Complete Rebalance, Minimum
+      Transaction, Fractional Shares, Whole Dollar Rounding, Base Currency, and
+      Allow Duplicate Holdings; clicking **Finish** (`completeOnboarding()`)
+      restores DOM positions, sets `rebalance_onboarding_done`, unfreezes and
+      renders the dashboard, and auto-runs `calculateRebalance(true)` when
+      valid.
+* **Dashboard Freeze Guards (`donut_view.js`, `rebalance_math.js`, `store.js`,
+  `table_view.js`, `sort_headers.js`):**
+  * While `isOnboardingOpen()` is true, `renderDonutCharts()` caches
+    `lastComputedRebalanceResult` and exits before touching SVG/DOM nodes,
+    `scheduleReactiveCalculation()` is bypassed, `updateConfigIndicator()`
+    skips `#configDot`, `updateMinBuyState()` skips dashboard button/error
+    updates, and `onSettingInputModeToggle()` suppresses background
+    `#resultsSection` auto-recalculation.
+* **Fresh-Device Sign-In Fix (`worker_client.js`, `reset_client.js`):**
+  * `handleSignInSubmit()` derives `keys` before calling
+    `RebalanceSync.getAccount(email, keys.authHash)` and `restoreSession()`
+    passes `session.authHash` so fresh devices transmit the Bearer token and
+    receive `authHash` cleanly; signing in with existing cloud holdings
+    immediately completes onboarding to the dashboard, while
+    `handleRecoverAccount()` and `handleExecuteCleanSlate()` also wire
+    `onOnboardingAuthSuccess`.
+
+### R. Generic CSV Blank Spreadsheet Example (Part 11)
+* **Markup Placement (`src/markup/modals/csv_modal.html`):**
+  * Added `#csvFormatExampleBox` (`.csv-example-box`, hidden by default) and
+    `#csvFormatExampleWrap` directly beneath `.csv-guide-box` inside
+    `#csvModalBodyContent` so the example renders in both `#csvModalOverlay`
+    and Onboarding Step 1's inline Upload view.
+* **Dynamic Rendering & Format Toggling (`src/js/parsers/broker_adapters.js`,
+  `src/js/app.js`, `tests/test_helper.js`):**
+  * `buildGenericCsvExampleHtml(formatId)` generates a blank 3-row (`1`–`3`
+    left index column) spreadsheet preview with columns `Holding`, `Quantity`,
+    `Share Price`, `Weight` for `generic_shares` (12 empty data cells) and
+    `Holding`, `Value`, `Weight` for `generic_value` (9 empty data cells).
+  * `updateCsvGuide(formatId)` displays and populates `#csvFormatExampleBox`
+    for `generic_shares` / `generic_value`, and hides/clears it for all
+    non-generic broker adapters (`nabtrade`, `betashares_direct`, `commsec`,
+    `pearler`, `vanguard`). Exposed on `window` and `test_helper.js`.
+* **Theme & Accessibility Styling (`src/styles/05_modals.css`):**
+  * Styled `.csv-example-box`, `.csv-example-table-wrap`, `.csv-example-table`,
+    `.csv-example-corner`, and `.csv-example-row-num` using Light/Dark tokens
+    (`var(--text-secondary)` on `var(--surface-elevated)`, $\ge 5.2:1$ WCAG 2.1
+    AA contrast), tabular row numerals, and horizontal scroll containment.
+
+### S. Core ETF Reference Quotes Proxy & Auto-Fill (Part 20)
+* **Feature Flag & Privacy Invariant (`config.js`, `bootstrap_config.js`):**
+  * Controlled by `REBALANCE_CONFIG.features.enableLiveQuotes` (default
+    `false`). Every browser fetches the same static `GET /api/quotes/core`
+    bundle; no user tickers or balances are ever transmitted to the backend.
+* **Client Cache & Disambiguation (`src/js/api/worker_client.js`,
+  `src/js/state/preferences.js`, `src/markup/modals/settings_modal.html`):**
+  * `RebalanceSync.fetchCoreQuotes()` caches the static bundle in memory and
+    `localStorage` (`rebalance_core_quotes`) with a 15-minute TTL.
+  * `lookupCoreQuote()` normalizes whitespace, uppercase, and exchange prefixes
+    (`ASX:`, `NYSEARCA:`, `NASDAQ:`), resolves `.AX` directly, and uses the
+    Settings `Default Market` selector (`#settingDefaultMarketSelect`, `US` vs
+    `ASX`) to disambiguate colliding bare tickers such as `IVV` vs `IVV.AX`.
+* **Non-Destructive Shares Mode UX (`src/js/ui/table_view.js`,
+  `src/markup/workspace.html`, `src/styles/05_modals.css`):**
+  * `handleTickerBlur(index)` auto-fills only blank `#price_X` fields in Shares
+    Mode, recalculates `h.v = p * q`, and preserves manually entered prices.
+  * `#btnRefreshQuotes` triggers `handleRefreshCoreQuotes()` to explicitly update
+    matched holdings while leaving unlisted tickers untouched for manual entry
+    and surfacing neutral `"Core ETF Reference Prices (Delayed)"` status in
+    `#quoteStatusNotice` (with `is-stale` / `is-error` states).
 
 ---
 
@@ -482,7 +654,19 @@ sequenceDiagram
 ## 5. Backend Architecture (`backend/`)
 
 Hosted on **Cloudflare Workers** with **Cloudflare D1** (distributed SQLite at
-the edge).
+the edge) and **Cloudflare KV** (`QUOTES_KV`) edge caching.
+
+### Edge Caching & Cron Quotes (`backend/src/index.js`, `backend/apps_script/`):
+* **Upstream Adapter (`fetchUpstreamQuotes(env)`):** Isolated fetcher pulling
+  the shared core quote bundle from `SHEETS_PROXY_URL` with `redirect: "follow"`,
+  `SHEETS_PROXY_TOKEN`, and a 10s `AbortSignal.timeout` guard.
+* **KV Cache & Cron (`refreshCoreQuotesCache(env)`, `scheduled()`):** Executes
+  every 30 minutes (`*/30 * * * *`), merges valid quotes into `core_quotes_v1`
+  in `QUOTES_KV`, preserves missing/invalid prior quotes with `stale: true`, and
+  skips `QUOTES_KV.put()` when unchanged.
+* **Public Read Route (`GET /api/quotes/core`):** Serves the cached static JSON
+  bundle with `Cache-Control: public, max-age=900` (lazy-warming empty KV when
+  upstream secrets exist, or returning `503` while warming).
 
 ### Database Tables (`backend/schema.sql`):
 1. **`accounts` Table:**
@@ -514,21 +698,23 @@ the edge).
 Testing is strictly deterministic and executes in Node.js using custom mock
 environments without heavyweight browser drivers.
 
-* **Master Suite (`tests/master_test_suite.js`):** **276** tests covering
+* **Master Suite (`tests/master_test_suite.js`):** **309** tests covering
   core math, DOM, whole-dollar rounding, CSV/PDF, sort, 2D navigation,
-  whole vs. fractional shares, donut visualizer, duplicate resolution, and
-  Configurations modal lifecycle (Parts 1–17).
-* **Backend Suite (`tests/backend_test_suite.js`):** **28** tests covering
+  whole vs. fractional shares, donut visualizer, duplicate resolution,
+  Configurations modal lifecycle, Deposit/Withdraw toggle & non-negative
+  input, First-Time Guided Onboarding Wizard, Generic CSV Format Blank
+  Spreadsheet Example, and Core ETF Reference Quotes (Parts 1–20).
+* **Backend Suite (`tests/backend_test_suite.js`):** **35** tests covering
   edge API endpoints, D1 SQL queries, OTP rate limits, hash-of-hash defense,
-  and security headers.
+  security headers, and `QUOTES_KV` cron caching (`GET /api/quotes/core`).
 * **Fuzz Suite (`tests/fuzz_invariant_suite.js`):** **3,000** simulation runs
   verifying 40,334 invariant assertions.
 
 ### Running the Tests:
 ```powershell
-node tests/master_test_suite.js    # Runs all 276 frontend & DOM unit tests
-node tests/backend_test_suite.js   # Runs all 28 Cloudflare Worker edge tests
-node tests/run_all.js              # Executes complete 304-test verification
+node tests/master_test_suite.js    # Runs all 309 frontend & DOM unit tests
+node tests/backend_test_suite.js   # Runs all 35 Cloudflare Worker edge tests
+node tests/run_all.js              # Executes complete 344-test verification
 ```
 
 ---
@@ -544,7 +730,7 @@ node tests/run_all.js              # Executes complete 304-test verification
    * **NEVER push to remote git.** Local commits are made locally; the user
      controls when to push to GitHub.
 3. **Testing Gate:**
-   No feature or refactor is considered complete until all 303 automated tests
+   No feature or refactor is considered complete until all 344 automated tests
    and 3,000 property-based fuzz simulations pass with 100% success.
 4. **Client-Side Privacy:**
    Document parsing (CSV, Excel, PDF) is executed entirely client-side using

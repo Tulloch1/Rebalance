@@ -8,6 +8,7 @@ const ModalManager = {
         "configModalOverlay",
         "settingsModalOverlay",
         "csvModalOverlay",
+        "onboardingModalOverlay",
     ],
 
     open(overlayId, onOpen) {
@@ -24,7 +25,9 @@ const ModalManager = {
         const overlay = document.getElementById(overlayId);
         if (overlay) {
             overlay.classList.remove("active");
-            document.body.style.overflow = "";
+            if (!this.isAnyOpen()) {
+                document.body.style.overflow = "";
+            }
             if (typeof onClose === "function") onClose(overlay);
         }
     },
@@ -36,6 +39,24 @@ const ModalManager = {
         if (this.isOpen("configModalOverlay")) closeConfigModal();
         if (this.isOpen("settingsModalOverlay")) closeSettingsModal();
         if (this.isOpen("csvModalOverlay")) closeCsvModal();
+    },
+
+    closeTopmostOnEscape() {
+        if (this.isOpen("csvModalOverlay")) {
+            closeCsvModal();
+            return;
+        }
+        if (
+            typeof isOnboardingUploadActive === "function" &&
+            isOnboardingUploadActive()
+        ) {
+            closeOnboardingUploadView();
+            return;
+        }
+        if (this.isOpen("onboardingModalOverlay")) {
+            return;
+        }
+        this.closeAll();
     },
 
     isOpen(overlayId) {

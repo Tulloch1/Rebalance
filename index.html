@@ -2212,7 +2212,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         }
 
         #accountModalOverlay .info-modal-body,
-        #configModalOverlay .info-modal-body {
+        #configModalOverlay .info-modal-body,
+        #onboardingModalOverlay .info-modal-body {
             flex: 1;
             min-height: 0;
             overflow-y: auto;
@@ -2220,13 +2221,15 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             padding: 20px 24px 24px 24px;
         }
 
-        #configModalOverlay .min-buy-input {
+        #configModalOverlay .min-buy-input,
+        #onboardingModalOverlay .min-buy-input {
             width: 112px;
             padding: 8px 12px 8px 24px;
             border-radius: var(--radius-input);
         }
 
-        #configModalOverlay .min-buy-currency {
+        #configModalOverlay .min-buy-currency,
+        #onboardingModalOverlay .min-buy-currency {
             left: 10px;
         }
 
@@ -2338,7 +2341,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             }
 
             #accountModalOverlay .info-modal-card,
-            #configModalOverlay .info-modal-card {
+            #configModalOverlay .info-modal-card,
+            #onboardingModalOverlay .info-modal-card {
                 max-height: 90vh;
                 max-height: 90dvh;
             }
@@ -2407,7 +2411,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             }
 
             #accountModalOverlay .info-modal-body,
-            #configModalOverlay .info-modal-body {
+            #configModalOverlay .info-modal-body,
+            #onboardingModalOverlay .info-modal-body {
                 flex: 1;
                 min-height: 0;
                 overflow-y: auto;
@@ -2678,7 +2683,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         }
 
         .setting-box,
-        .csv-guide-box {
+        .csv-guide-box,
+        .csv-example-box {
             background: var(--surface-input);
             border: none;
             border-radius: var(--radius-card);
@@ -2960,6 +2966,40 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .config-btn:active {
             transform: translateY(0) translateZ(0);
             box-shadow: none;
+        }
+
+        .quote-refresh-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .quote-refresh-btn.is-loading {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .quote-status-notice {
+            background: var(--surface-elevated);
+            border: none;
+            color: var(--text-secondary);
+            border-radius: var(--radius-input);
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .quote-status-notice.is-stale {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .quote-status-notice.is-error {
+            background: var(--danger-bg);
+            color: var(--danger);
         }
 
         /* Rebalance Config Trigger Button */
@@ -3276,6 +3316,77 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             font-family: var(--font-mono);
         }
 
+        /* Generic Format Blank Spreadsheet Example */
+        .csv-example-table-wrap {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-input);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .csv-example-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: var(--font-sans);
+            user-select: none;
+        }
+
+        .csv-example-table.csv-example-shares {
+            min-width: 400px;
+        }
+
+        .csv-example-table.csv-example-value {
+            min-width: 280px;
+        }
+
+        .csv-example-table th,
+        .csv-example-table td {
+            border-right: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 7px 10px;
+        }
+
+        .csv-example-table thead th {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom-color: var(--border-hover);
+        }
+
+        .csv-example-table th.csv-example-corner,
+        .csv-example-table th.csv-example-row-num {
+            width: 36px;
+            background: var(--surface-elevated);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 7px 6px;
+            border-right-color: var(--border-hover);
+        }
+
+        .csv-example-table tbody td {
+            background: var(--surface-card);
+            height: 30px;
+        }
+
+        .csv-example-table th:last-child,
+        .csv-example-table td:last-child {
+            border-right: none;
+        }
+
+        .csv-example-table tbody tr:last-child th,
+        .csv-example-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
         /* CSV Error Banner */
         .csv-error-banner {
             font-size: 0.82rem;
@@ -3292,6 +3403,293 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             justify-content: flex-end;
             gap: 10px;
             margin-top: 4px;
+        }
+
+        .csv-modal-body-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .onboarding-home-spacer {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .onboarding-import-notice {
+            background: var(--accent-badge-bg);
+            color: var(--accent);
+            border: none;
+            border-radius: var(--radius-input);
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        /* Stacked CSV Upload above Onboarding */
+        #csvModalOverlay {
+            z-index: 10010;
+        }
+
+        /* First-Time Guided Onboarding Wizard */
+        #onboardingModalOverlay .onboarding-modal-card {
+            max-width: 760px;
+            width: 95%;
+            min-height: auto;
+            max-height: 88vh;
+            flex-direction: column;
+        }
+
+        .onboarding-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 24px 14px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .onboarding-title-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .onboarding-title-stack h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .onboarding-step-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--accent-badge-bg);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .onboarding-step-progress {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .onboarding-progress-seg {
+            width: 28px;
+            height: 4px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--track-bg);
+            transition: background 0.15s ease;
+        }
+
+        .onboarding-progress-seg.done,
+        .onboarding-progress-seg.active {
+            background: var(--accent);
+        }
+
+        .account-submit-row {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .account-submit-row .btn-account-primary,
+        .account-submit-row .onboarding-guest-btn {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        #onboardingModalOverlay .onboarding-guest-btn {
+            display: inline-flex !important;
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 12px 16px;
+        }
+
+        #onboardingModalOverlay .onboarding-guest-btn:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-input);
+            color: var(--accent);
+        }
+
+        .onboarding-auth-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        #onboardingAuthSlot .tab-pane > h3:first-child {
+            display: none;
+        }
+
+        .onboarding-link-btn {
+            background: none;
+            border: none;
+            padding: 2px 4px;
+            color: var(--accent);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .onboarding-link-btn:hover {
+            color: var(--accent-hover);
+        }
+
+        .onboarding-step1-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .btn-onboarding-upload {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-onboarding-upload:hover {
+            border-color: var(--border-hover);
+            color: var(--accent);
+            transform: translateY(-1px) translateZ(0);
+        }
+
+        .btn-onboarding-upload:active {
+            transform: translateY(0) translateZ(0);
+        }
+
+        .onboarding-mode-well {
+            background: var(--surface-input);
+            border: none;
+            border-radius: var(--radius-card);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .onboarding-mode-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .onboarding-step-desc {
+            margin-bottom: 16px;
+        }
+
+        #onboardingModalOverlay .deposit-well,
+        #onboardingModalOverlay .weight-meter-wrap {
+            margin-bottom: 4px;
+        }
+
+        #onboardingModalOverlay .setting-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .onboarding-modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 14px 24px 18px 24px;
+            border-top: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .btn-onboarding-back {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            min-width: 92px;
+        }
+
+        .btn-onboarding-back:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-input);
+            color: var(--text-primary);
+        }
+
+        .btn-onboarding-next {
+            min-width: 108px;
+        }
+
+        @media (max-width: 639px) {
+            .onboarding-modal-header {
+                padding: 16px 18px 12px 18px;
+            }
+
+            .account-submit-row {
+                flex-direction: column;
+            }
+
+            .onboarding-mode-well {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .onboarding-mode-well .capital-mode-group {
+                width: 100%;
+            }
+
+            .onboarding-mode-well .capital-mode-btn {
+                flex: 1;
+                min-height: 42px;
+                font-size: 13px;
+            }
+
+            .onboarding-modal-footer {
+                padding: 12px 18px 16px 18px;
+            }
+
+            .btn-onboarding-back,
+            .btn-onboarding-next {
+                flex: 1;
+                min-height: 44px;
+                justify-content: center;
+            }
         }
         /* Workspace Two-Pane & Responsive Architecture */
         .workspace-grid {
@@ -3390,6 +3788,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         .donut-title-badge {
             font-size: 11px;
             font-weight: 700;
+            line-height: 16px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: var(--text-secondary);
@@ -3397,8 +3796,8 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
         .donut-stage {
             position: relative;
-            width: 160px;
-            height: 160px;
+            width: 144px;
+            height: 144px;
         }
 
         .donut-svg {
@@ -3462,47 +3861,82 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             justify-content: center;
             width: 28px;
             height: 28px;
+            margin-top: 24px;
             border-radius: var(--radius-btn);
             background: var(--surface-input);
             color: var(--text-muted);
             flex-shrink: 0;
         }
 
+        .donut-charts-row.has-target {
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .donut-charts-row.has-target .donut-card {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .donut-charts-row.has-target .donut-flow-indicator {
+            width: 24px;
+            height: 24px;
+        }
+
         /* Tabular Interactive Tooltip Banner */
+        .donut-tooltip-slot {
+            display: flex;
+            align-items: flex-start;
+            min-height: 58px;
+            width: 100%;
+        }
+
         .donut-tooltip-banner {
+            width: 100%;
             background: var(--surface-input);
             border: none;
             border-radius: var(--radius-input);
-            padding: 8px 12px;
+            padding: 9px 12px;
             font-size: 12px;
+            line-height: 18px;
             color: var(--text-secondary);
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            min-height: 38px;
-            transition: all 0.15s ease;
+            min-height: 36px;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .donut-tooltip-info {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 8px;
             font-weight: 600;
             width: 100%;
         }
 
+        .donut-tooltip-info .legend-dot {
+            margin-top: 5.5px;
+        }
+
         .donut-tooltip-ticker {
             color: var(--text-primary);
             font-weight: 700;
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .donut-tooltip-stat {
             font-family: var(--font-mono);
             font-variant-numeric: tabular-nums;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
+            display: block;
+            flex: 1;
+            min-width: 0;
+            line-height: 18px;
+        }
+
+        .donut-tooltip-stat strong {
+            white-space: nowrap;
         }
 
         /* Donut Legend */
@@ -3512,7 +3946,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             gap: 6px;
             align-items: center;
             justify-content: center;
-            padding-top: 4px;
+            padding-top: 0;
         }
 
         .legend-pill {
@@ -3624,6 +4058,29 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             }
         }
 
+        @media (min-width: 900px) and (max-width: 1099px) {
+            .donut-charts-row.has-target {
+                gap: 4px;
+            }
+            .donut-charts-row.has-target .donut-stage {
+                width: clamp(114px, 12.2vw, 144px);
+                height: clamp(114px, 12.2vw, 144px);
+            }
+            .donut-charts-row.has-target .donut-flow-indicator {
+                width: 22px;
+                height: 22px;
+            }
+            .donut-charts-row.has-target .donut-center-metric {
+                width: 72px;
+            }
+            .donut-charts-row.has-target .donut-center-val {
+                font-size: 11.5px;
+            }
+            .donut-charts-row.has-target .donut-center-sub {
+                font-size: 9px;
+            }
+        }
+
         @media (max-width: 639px) {
             body {
                 padding: 16px 8px;
@@ -3631,6 +4088,37 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
             .card {
                 padding: 16px;
                 border-radius: var(--radius-card);
+            }
+            .donut-charts-row {
+                gap: 8px;
+            }
+            .donut-stage {
+                width: 124px;
+                height: 124px;
+            }
+            .donut-center-metric {
+                width: 72px;
+            }
+            .donut-center-val {
+                font-size: 12px;
+            }
+            .donut-charts-row.has-target {
+                flex-wrap: wrap;
+                justify-content: center;
+                row-gap: 8px;
+            }
+            .donut-charts-row.has-target .donut-card {
+                flex: 0 0 auto;
+            }
+            .donut-charts-row.has-target #donutTargetArrow {
+                flex-basis: 100%;
+                width: auto;
+                height: 24px;
+                margin-top: 0;
+                background: transparent;
+            }
+            .donut-charts-row.has-target #donutTargetArrow svg {
+                transform: rotate(90deg);
             }
             .table-headers {
                 display: flex;
@@ -3880,75 +4368,77 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 <div class="card">
             
             <!-- Deposit Well -->
-            <div class="section-header">
-                <div class="section-title-wrap">
-                    <label
-                        for="deposit"
-                        class="section-title"
-                    >Deposit/Withdraw Capital</label>
-                    <button
-                        type="button"
-                        class="info-tip-btn"
-                        data-tooltip="Select Deposit or Withdraw and enter the
-                            capital amount to allocate"
-                        aria-label="More info: Deposit/Withdraw Capital">
-                        <svg
-                            viewBox="0 0 20 20"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.4"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
-                            <circle class="info-tip-bg"
-                                cx="10" cy="10" r="10"
-                                stroke="none"></circle>
-                            <circle cx="10" cy="10" r="6">
-                            </circle>
-                            <line x1="10" y1="12.7"
-                                x2="10" y2="10"></line>
-                            <circle class="info-tip-dot"
-                                cx="10" cy="7.4" r="0.8"
-                                stroke="none"></circle>
-                        </svg>
-                    </button>
+            <div id="workspaceCapitalGroup">
+                <div class="section-header">
+                    <div class="section-title-wrap">
+                        <label
+                            for="deposit"
+                            class="section-title"
+                        >Deposit/Withdraw Capital</label>
+                        <button
+                            type="button"
+                            class="info-tip-btn"
+                            data-tooltip="Select Deposit or Withdraw and
+                                enter the capital amount to allocate"
+                            aria-label="More info: Deposit/Withdraw Capital">
+                            <svg
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <circle class="info-tip-bg"
+                                    cx="10" cy="10" r="10"
+                                    stroke="none"></circle>
+                                <circle cx="10" cy="10" r="6">
+                                </circle>
+                                <line x1="10" y1="12.7"
+                                    x2="10" y2="10"></line>
+                                <circle class="info-tip-dot"
+                                    cx="10" cy="7.4" r="0.8"
+                                    stroke="none"></circle>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <div class="deposit-well">
-                <div
-                    class="capital-mode-group"
-                    id="capitalModeGroup"
-                    role="group"
-                    aria-label="Capital flow type">
-                    <button
-                        type="button"
-                        class="capital-mode-btn active"
-                        id="btnModeDeposit"
-                        aria-pressed="true"
-                        onclick="setCapitalMode('deposit')">
-                        Deposit
-                    </button>
-                    <button
-                        type="button"
-                        class="capital-mode-btn"
-                        id="btnModeWithdraw"
-                        aria-pressed="false"
-                        onclick="setCapitalMode('withdraw')">
-                        Withdraw
-                    </button>
-                </div>
-                <div class="deposit-input-wrapper">
-                    <span class="deposit-currency">$</span>
-                    <input
-                        type="number"
-                        step="any"
-                        min="0"
-                        class="deposit-input"
-                        id="deposit"
-                        placeholder="0.00"
-                        autocomplete="off"
-                        onkeydown="preventNegativeInput(event)"
-                        oninput="onDepositInput(); saveFormData()">
+                <div class="deposit-well">
+                    <div
+                        class="capital-mode-group"
+                        id="capitalModeGroup"
+                        role="group"
+                        aria-label="Capital flow type">
+                        <button
+                            type="button"
+                            class="capital-mode-btn active"
+                            id="btnModeDeposit"
+                            aria-pressed="true"
+                            onclick="setCapitalMode('deposit')">
+                            Deposit
+                        </button>
+                        <button
+                            type="button"
+                            class="capital-mode-btn"
+                            id="btnModeWithdraw"
+                            aria-pressed="false"
+                            onclick="setCapitalMode('withdraw')">
+                            Withdraw
+                        </button>
+                    </div>
+                    <div class="deposit-input-wrapper">
+                        <span class="deposit-currency">$</span>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            class="deposit-input"
+                            id="deposit"
+                            placeholder="0.00"
+                            autocomplete="off"
+                            onkeydown="preventNegativeInput(event)"
+                            oninput="onDepositInput(); saveFormData()">
+                    </div>
                 </div>
             </div>
 
@@ -3974,6 +4464,30 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                             ></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="csv-upload-btn quote-refresh-btn"
+                        id="btnRefreshQuotes"
+                        style="display: none;"
+                        title="Refresh Core ETF Reference Prices (Delayed)"
+                        onclick="handleRefreshCoreQuotes()"
+                        aria-label="Refresh Core ETF Reference Prices">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"
+                            ></path>
+                            <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"
+                            ></path>
                         </svg>
                     </button>
                 </div>
@@ -4016,124 +4530,150 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 </button>
             </div>
 
-            <!-- Duplicate Holdings Resolution Banner -->
-            <div
-                id="duplicateNotice"
-                class="duplicate-notice"
-                style="display: none;">
-            </div>
+            <!-- Holdings Table & Footer Group -->
+            <div id="workspaceHoldingsGroup">
+                <!-- Core Quote Status Banner -->
+                <div
+                    id="quoteStatusNotice"
+                    class="quote-status-notice"
+                    role="status"
+                    aria-live="polite"
+                    style="display: none;">
+                </div>
 
-            <div class="table-headers" id="tableHeaders">
+                <!-- Duplicate Holdings Resolution Banner -->
                 <div
-                    class="header-sortable"
-                    onclick="onHeaderSortClick('none')"
-                    onkeydown="onHeaderSortKeyDown(event, 'none')"
-                    title="Reset to original order"
-                    role="button"
-                    tabindex="0">
-                    <span class="header-col-label">#</span>
+                    id="duplicateNotice"
+                    class="duplicate-notice"
+                    style="display: none;">
                 </div>
-                <div
-                    class="header-sortable"
-                    onclick="onHeaderSortClick('alpha')"
-                    onkeydown="onHeaderSortKeyDown(event, 'alpha')"
-                    title="Sort alphabetically"
-                    role="button"
-                    tabindex="0">
-                    <span class="header-col-label">Asset</span>
-                </div>
-                <div
-                    class="header-sortable"
-                    onclick="onHeaderSortClick('value')"
-                    onkeydown="onHeaderSortKeyDown(event, 'value')"
-                    title="Sort by current value"
-                    role="button"
-                    tabindex="0">
-                    <span class="header-col-label">Current Value</span>
-                </div>
-                <div
-                    class="header-sortable"
-                    onclick="onHeaderSortClick('target')"
-                    onkeydown="onHeaderSortKeyDown(event, 'target')"
-                    title="Sort by target weight"
-                    role="button"
-                    tabindex="0">
-                    <span class="header-col-label">Target</span>
-                </div>
-                <div class="th-action-col">
-                    <div class="sort-header-cell">
-                        <div
-                            class="sort-pill-container"
-                            id="sortPillContainer"
-                            title="Sort holdings">
-                            <select
-                                id="sortFieldSelect"
-                                class="sort-select"
-                                onchange="onSortFieldChange(this.value)"
-                                aria-label="Sort holdings by">
-                                <option value="none">--sort by--</option>
-                                <option value="alpha">Alphabetical</option>
-                                <option value="target">Target Weight</option>
-                                <option value="value">Value</option>
-                            </select>
-                            <button
-                                type="button"
-                                id="sortDirBtn"
-                                class="sort-dir-btn disabled"
-                                onclick="onToggleSortDirection()"
-                                title="Select a variable to sort"
-                                disabled
-                                aria-label="Toggle sort direction">
-                                <svg
-                                    viewBox="0 0 10 10"
-                                    width="8"
-                                    height="8"
-                                    aria-hidden="true">
-                                    <polygon points="1,3 9,3 5,8"
-                                        fill="currentColor"/>
-                                </svg>
-                            </button>
+
+                <div class="table-headers mode-shares" id="tableHeaders">
+                    <div
+                        class="header-sortable"
+                        onclick="onHeaderSortClick('none')"
+                        onkeydown="onHeaderSortKeyDown(event, 'none')"
+                        title="Reset to original order"
+                        role="button"
+                        tabindex="0">
+                        <span class="header-col-label">#</span>
+                    </div>
+                    <div
+                        class="header-sortable"
+                        onclick="onHeaderSortClick('alpha')"
+                        onkeydown="onHeaderSortKeyDown(event, 'alpha')"
+                        title="Sort alphabetically"
+                        role="button"
+                        tabindex="0">
+                        <span class="header-col-label">Asset</span>
+                    </div>
+                    <div
+                        class="header-sortable"
+                        onclick="onHeaderSortClick('price')"
+                        onkeydown="onHeaderSortKeyDown(event, 'price')"
+                        title="Sort by share price"
+                        role="button"
+                        tabindex="0">
+                        <span class="header-col-label">Share Price</span>
+                    </div>
+                    <div
+                        class="header-sortable"
+                        onclick="onHeaderSortClick('qty')"
+                        onkeydown="onHeaderSortKeyDown(event, 'qty')"
+                        title="Sort by quantity"
+                        role="button"
+                        tabindex="0">
+                        <span class="header-col-label">Quantity</span>
+                    </div>
+                    <div
+                        class="header-sortable"
+                        onclick="onHeaderSortClick('target')"
+                        onkeydown="onHeaderSortKeyDown(event, 'target')"
+                        title="Sort by target weight"
+                        role="button"
+                        tabindex="0">
+                        <span class="header-col-label">Target</span>
+                    </div>
+                    <div class="th-action-col">
+                        <div class="sort-header-cell">
+                            <div
+                                class="sort-pill-container"
+                                id="sortPillContainer"
+                                title="Sort holdings">
+                                <select
+                                    id="sortFieldSelect"
+                                    class="sort-select"
+                                    onchange="onSortFieldChange(this.value)"
+                                    aria-label="Sort holdings by">
+                                    <option value="none">--sort by--</option>
+                                    <option value="alpha">Alphabetical</option>
+                                    <option
+                                        value="target">Target Weight</option>
+                                    <option value="value">Value</option>
+                                    <option value="price">Share Price</option>
+                                    <option value="qty">Quantity</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    id="sortDirBtn"
+                                    class="sort-dir-btn disabled"
+                                    onclick="onToggleSortDirection()"
+                                    title="Select a variable to sort"
+                                    disabled
+                                    aria-label="Toggle sort direction">
+                                    <svg
+                                        viewBox="0 0 10 10"
+                                        width="8"
+                                        height="8"
+                                        aria-hidden="true">
+                                        <polygon points="1,3 9,3 5,8"
+                                            fill="currentColor"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="portfolioContainer" class="holdings-list">
-                <!-- Holding rows injected dynamically -->
-            </div>
-
-            <button
-                type="button"
-                class="btn btn-add btn-add-cutout"
-                id="btnAddAsset"
-                onclick="addHolding()">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                Add Asset
-            </button>
-
-            <!-- Target Weight Table Footer Bar -->
-            <div class="weight-meter-wrap">
-                <div class="weight-meter-content">
-                    <span class="weight-meter-title">Target Weight Total</span>
-                    <div class="weight-meter-label" id="meterLabel">
-                        Target Sum: <span>0%</span> / 100%
-                    </div>
+                <div id="portfolioContainer" class="holdings-list">
+                    <!-- Holding rows injected dynamically -->
                 </div>
-                <div class="weight-meter-bar-bg">
-                    <div
-                        id="meterFill"
-                        class="weight-meter-bar-fill"
-                        style="width: 0%;"
-                    ></div>
+
+                <button
+                    type="button"
+                    class="btn btn-add btn-add-cutout"
+                    id="btnAddAsset"
+                    onclick="addHolding()">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Asset
+                </button>
+
+                <!-- Target Weight Table Footer Bar -->
+                <div class="weight-meter-wrap">
+                    <div class="weight-meter-content">
+                        <span
+                            class="weight-meter-title"
+                        >Target Weight Total</span>
+                        <div class="weight-meter-label" id="meterLabel">
+                            Target Sum: <span>0%</span> / 100%
+                        </div>
+                    </div>
+                    <div class="weight-meter-bar-bg">
+                        <div
+                            id="meterFill"
+                            class="weight-meter-bar-fill"
+                            style="width: 0%;"
+                        ></div>
+                    </div>
                 </div>
             </div>
 
@@ -4199,7 +4739,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         <svg
                             id="donutBeforeSvg"
                             class="donut-svg"
-                            viewBox="0 0 160 160"
+                            viewBox="0 0 144 144"
                             aria-label="Current Portfolio Allocation Chart"
                         ></svg>
                         <div class="donut-center-metric">
@@ -4238,7 +4778,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         <svg
                             id="donutAfterSvg"
                             class="donut-svg"
-                            viewBox="0 0 160 160"
+                            viewBox="0 0 144 144"
                             aria-label="Projected Portfolio Allocation Chart"
                         ></svg>
                         <div class="donut-center-metric">
@@ -4253,12 +4793,63 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         </div>
                     </div>
                 </div>
+
+                <!-- Target Directional Flow Indicator -->
+                <div
+                    class="donut-flow-indicator"
+                    id="donutTargetArrow"
+                    style="display: none;"
+                    aria-hidden="true">
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+
+                <!-- Target Allocation Donut -->
+                <div
+                    class="donut-card"
+                    id="donutTargetCard"
+                    style="display: none;">
+                    <span
+                        class="donut-title-badge"
+                        id="donutTargetBadge"
+                    >Target</span>
+                    <div class="donut-stage">
+                        <svg
+                            id="donutTargetSvg"
+                            class="donut-svg"
+                            viewBox="0 0 144 144"
+                            aria-label="Target Portfolio Allocation Chart"
+                        ></svg>
+                        <div class="donut-center-metric">
+                            <span
+                                class="donut-center-sub"
+                                id="donutTargetSub"
+                            >Balanced</span>
+                            <span
+                                class="donut-center-val"
+                                id="donutTargetVal"
+                            >$0.00</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Tabular Interactive Tooltip Banner -->
-            <div id="donutTooltip" class="donut-tooltip-banner">
-                <div class="donut-tooltip-info" id="donutTooltipInfo">
-                    <span>Hover or tap a slice to inspect drift</span>
+            <div class="donut-tooltip-slot">
+                <div id="donutTooltip" class="donut-tooltip-banner">
+                    <div class="donut-tooltip-info" id="donutTooltipInfo">
+                        <span>Hover or tap a slice to inspect drift</span>
+                    </div>
                 </div>
             </div>
 
@@ -5095,12 +5686,23 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 line-height: 1.45;"
                         >
                         </div>
-                        <button
-                            type="submit"
-                            class="btn-account-primary"
-                            id="btnSignInSubmit">
-                            Sign In
-                        </button>
+                        <div class="account-submit-row">
+                            <button
+                                type="submit"
+                                class="btn-account-primary"
+                                id="btnSignInSubmit">
+                                Sign In
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-account-secondary
+                                    onboarding-guest-btn"
+                                id="btnOnboardingGuest"
+                                style="display: none;"
+                                onclick="handleContinueAsGuest()">
+                                Continue as Guest
+                            </button>
+                        </div>
 
                         <!-- Collapsible Emergency Recovery Section -->
                         <div
@@ -5531,12 +6133,23 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                                 line-height: 1.45;"
                         >
                         </div>
-                        <button
-                            type="submit"
-                            class="btn-account-primary"
-                            id="btnSignUpSubmit">
-                            Create Account
-                        </button>
+                        <div class="account-submit-row">
+                            <button
+                                type="submit"
+                                class="btn-account-primary"
+                                id="btnSignUpSubmit">
+                                Create Account
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-account-secondary
+                                    onboarding-guest-btn"
+                                id="btnOnboardingGuestSignUp"
+                                style="display: none;"
+                                onclick="handleContinueAsGuest()">
+                                Continue as Guest
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -5586,7 +6199,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 input precision.</p>
 
                 <!-- Complete Rebalance (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowComplete">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span
@@ -5685,7 +6298,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 </div>
 
                 <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowInputMode">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span
@@ -5728,6 +6341,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         <input
                             type="checkbox"
                             id="settingInputModeToggle"
+                            checked
                             onchange="
                                 onSettingInputModeToggle(this.checked)">
                         <span class="toggle-slider"></span>
@@ -5735,7 +6349,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 </div>
 
                 <!-- Fractional Shares (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowFractional">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span class="setting-title">Fractional Shares</span>
@@ -5784,7 +6398,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 </div>
 
                 <!-- Whole Dollar Rounding (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowRounding">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span
@@ -5953,7 +6567,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                     </div>
 
                     <!-- Base Currency Selector -->
-                    <div class="setting-row">
+                    <div class="setting-row" id="settingRowCurrency">
                         <div class="setting-info">
                             <div class="label-with-tip">
                                 <span class="setting-title">Base Currency</span>
@@ -5998,8 +6612,54 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         </select>
                     </div>
 
+                    <!-- Default Market Selector -->
+                    <div class="setting-row" id="settingRowDefaultMarket">
+                        <div class="setting-info">
+                            <div class="label-with-tip">
+                                <span
+                                    class="setting-title"
+                                >Default Market</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Preferred exchange for bare
+                                        tickers like IVV (US vs ASX)"
+                                    aria-label="More info: Default Market">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <select
+                            id="settingDefaultMarketSelect"
+                            class="setting-select"
+                            onchange="
+                                onSettingDefaultMarketChange(this.value)
+                            ">
+                            <option value="US">US (NYSE / NASDAQ)</option>
+                            <option value="ASX">ASX (Australia)</option>
+                        </select>
+                    </div>
+
                     <!-- Allow Duplicate Holdings (Toggle Switch) -->
-                    <div class="setting-row">
+                    <div class="setting-row" id="settingRowDuplicates">
                         <div class="setting-info">
                             <div class="label-with-tip">
                                 <span
@@ -6261,6 +6921,7 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 </button>
             </div>
 
+            <div id="csvModalBodyContent" class="csv-modal-body-content">
             <!-- Broker / CSV Format Selector -->
             <div class="csv-select-group">
                 <div class="csv-select-header-row">
@@ -6432,6 +7093,18 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                 </div>
             </div>
 
+            <!-- Generic Format Blank Spreadsheet Example -->
+            <div
+                id="csvFormatExampleBox"
+                class="csv-example-box"
+                style="display: none;">
+                <div class="csv-guide-header">Example Format</div>
+                <div
+                    id="csvFormatExampleWrap"
+                    class="csv-example-table-wrap">
+                </div>
+            </div>
+
             <!-- Strategy / Ledger Note (Visible when transaction-strategy
                  formats are selected) -->
             <div
@@ -6466,6 +7139,169 @@ family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
                         stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
+                </button>
+            </div>
+            </div>
+        </div>
+    </div>
+    <!-- First-Time Guided Onboarding Modal Overlay -->
+    <div
+        class="modal-overlay onboarding-overlay"
+        id="onboardingModalOverlay">
+        <div
+            class="info-modal-card card onboarding-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="onboardingModalTitle">
+            <div class="onboarding-modal-header">
+                <div class="onboarding-title-stack">
+                    <span
+                        class="onboarding-step-badge"
+                        id="onboardingStepBadge"
+                    >
+                    Welcome</span>
+                    <h3 id="onboardingModalTitle">Welcome to Rebalance</h3>
+                </div>
+                <div
+                    class="onboarding-step-progress"
+                    id="onboardingStepProgress"
+                    style="display: none;"
+                    aria-hidden="true">
+                    <span
+                        class="onboarding-progress-seg"
+                        data-step="1"></span>
+                    <span
+                        class="onboarding-progress-seg"
+                        data-step="2"></span>
+                    <span
+                        class="onboarding-progress-seg"
+                        data-step="3"></span>
+                </div>
+            </div>
+
+            <div class="info-modal-body" id="onboardingModalBody">
+                <!-- Step 0: Sign In / Create Account / Continue as Guest -->
+                <div id="onboardingStep0" style="display: none;">
+                    <div id="onboardingAuthSlot"></div>
+                    <div class="onboarding-auth-switch">
+                        <span
+                            id="onboardingAuthSwitchPrompt"
+                        >New to Rebalance?</span>
+                        <button
+                            type="button"
+                            class="onboarding-link-btn"
+                            id="btnOnboardingToggleAuth"
+                            onclick="toggleOnboardingAuthMode()">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 1: Enter Data -->
+                <div id="onboardingStep1" style="display: none;">
+                    <div id="onboardingStep1Entry">
+                        <div class="onboarding-step1-header">
+                            <span
+                                class="section-title"
+                            >Portfolio Holdings</span>
+                            <button
+                                type="button"
+                                class="btn-onboarding-upload"
+                                id="btnOnboardingUpload"
+                                onclick="openOnboardingUploadView()">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="14"
+                                    height="14"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path
+                                        d="M21 15v4a2 2 0 0 1-2 2H5
+                                            a2 2 0 0 1-2-2v-4">
+                                    </path>
+                                    <polyline points="17 8 12 3 7 8">
+                                    </polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15">
+                                    </line>
+                                </svg>
+                                Upload Data
+                            </button>
+                        </div>
+                        <div
+                            id="onboardingImportNotice"
+                            class="onboarding-import-notice"
+                            style="display: none;">
+                        </div>
+                        <div class="onboarding-mode-well">
+                            <span
+                                class="onboarding-mode-label"
+                            >Input Mode</span>
+                            <div
+                                class="capital-mode-group"
+                                id="onboardingInputModeGroup"
+                                role="group"
+                                aria-label="Holding input mode">
+                                <button
+                                    type="button"
+                                    class="capital-mode-btn active"
+                                    id="btnInputModeShares"
+                                    aria-pressed="true"
+                                    onclick="setOnboardingInputMode('shares')">
+                                    Share Price &amp; Quantity
+                                </button>
+                                <button
+                                    type="button"
+                                    class="capital-mode-btn"
+                                    id="btnInputModeValue"
+                                    aria-pressed="false"
+                                    onclick="setOnboardingInputMode('value')">
+                                    Current Value
+                                </button>
+                            </div>
+                        </div>
+                        <div id="onboardingHoldingsSlot"></div>
+                    </div>
+                    <div id="onboardingStep1Upload" style="display: none;">
+                        <div id="onboardingUploadSlot"></div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Set Deposit / Withdrawal -->
+                <div id="onboardingStep2" style="display: none;">
+                    <div id="onboardingCapitalSlot"></div>
+                </div>
+
+                <!-- Step 3: Set Configurations -->
+                <div id="onboardingStep3" style="display: none;">
+                    <p class="modal-pane-desc onboarding-step-desc">
+                        Customize rebalancing strategy, trade rules, and display
+                        preferences.
+                    </p>
+                    <div id="onboardingConfigSlot"></div>
+                </div>
+            </div>
+
+            <div
+                class="onboarding-modal-footer"
+                id="onboardingFooter"
+                style="display: none;">
+                <button
+                    type="button"
+                    class="btn btn-onboarding-back"
+                    id="btnOnboardingBack"
+                    onclick="onboardingPrevStep()">
+                    Back
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-calc btn-onboarding-next"
+                    id="btnOnboardingNext"
+                    onclick="onboardingNextStep()">
+                    Next
                 </button>
             </div>
         </div>
@@ -6503,6 +7339,13 @@ function getAppConfig() {
         crypto: {
             defaultGuestSalt: "guest_backup@rebalance.local",
             defaultBackupSalt: "backup@rebalance.local",
+        },
+        features: {
+            enableCloudSync: true,
+            enableEmergencyRecovery: true,
+            enableCsvBrokerAdapters: true,
+            enableNativePdfParser: true,
+            enableLiveQuotes: false,
         },
     };
 }
@@ -6950,14 +7793,55 @@ function initFeedbackConfig() {
     initBrandConfig();
 }
 
+const DEFAULT_MARKET_STORAGE_KEY = "rebalancer_default_market";
+
+function getDefaultMarket() {
+    try {
+        if (typeof localStorage !== "undefined") {
+            const val = localStorage.getItem(DEFAULT_MARKET_STORAGE_KEY);
+            if (val === "ASX" || val === "US") {
+                return val;
+            }
+        }
+    } catch (e) {}
+    return "US";
+}
+
+function onSettingDefaultMarketChange(newMarket) {
+    const normalized =
+        String(newMarket || "").trim().toUpperCase() === "ASX" ? "ASX" : "US";
+    try {
+        if (typeof localStorage !== "undefined") {
+            localStorage.setItem(DEFAULT_MARKET_STORAGE_KEY, normalized);
+        }
+    } catch (e) {}
+    const sel = document.getElementById("settingDefaultMarketSelect");
+    if (sel) {
+        sel.value = normalized;
+    }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
+    const needsOnboarding =
+        typeof shouldStartOnboarding === "function" &&
+        shouldStartOnboarding();
+    const initialStep =
+        needsOnboarding && typeof getSavedOnboardingStep === "function"
+            ? getSavedOnboardingStep()
+            : 0;
     initTheme();
     updateCurrencySymbols();
     loadFormData();
+    if (typeof updateRefreshQuotesButtonVisibility === "function") {
+        updateRefreshQuotesButtonVisibility();
+    }
     restoreSession();
     initBrandConfig();
     if (typeof initOtpInputs === "function") {
         initOtpInputs();
+    }
+    if (needsOnboarding && typeof openOnboardingModal === "function") {
+        openOnboardingModal(initialStep);
     }
 });
 
@@ -6979,6 +7863,7 @@ const ModalManager = {
         "configModalOverlay",
         "settingsModalOverlay",
         "csvModalOverlay",
+        "onboardingModalOverlay",
     ],
 
     open(overlayId, onOpen) {
@@ -6995,7 +7880,9 @@ const ModalManager = {
         const overlay = document.getElementById(overlayId);
         if (overlay) {
             overlay.classList.remove("active");
-            document.body.style.overflow = "";
+            if (!this.isAnyOpen()) {
+                document.body.style.overflow = "";
+            }
             if (typeof onClose === "function") onClose(overlay);
         }
     },
@@ -7007,6 +7894,24 @@ const ModalManager = {
         if (this.isOpen("configModalOverlay")) closeConfigModal();
         if (this.isOpen("settingsModalOverlay")) closeSettingsModal();
         if (this.isOpen("csvModalOverlay")) closeCsvModal();
+    },
+
+    closeTopmostOnEscape() {
+        if (this.isOpen("csvModalOverlay")) {
+            closeCsvModal();
+            return;
+        }
+        if (
+            typeof isOnboardingUploadActive === "function" &&
+            isOnboardingUploadActive()
+        ) {
+            closeOnboardingUploadView();
+            return;
+        }
+        if (this.isOpen("onboardingModalOverlay")) {
+            return;
+        }
+        this.closeAll();
     },
 
     isOpen(overlayId) {
@@ -7484,8 +8389,123 @@ function getInitialApiBaseUrl() {
     return prodUrl;
 }
 
+const CORE_QUOTES_STORAGE_KEY = "rebalance_core_quotes";
+const CORE_QUOTES_TTL_MS = 15 * 60 * 1000;
+
+function isLiveQuotesEnabled() {
+    const cfg = getAppConfig();
+    return Boolean(
+        cfg && cfg.features && cfg.features.enableLiveQuotes === true,
+    );
+}
+
 const RebalanceSync = {
     apiBaseUrl: getInitialApiBaseUrl(),
+    _coreQuotesCache: null,
+    _coreQuotesInflight: null,
+
+    clearCoreQuotesCache() {
+        this._coreQuotesCache = null;
+        this._coreQuotesInflight = null;
+        try {
+            if (typeof localStorage !== "undefined") {
+                localStorage.removeItem(CORE_QUOTES_STORAGE_KEY);
+            }
+        } catch (e) {}
+    },
+
+    async fetchCoreQuotes(forceRefresh = false) {
+        if (!isLiveQuotesEnabled() || !this.apiBaseUrl) {
+            return null;
+        }
+        const now = Date.now();
+        if (!forceRefresh) {
+            const mem = this._coreQuotesCache;
+            if (
+                mem &&
+                mem.data &&
+                now - Number(mem.fetchedAt || 0) < CORE_QUOTES_TTL_MS
+            ) {
+                return mem.data;
+            }
+            try {
+                if (typeof localStorage !== "undefined") {
+                    const raw = localStorage.getItem(CORE_QUOTES_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (
+                            parsed &&
+                            parsed.data &&
+                            parsed.data.quotes &&
+                            typeof parsed.data.quotes === "object" &&
+                            now - Number(parsed.fetchedAt || 0) <
+                                CORE_QUOTES_TTL_MS
+                        ) {
+                            this._coreQuotesCache = {
+                                fetchedAt: Number(parsed.fetchedAt),
+                                data: parsed.data,
+                            };
+                            return parsed.data;
+                        }
+                    }
+                }
+            } catch (e) {}
+            if (this._coreQuotesInflight) {
+                return await this._coreQuotesInflight;
+            }
+        }
+
+        const baseUrl = this.apiBaseUrl.replace(/\/+$/, "");
+        const reqPromise = (async () => {
+            try {
+                const res = await fetch(`${baseUrl}/api/quotes/core`, {
+                    method: "GET",
+                });
+                if (!res || !res.ok) {
+                    console.warn(
+                        "Core quotes fetch failed:",
+                        res ? res.status : "no_response",
+                    );
+                    return null;
+                }
+                const data = await res.json();
+                if (
+                    !data ||
+                    typeof data !== "object" ||
+                    !data.quotes ||
+                    typeof data.quotes !== "object"
+                ) {
+                    return null;
+                }
+                const entry = { fetchedAt: Date.now(), data };
+                this._coreQuotesCache = entry;
+                try {
+                    if (typeof localStorage !== "undefined") {
+                        localStorage.setItem(
+                            CORE_QUOTES_STORAGE_KEY,
+                            JSON.stringify(entry),
+                        );
+                    }
+                } catch (e) {}
+                return data;
+            } catch (err) {
+                console.warn(
+                    "Core quotes unreachable, using manual entry:",
+                    err,
+                );
+                return null;
+            }
+        })();
+
+        this._coreQuotesInflight = reqPromise;
+        try {
+            return await reqPromise;
+        } finally {
+            if (this._coreQuotesInflight === reqPromise) {
+                this._coreQuotesInflight = null;
+            }
+        }
+    },
 
     setApiBaseUrl(url) {
         const clean = (url || "").trim().replace(/\/+$/, "");
@@ -7824,6 +8844,79 @@ const RebalanceSync = {
     },
 };
 
+function lookupCoreQuote(ticker, quotesBundle, defaultMarket) {
+    const quotes =
+        quotesBundle &&
+        quotesBundle.quotes &&
+        typeof quotesBundle.quotes === "object"
+            ? quotesBundle.quotes
+            : quotesBundle;
+    if (
+        !ticker ||
+        typeof ticker !== "string" ||
+        !quotes ||
+        typeof quotes !== "object"
+    ) {
+        return null;
+    }
+
+    let norm = ticker.trim().toUpperCase();
+    if (!norm) return null;
+
+    if (norm.startsWith("ASX:")) {
+        norm = norm.slice(4).trim();
+        if (norm && !norm.includes(".")) {
+            norm = `${norm}.AX`;
+        }
+    } else {
+        const prefixMatch = norm.match(
+            /^(?:NYSEARCA|NYSE|NASDAQ|AMEX|BATS):(.+)$/,
+        );
+        if (prefixMatch && prefixMatch[1]) {
+            norm = prefixMatch[1].trim();
+        }
+    }
+    if (!norm) return null;
+
+    const toMatch = (symbol, entry) => {
+        if (!entry || typeof entry !== "object") return null;
+        const p = Number(entry.p);
+        if (!Number.isFinite(p) || p <= 0) return null;
+        return {
+            symbol,
+            price: p,
+            currency: entry.c || "",
+            exchange: entry.ex || "",
+            stale: Boolean(entry.stale),
+        };
+    };
+
+    if (norm.includes(".")) {
+        return toMatch(norm, quotes[norm]);
+    }
+
+    const mkt = String(
+        defaultMarket ||
+            (typeof getDefaultMarket === "function"
+                ? getDefaultMarket()
+                : "US") ||
+            "US",
+    )
+        .trim()
+        .toUpperCase();
+
+    if (mkt === "ASX") {
+        return (
+            toMatch(`${norm}.AX`, quotes[`${norm}.AX`]) ||
+            toMatch(norm, quotes[norm])
+        );
+    }
+    return (
+        toMatch(norm, quotes[norm]) ||
+        toMatch(`${norm}.AX`, quotes[`${norm}.AX`])
+    );
+}
+
 function serializePortfolioState() {
     const depositEl = document.getElementById("deposit");
     const minBuyEl = document.getElementById("minBuy");
@@ -8025,9 +9118,17 @@ async function handleSignUpSubmit(event) {
             false,
         );
 
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 400);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("signup", null);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 400);
+        }
     } catch (err) {
         showFeedback(
             "signUpFeedback",
@@ -8062,18 +9163,17 @@ async function handleSignInSubmit(event) {
         return;
     }
 
-    const account = await RebalanceSync.getAccount(email);
-    if (!account) {
-        showFeedback(
-            "signInFeedback",
-            "No account found with this email. Please create an account.",
-            true,
-        );
-        return;
-    }
-
     try {
         const keys = await RebalanceCrypto.deriveKeys(email, password);
+        const account = await RebalanceSync.getAccount(email, keys.authHash);
+        if (!account) {
+            showFeedback(
+                "signInFeedback",
+                "No account found with this email. Please create an account.",
+                true,
+            );
+            return;
+        }
         if (keys.authHash !== account.authHash) {
             showFeedback(
                 "signInFeedback",
@@ -8119,13 +9219,14 @@ async function handleSignInSubmit(event) {
         const rememberMeSignIn = remSignInEl ? remSignInEl.checked : true;
         saveSession(email, keys.rawKeyHex, keys.authHash, rememberMeSignIn);
 
+        let decryptedVault = null;
         if (account.vault) {
             try {
-                const decrypted = await RebalanceCrypto.decryptPortfolio(
+                decryptedVault = await RebalanceCrypto.decryptPortfolio(
                     account.vault,
                     keys.encryptionKey,
                 );
-                loadPortfolioFromState(decrypted);
+                loadPortfolioFromState(decryptedVault);
             } catch (decErr) {
                 console.error("Failed to decrypt stored vault:", decErr);
             }
@@ -8137,9 +9238,17 @@ async function handleSignInSubmit(event) {
             signInForm.reset();
         showFeedback("signInFeedback", "Signed in successfully!", false);
 
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 400);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("signin", decryptedVault);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 400);
+        }
     } catch (err) {
         showFeedback(
             "signInFeedback",
@@ -8246,7 +9355,10 @@ async function restoreSession() {
             encryptionKey: encryptionKey,
             rawKeyHex: session.rawKeyHex,
         };
-        const account = await RebalanceSync.getAccount(session.email);
+        const account = await RebalanceSync.getAccount(
+            session.email,
+            session.authHash,
+        );
         if (!account) {
             clearSession();
             updateAccountUI();
@@ -8286,6 +9398,13 @@ async function restoreSession() {
         }
 
         updateAccountUI();
+        if (
+            typeof isOnboardingStepActive === "function" &&
+            isOnboardingStepActive(1)
+        ) {
+            const backBtn = document.getElementById("btnOnboardingBack");
+            if (backBtn) backBtn.style.display = "none";
+        }
         return currentAccount;
     } catch (err) {
         console.error("Failed to restore session:", err);
@@ -8559,9 +9678,17 @@ async function handleRecoverAccount() {
                 " saved.",
             false,
         );
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 600);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("recover", restoredPortfolio);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 600);
+        }
     } catch (err) {
         showFeedback(
             "signInFeedback",
@@ -9011,9 +10138,17 @@ async function handleExecuteCleanSlate() {
             false,
         );
 
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 600);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("cleanslate", null);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 600);
+        }
     } catch (err) {
         console.error("Clean slate reset error:", err);
         showFeedback(
@@ -9260,6 +10395,7 @@ function onSettingCurrencyChange(newCur) {
     updateCurrencySymbols();
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -9291,6 +10427,7 @@ function onSettingRoundingToggle(isWhole) {
     }
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -9302,11 +10439,11 @@ function onSettingRoundingToggle(isWhole) {
 function isSharesInputMode() {
     try {
         return (
-            typeof localStorage !== "undefined" &&
-            localStorage.getItem("rebalancer_input_mode") === "shares"
+            typeof localStorage === "undefined" ||
+            localStorage.getItem("rebalancer_input_mode") !== "value"
         );
     } catch (e) {
-        return false;
+        return true;
     }
 }
 
@@ -9334,6 +10471,7 @@ function onSettingFractionalSharesToggle(isEnabled) {
     }
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -9621,11 +10759,24 @@ function onSettingInputModeToggle(isShares) {
         );
     }
 
+    const chk = document.getElementById("settingInputModeToggle");
+    if (chk) chk.checked = Boolean(isShares);
+    if (typeof updateOnboardingInputModeUI === "function") {
+        updateOnboardingInputModeUI();
+    }
+
     renderTableHeaders();
     renderRows();
+    if (typeof updateRefreshQuotesButtonVisibility === "function") {
+        updateRefreshQuotesButtonVisibility();
+    }
+    if (!isShares && typeof hideQuoteStatusNotice === "function") {
+        hideQuoteStatusNotice();
+    }
 
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -9823,6 +10974,7 @@ function formatMoney(amount, showSign = false) {
 }
 
 function updateConfigIndicator() {
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
     const btn = document.getElementById("configBtn");
     if (!btn || !btn.classList) return;
     const compEl = document.getElementById("completeRebalance");
@@ -9831,7 +10983,7 @@ function updateConfigIndicator() {
     const isActive =
         Boolean(compEl && compEl.checked) ||
         (!isNaN(minVal) && minVal > 0) ||
-        isSharesInputMode() ||
+        !isSharesInputMode() ||
         !isFractionalSharesEnabled() ||
         isWholeRoundingEnabled();
     btn.classList.toggle("has-active", isActive);
@@ -9902,6 +11054,11 @@ function openSettingsModal() {
         const curSelect = document.getElementById("settingCurrencySelect");
         if (curSelect) {
             curSelect.value = getCurrencySymbol();
+        }
+
+        const mktSelect = document.getElementById("settingDefaultMarketSelect");
+        if (mktSelect && typeof getDefaultMarket === "function") {
+            mktSelect.value = getDefaultMarket();
         }
 
         const dupToggle = document.getElementById(
@@ -11680,6 +12837,50 @@ function downloadCsvTemplate(event, formatOverride) {
     return { fileName, csvContent };
 }
 
+function buildGenericCsvExampleHtml(formatId) {
+    let columns = null;
+    let tableClass = "";
+    let ariaLabel = "";
+    if (formatId === "generic_shares") {
+        columns = ["Holding", "Quantity", "Share Price", "Weight"];
+        tableClass = "csv-example-table csv-example-shares";
+        ariaLabel =
+            "Blank example spreadsheet for Generic Share Price " +
+            "and Quantity Table";
+    } else if (formatId === "generic_value") {
+        columns = ["Holding", "Value", "Weight"];
+        tableClass = "csv-example-table csv-example-value";
+        ariaLabel =
+            "Blank example spreadsheet for Generic Value per " +
+            "Holding Table";
+    } else {
+        return "";
+    }
+
+    const headCols = columns
+        .map((col) => `<th scope="col">${col}</th>`)
+        .join("");
+    const emptyCells = columns.map(() => "<td></td>").join("");
+    const bodyRows = [1, 2, 3]
+        .map(
+            (num) =>
+                `<tr><th scope="row" class="csv-example-row-num">` +
+                `${num}</th>${emptyCells}</tr>`,
+        )
+        .join("");
+
+    return (
+        `<table class="${tableClass}" aria-label="${ariaLabel}">` +
+        `<thead><tr>` +
+        `<th scope="col" class="csv-example-corner" ` +
+        `aria-label="Row number"></th>` +
+        `${headCols}` +
+        `</tr></thead>` +
+        `<tbody>${bodyRows}</tbody>` +
+        `</table>`
+    );
+}
+
 function updateCsvGuide(formatId) {
     const guideEl = document.getElementById("csvGuideContent");
     if (!guideEl) return;
@@ -11717,6 +12918,14 @@ function updateCsvGuide(formatId) {
             );
         }
     }
+    const exampleBox = document.getElementById("csvFormatExampleBox");
+    const exampleWrap = document.getElementById("csvFormatExampleWrap");
+    if (exampleBox && exampleWrap) {
+        exampleBox.style.display = isGeneric ? "block" : "none";
+        exampleWrap.innerHTML = isGeneric
+            ? buildGenericCsvExampleHtml(formatId)
+            : "";
+    }
 }
 
 function openCsvModal() {
@@ -11730,6 +12939,13 @@ function openCsvModal() {
 }
 
 function closeCsvModal() {
+    if (
+        typeof isOnboardingUploadActive === "function" &&
+        isOnboardingUploadActive()
+    ) {
+        closeOnboardingUploadView();
+        return;
+    }
     ModalManager.close("csvModalOverlay", () => {
         resetCsvDropState();
         hideCsvError();
@@ -13080,14 +14296,23 @@ function executeCsvImport() {
 
     closeCsvModal();
 
+    const s = count === 1 ? "" : "s";
+    const msg =
+        `Successfully imported ${count} holding${s} from ` +
+        fileTypeLabel;
+    if (
+        typeof isOnboardingOpen === "function" &&
+        isOnboardingOpen() &&
+        typeof showOnboardingImportNotice === "function"
+    ) {
+        showOnboardingImportNotice(msg);
+        return;
+    }
+
     const noticeEl = document.getElementById("calcNotice");
     if (noticeEl) {
         noticeEl.style.display = "block";
         noticeEl.style.color = "var(--accent)";
-        const s = count === 1 ? "" : "s";
-        const msg =
-            `Successfully imported ${count} holding${s} from ` +
-            fileTypeLabel;
         noticeEl.textContent = msg;
         noticeEl.innerText = msg;
         setTimeout(() => {
@@ -13102,7 +14327,7 @@ function executeCsvImport() {
 // Close active modals on Escape key
 document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" || e.keyCode === 27) {
-        ModalManager.closeAll();
+        ModalManager.closeTopmostOnEscape();
     }
 });
 
@@ -13148,7 +14373,15 @@ function canMoveRight(input) {
 }
 
 function handleGridKeyNavigation(e) {
-    if (isAnyModalOpen()) return;
+    const uploadOpen =
+        typeof isOnboardingUploadActive === "function" &&
+        isOnboardingUploadActive();
+    const inStep1 =
+        typeof isOnboardingStepActive === "function" &&
+        isOnboardingStepActive(1) &&
+        !uploadOpen &&
+        !ModalManager.isOpen("csvModalOverlay");
+    if (isAnyModalOpen() && !inStep1) return;
 
     const target = e.target || document.activeElement;
     if (!target || !target.id) return;
@@ -13211,7 +14444,7 @@ function handleGridKeyNavigation(e) {
             if (r > 1) {
                 const prevId = colType + "_" + (r - 1);
                 focusAndSelect(document.getElementById(prevId));
-            } else if (r === 1) {
+            } else if (r === 1 && !inStep1) {
                 focusAndSelect(document.getElementById("deposit"));
             }
         }
@@ -13259,7 +14492,7 @@ function handleGridKeyNavigation(e) {
                     focusAndSelect(
                         document.getElementById(prevCols[prevCols.length - 1]),
                     );
-                } else if (r === 1) {
+                } else if (r === 1 && !inStep1) {
                     focusAndSelect(document.getElementById("deposit"));
                 }
             }
@@ -13324,7 +14557,8 @@ function renderRows() {
                                 spellcheck="false"
                                 autocorrect="off"
                                 oninput="updateHolding(${index}, 't',
-                                    this.value)">
+                                    this.value)"
+                                onblur="handleTickerBlur(${index})">
                         </div>
                         <div class="input-group">
                             <span class="input-prefix">${curSym}</span>
@@ -13424,6 +14658,7 @@ function renderRows() {
     updateWeightSummary();
     renderDonutCharts();
     checkDuplicateHoldings();
+    updateRefreshQuotesButtonVisibility();
 }
 
 function updateHolding(index, field, value) {
@@ -13504,7 +14739,15 @@ function addHolding(
         const newTop = addBtn.getBoundingClientRect().top;
         const delta = newTop - prevTop;
         if (delta > 0) {
-            if (
+            const inStep1 =
+                typeof isOnboardingStepActive === "function" &&
+                isOnboardingStepActive(1);
+            const modalBody = inStep1 && typeof document !== "undefined"
+                ? document.getElementById("onboardingModalBody")
+                : null;
+            if (modalBody && typeof modalBody.scrollTop === "number") {
+                modalBody.scrollTop += delta;
+            } else if (
                 typeof window !== "undefined" &&
                 typeof window.scrollBy === "function"
             ) {
@@ -13752,6 +14995,7 @@ function updateMinBuyState() {
             minBuyEl.value = "0";
         }
     }
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
     const minBuyInput = minBuyEl ? minBuyEl.value.trim() : "";
     const minBuyVal = parseFloat(minBuyInput);
     const depositEl = document.getElementById("deposit");
@@ -13885,14 +15129,16 @@ function loadFormData() {
             capitalMode = "deposit";
             updateCapitalModeUI();
             initDefaultHoldings();
-            onToggleCompleteRebalance();
+            clearError();
+            setCalcButtonUpToDate(false);
             renderRows();
         }
     } else {
         capitalMode = "deposit";
         updateCapitalModeUI();
         initDefaultHoldings();
-        onToggleCompleteRebalance();
+        clearError();
+        setCalcButtonUpToDate(false);
         renderRows();
     }
     updateAccountUI();
@@ -13926,6 +15172,7 @@ function resetPage() {
     currentDuplicateInfo = null;
     clearDuplicateHighlight();
     hideDuplicateNotice();
+    hideQuoteStatusNotice();
     initDefaultHoldings();
     renderRows();
     setCalcButtonUpToDate(false);
@@ -14298,6 +15545,187 @@ function handleAllowDuplicates() {
     checkDuplicateHoldings();
 }
 
+function updateRefreshQuotesButtonVisibility() {
+    const btn = document.getElementById("btnRefreshQuotes");
+    if (!btn) return;
+    const enabled =
+        typeof isLiveQuotesEnabled === "function" && isLiveQuotesEnabled();
+    const visible = Boolean(isSharesInputMode() && enabled);
+    btn.style.display = visible ? "inline-flex" : "none";
+}
+
+function showQuoteStatusNotice(message, tone = "info") {
+    const el = document.getElementById("quoteStatusNotice");
+    if (!el || !message) return;
+    el.innerText = message;
+    if (el.classList) {
+        el.classList.toggle("is-stale", tone === "stale");
+        el.classList.toggle("is-error", tone === "error");
+    }
+    el.style.display = "block";
+}
+
+function hideQuoteStatusNotice() {
+    const el = document.getElementById("quoteStatusNotice");
+    if (!el) return;
+    el.innerText = "";
+    if (el.classList) {
+        el.classList.remove("is-stale");
+        el.classList.remove("is-error");
+    }
+    el.style.display = "none";
+}
+
+async function handleTickerBlur(index) {
+    const enabled =
+        typeof isLiveQuotesEnabled === "function" && isLiveQuotesEnabled();
+    if (!enabled || !isSharesInputMode() || !holdingsData[index]) {
+        return false;
+    }
+    const rawTicker = (holdingsData[index].t || "").trim();
+    const rawPrice =
+        holdingsData[index].p !== undefined && holdingsData[index].p !== null
+            ? String(holdingsData[index].p).trim()
+            : "";
+    if (!rawTicker || rawPrice !== "") {
+        return false;
+    }
+
+    const bundle = await RebalanceSync.fetchCoreQuotes(false);
+    if (!bundle || !holdingsData[index]) return false;
+
+    const latestTicker = (holdingsData[index].t || "").trim();
+    const latestPrice =
+        holdingsData[index].p !== undefined && holdingsData[index].p !== null
+            ? String(holdingsData[index].p).trim()
+            : "";
+    if (latestTicker !== rawTicker || latestPrice !== "") {
+        return false;
+    }
+
+    const mkt = typeof getDefaultMarket === "function"
+        ? getDefaultMarket()
+        : "US";
+    const match = lookupCoreQuote(rawTicker, bundle, mkt);
+    if (!match) return false;
+
+    const priceStr = String(match.price);
+    const priceInput = document.getElementById(`price_${index + 1}`);
+    if (priceInput) {
+        priceInput.value = priceStr;
+    }
+    updateHolding(index, "p", priceStr);
+
+    const symTag = match.currency
+        ? `${match.symbol} · ${match.currency}`
+        : match.symbol;
+    const staleTag = match.stale ? " (Stale)" : "";
+    showQuoteStatusNotice(
+        `Applied ${symTag}${staleTag} — Core ETF Reference Prices (Delayed)`,
+        match.stale ? "stale" : "info",
+    );
+    return true;
+}
+
+async function handleRefreshCoreQuotes() {
+    const enabled =
+        typeof isLiveQuotesEnabled === "function" && isLiveQuotesEnabled();
+    if (!enabled || !isSharesInputMode()) {
+        return { updatedCount: 0, matched: [] };
+    }
+
+    const btn = document.getElementById("btnRefreshQuotes");
+    if (btn) {
+        btn.disabled = true;
+        if (btn.classList) btn.classList.add("is-loading");
+    }
+
+    try {
+        const bundle = await RebalanceSync.fetchCoreQuotes(true);
+        if (!bundle || !bundle.quotes) {
+            showQuoteStatusNotice(
+                "Core ETF Reference Prices unavailable. Enter prices manually.",
+                "error",
+            );
+            return { updatedCount: 0, matched: [], unavailable: true };
+        }
+
+        const mkt = typeof getDefaultMarket === "function"
+            ? getDefaultMarket()
+            : "US";
+        const matched = [];
+        let anyStale = false;
+        let unmatchedCount = 0;
+
+        holdingsData.forEach((h, idx) => {
+            const rawTicker = h && h.t ? String(h.t).trim() : "";
+            if (!rawTicker) return;
+            const match = lookupCoreQuote(rawTicker, bundle, mkt);
+            if (!match) {
+                unmatchedCount++;
+                return;
+            }
+            const priceStr = String(match.price);
+            h.p = priceStr;
+            const rawQ = h.q !== undefined && h.q !== null
+                ? String(h.q).trim()
+                : "";
+            const qNum = parseFloat(rawQ);
+            if (rawQ !== "" && !isNaN(qNum)) {
+                h.v = String(Math.round(match.price * qNum * 10000) / 10000);
+            }
+            const priceInput = document.getElementById(`price_${idx + 1}`);
+            if (priceInput) {
+                priceInput.value = priceStr;
+            }
+            matched.push(match);
+            if (match.stale) anyStale = true;
+        });
+
+        if (matched.length > 0) {
+            renderRows();
+            saveFormData();
+            clearError();
+            setCalcButtonUpToDate(false);
+            scheduleReactiveCalculation();
+
+            const preview = matched
+                .slice(0, 4)
+                .map((m) =>
+                    m.currency ? `${m.symbol} · ${m.currency}` : m.symbol,
+                )
+                .join(", ");
+            const extra =
+                matched.length > 4 ? ` +${matched.length - 4} more` : "";
+            const unit = matched.length === 1 ? "price" : "prices";
+            const staleNote = anyStale ? " · Stale price notice" : "";
+            showQuoteStatusNotice(
+                `Updated ${matched.length} ${unit} (${preview}${extra}) — ` +
+                    `Core ETF Reference Prices (Delayed)${staleNote}`,
+                anyStale ? "stale" : "info",
+            );
+        } else {
+            showQuoteStatusNotice(
+                "No matching Core ETF Reference Prices found. " +
+                    "Enter prices manually.",
+                "info",
+            );
+        }
+
+        return {
+            updatedCount: matched.length,
+            matched,
+            anyStale,
+            unmatchedCount,
+        };
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            if (btn.classList) btn.classList.remove("is-loading");
+        }
+    }
+}
+
 // =========================================================================
 // SUB-SYSTEM 6: MATHEMATICAL CORE REBALANCING ENGINE
 // - DynaReb Allocation Algorithm (runDynaRebAlgorithm)
@@ -14509,15 +15937,17 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
             : document.createElement(tag);
     };
 
+    const midR = (R + r) / 2;
+    const ringW = R - r;
     const positive = items.filter((it) => it.val > 0.0001);
     if (totalVal <= 0 || positive.length === 0) {
         const circle = createSvgEl("circle");
         circle.setAttribute("cx", String(cx));
         circle.setAttribute("cy", String(cy));
-        circle.setAttribute("r", "58");
+        circle.setAttribute("r", String(midR));
         circle.setAttribute("fill", "none");
         circle.setAttribute("stroke", "var(--track-bg)");
-        circle.setAttribute("stroke-width", "24");
+        circle.setAttribute("stroke-width", String(ringW));
         svgEl.appendChild(circle);
         return;
     }
@@ -14527,10 +15957,10 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
         const circle = createSvgEl("circle");
         circle.setAttribute("cx", String(cx));
         circle.setAttribute("cy", String(cy));
-        circle.setAttribute("r", "58");
+        circle.setAttribute("r", String(midR));
         circle.setAttribute("fill", "none");
         circle.setAttribute("stroke", p.color);
-        circle.setAttribute("stroke-width", "24");
+        circle.setAttribute("stroke-width", String(ringW));
         circle.setAttribute("class", `donut-slice slice-asset-${p.index}`);
         circle.setAttribute("data-asset-idx", String(p.index));
         circle.onmouseenter = () => onDonutAssetMouseEnter(p.index);
@@ -14766,10 +16196,16 @@ function renderDonutCharts(resultData) {
     if (resultData) {
         lastComputedRebalanceResult = resultData;
     }
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
+    const rowWrap = document.getElementById("donutChartsRow");
     const beforeSvg = document.getElementById("donutBeforeSvg");
     const afterSvg = document.getElementById("donutAfterSvg");
+    const targetArrow = document.getElementById("donutTargetArrow");
+    const targetCard = document.getElementById("donutTargetCard");
+    const targetSvg = document.getElementById("donutTargetSvg");
     const beforeValEl = document.getElementById("donutBeforeVal");
     const afterValEl = document.getElementById("donutAfterVal");
+    const targetValEl = document.getElementById("donutTargetVal");
     const afterBadgeEl = document.getElementById("donutAfterBadge");
     const afterSubEl = document.getElementById("donutAfterSub");
     const statusEl = document.getElementById("visualizerStatus");
@@ -14777,7 +16213,7 @@ function renderDonutCharts(resultData) {
     if (!beforeSvg || !afterSvg) return;
 
     const sym = getCurrencySymbol();
-    const cx = 80, cy = 80, R = 70, r = 46;
+    const cx = 72, cy = 72, R = 70, r = 46;
 
     let beforeItems = [];
     let totalBeforeVal = 0;
@@ -14805,6 +16241,9 @@ function renderDonutCharts(resultData) {
 
     let afterItems = [];
     let totalAfterVal = 0;
+    let targetItems = [];
+    let totalTargetVal = 0;
+    let showTargetRing = false;
     const res = lastComputedRebalanceResult;
 
     if (res && Array.isArray(res.assets) && res.assets.length > 0) {
@@ -14826,16 +16265,39 @@ function renderDonutCharts(resultData) {
                 cut: a.cut || 0
             });
         });
+        const isBal = res.isPortfolioBalanced !== undefined
+            ? Boolean(res.isPortfolioBalanced)
+            : (
+                !res.isThresholdWarning &&
+                (res.next_deposit === undefined ||
+                 res.next_deposit <= 0.005)
+            );
+        showTargetRing = !isBal;
+        if (showTargetRing) {
+            const extraNeeded =
+                res.next_deposit > 0.005 ? res.next_deposit : 0;
+            totalTargetVal = Math.max(0, totalAfterVal + extraNeeded);
+            res.assets.forEach((a, idx) => {
+                const assetIdx =
+                    a.origIndex !== undefined ? a.origIndex : idx;
+                const color = getHoldingColor(assetIdx);
+                const rawTarget = a.raw_targ_weight !== undefined
+                    ? a.raw_targ_weight
+                    : (a.targ_weight || 0);
+                const normW = a.targ_weight || 0;
+                targetItems.push({
+                    index: assetIdx,
+                    ticker: formatDonutTicker(a.name, assetIdx),
+                    val: normW * totalTargetVal,
+                    color,
+                    targetWeight: rawTarget * 100,
+                    cut: 0
+                });
+            });
+        }
         if (afterBadgeEl) afterBadgeEl.innerText = "Projected";
         if (afterSubEl) afterSubEl.innerText = "New Total";
         if (statusEl) {
-            const isBal = res.isPortfolioBalanced !== undefined
-                ? Boolean(res.isPortfolioBalanced)
-                : (
-                    !res.isThresholdWarning &&
-                    (res.next_deposit === undefined ||
-                     res.next_deposit <= 0.005)
-                );
             if (isBal) {
                 statusEl.className = "visualizer-status-pill balanced";
                 statusEl.innerText = "Target Reached ✓";
@@ -14854,7 +16316,7 @@ function renderDonutCharts(resultData) {
                     `+${sym}${needAmt} more to reach target`;
             } else {
                 statusEl.className = "visualizer-subtitle";
-                statusEl.innerText = "Current vs Projected";
+                statusEl.innerText = "Current vs Projected vs Target";
             }
         }
     } else {
@@ -14899,6 +16361,26 @@ function renderDonutCharts(resultData) {
 
     renderDonutSvg(beforeSvg, beforeItems, totalBeforeVal, cx, cy, R, r);
     renderDonutSvg(afterSvg, afterItems, totalAfterVal, cx, cy, R, r);
+
+    if (rowWrap && rowWrap.classList) {
+        rowWrap.classList.toggle("has-target", showTargetRing);
+    }
+    if (showTargetRing) {
+        if (targetArrow) targetArrow.style.display = "";
+        if (targetCard) targetCard.style.display = "";
+        if (targetValEl) {
+            targetValEl.innerText =
+                `${sym}${formatCompactCurrency(totalTargetVal)}`;
+        }
+        renderDonutSvg(
+            targetSvg, targetItems, totalTargetVal, cx, cy, R, r
+        );
+    } else {
+        if (targetArrow) targetArrow.style.display = "none";
+        if (targetCard) targetCard.style.display = "none";
+        if (targetSvg) targetSvg.innerHTML = "";
+    }
+
     renderDonutLegend(legendEl, beforeItems);
 
     if (
@@ -14907,6 +16389,691 @@ function renderDonutCharts(resultData) {
         holdingsData[activeDonutPinnedIndex]
     ) {
         highlightDonutAsset(activeDonutPinnedIndex);
+    }
+}
+
+// =========================================================================
+// First-Time Guided Onboarding Wizard Controller
+// - Prompts first-time users to Sign In, Create Account, or Continue as Guest
+// - Guides users through Holdings -> Deposit/Withdrawal -> Configurations
+// - Live-mounts canonical workspace/modal sections without duplicating DOM IDs
+// =========================================================================
+
+const ONBOARDING_DONE_KEY = "rebalance_onboarding_done";
+const ONBOARDING_STEP_KEY = "rebalance_onboarding_step";
+
+let onboardingCurrentStep = 0;
+let onboardingAuthMode = "signin";
+let onboardingStep1UploadActive = false;
+let onboardingImportNoticeTimer = null;
+const onboardingMounts = [];
+
+function hasNonEmptyHoldings(holdings) {
+    if (!Array.isArray(holdings)) return false;
+    return holdings.some((h) => {
+        if (!h || typeof h !== "object") return false;
+        return [h.t, h.v, h.p, h.q, h.w].some(
+            (val) =>
+                val !== undefined &&
+                val !== null &&
+                String(val).trim() !== "",
+        );
+    });
+}
+
+function hasSavedVaultHoldings(stateObj) {
+    return Boolean(stateObj && hasNonEmptyHoldings(stateObj.holdings));
+}
+
+function hasLocalSavedData() {
+    try {
+        if (
+            typeof sessionStorage !== "undefined" &&
+            sessionStorage.getItem("rebalance_session")
+        ) {
+            return true;
+        }
+        if (typeof localStorage !== "undefined") {
+            if (localStorage.getItem("rebalance_session")) {
+                return true;
+            }
+            const rawState = localStorage.getItem("rebalancer_state");
+            if (rawState) {
+                const parsed = JSON.parse(rawState);
+                if (parsed && hasNonEmptyHoldings(parsed.holdings)) {
+                    return true;
+                }
+                const depStr =
+                    parsed &&
+                    parsed.deposit !== undefined &&
+                    parsed.deposit !== null
+                        ? String(parsed.deposit).trim()
+                        : "";
+                const depVal = parseFloat(depStr);
+                if (depStr !== "" && !isNaN(depVal) && depVal > 0) {
+                    return true;
+                }
+            }
+        }
+    } catch (e) {}
+    return false;
+}
+
+function getSavedOnboardingStep() {
+    try {
+        if (typeof localStorage !== "undefined") {
+            const raw = localStorage.getItem(ONBOARDING_STEP_KEY);
+            if (raw === "0" || raw === "1" || raw === "2" || raw === "3") {
+                return parseInt(raw, 10);
+            }
+        }
+    } catch (e) {}
+    return 0;
+}
+
+function shouldStartOnboarding() {
+    try {
+        if (typeof localStorage !== "undefined") {
+            if (localStorage.getItem(ONBOARDING_DONE_KEY) === "true") {
+                return false;
+            }
+            const savedStep = localStorage.getItem(ONBOARDING_STEP_KEY);
+            if (
+                savedStep === "0" ||
+                savedStep === "1" ||
+                savedStep === "2" ||
+                savedStep === "3"
+            ) {
+                return true;
+            }
+        }
+    } catch (e) {}
+    if (hasLocalSavedData()) {
+        return false;
+    }
+    return true;
+}
+
+function isOnboardingOpen() {
+    return (
+        typeof ModalManager !== "undefined" &&
+        ModalManager.isOpen("onboardingModalOverlay")
+    );
+}
+
+function isOnboardingStepActive(step) {
+    return isOnboardingOpen() && onboardingCurrentStep === step;
+}
+
+function isOnboardingUploadActive() {
+    return isOnboardingStepActive(1) && onboardingStep1UploadActive;
+}
+
+function restoreMountedEntry(entry) {
+    if (!entry || !entry.node) return;
+    const { node, slotEl, parent, placeholder } = entry;
+    if (
+        placeholder &&
+        placeholder.parentNode &&
+        typeof placeholder.parentNode.insertBefore === "function"
+    ) {
+        placeholder.parentNode.insertBefore(node, placeholder);
+        if (typeof placeholder.parentNode.removeChild === "function") {
+            placeholder.parentNode.removeChild(placeholder);
+        }
+    } else if (parent && typeof parent.appendChild === "function") {
+        parent.appendChild(node);
+    } else if (slotEl && Array.isArray(slotEl.children)) {
+        const idx = slotEl.children.indexOf(node);
+        if (idx !== -1) slotEl.children.splice(idx, 1);
+    }
+}
+
+function unmountSingleNode(targetNode) {
+    if (!targetNode) return;
+    for (let i = onboardingMounts.length - 1; i >= 0; i--) {
+        if (onboardingMounts[i] && onboardingMounts[i].node === targetNode) {
+            const entry = onboardingMounts.splice(i, 1)[0];
+            restoreMountedEntry(entry);
+        }
+    }
+}
+
+function mountNodeOnce(node, slotEl, keepSpacer = false) {
+    if (!node || !slotEl) return;
+    for (let i = 0; i < onboardingMounts.length; i++) {
+        if (onboardingMounts[i] && onboardingMounts[i].node === node) {
+            if (onboardingMounts[i].slotEl === slotEl) return;
+            unmountSingleNode(node);
+            break;
+        }
+    }
+    const parent = node.parentNode || null;
+    let placeholder = null;
+    if (parent && typeof parent.insertBefore === "function") {
+        if (keepSpacer && typeof document !== "undefined" &&
+            typeof document.createElement === "function") {
+            const spacer = document.createElement("div");
+            spacer.className = "onboarding-home-spacer";
+            const h = node.offsetHeight || 0;
+            if (h > 0 && spacer.style) spacer.style.height = h + "px";
+            placeholder = spacer;
+        } else if (
+            typeof document !== "undefined" &&
+            typeof document.createComment === "function"
+        ) {
+            placeholder = document.createComment("onboarding-anchor");
+        }
+        if (placeholder) parent.insertBefore(placeholder, node);
+    }
+    if (typeof slotEl.appendChild === "function") {
+        slotEl.appendChild(node);
+    }
+    onboardingMounts.push({ node, slotEl, parent, placeholder });
+}
+
+function unmountOnboardingContent() {
+    while (onboardingMounts.length > 0) {
+        restoreMountedEntry(onboardingMounts.pop());
+    }
+    onboardingStep1UploadActive = false;
+
+    const guestSignIn = document.getElementById("btnOnboardingGuest");
+    if (guestSignIn) guestSignIn.style.display = "none";
+    const guestSignUp = document.getElementById("btnOnboardingGuestSignUp");
+    if (guestSignUp) guestSignUp.style.display = "none";
+
+    const impNotice = document.getElementById("onboardingImportNotice");
+    if (impNotice) {
+        impNotice.innerText = "";
+        impNotice.style.display = "none";
+    }
+    if (onboardingImportNoticeTimer) {
+        clearTimeout(onboardingImportNoticeTimer);
+        onboardingImportNoticeTimer = null;
+    }
+
+    if (typeof switchAccountTab === "function") {
+        switchAccountTab("status");
+    }
+}
+
+function showOnboardingImportNotice(msg) {
+    const noticeEl = document.getElementById("onboardingImportNotice");
+    if (!noticeEl || !msg) return;
+    noticeEl.textContent = msg;
+    noticeEl.innerText = msg;
+    noticeEl.style.display = "block";
+    if (onboardingImportNoticeTimer) {
+        clearTimeout(onboardingImportNoticeTimer);
+    }
+    onboardingImportNoticeTimer = setTimeout(() => {
+        if (noticeEl) {
+            noticeEl.style.display = "none";
+        }
+        onboardingImportNoticeTimer = null;
+    }, 4000);
+}
+
+function openOnboardingUploadView() {
+    if (!isOnboardingStepActive(1)) return;
+    onboardingStep1UploadActive = true;
+    const impNotice = document.getElementById("onboardingImportNotice");
+    if (impNotice) {
+        impNotice.innerText = "";
+        impNotice.style.display = "none";
+    }
+    renderOnboardingStep();
+    if (typeof populateCsvFormatDropdown === "function") {
+        populateCsvFormatDropdown();
+    }
+    const sel = document.getElementById("csvFormatSelect");
+    if (sel && typeof updateCsvGuide === "function") {
+        updateCsvGuide(sel.value);
+    }
+}
+
+function closeOnboardingUploadView() {
+    if (!onboardingStep1UploadActive) return;
+    onboardingStep1UploadActive = false;
+    if (typeof resetCsvDropState === "function") resetCsvDropState();
+    if (typeof hideCsvError === "function") hideCsvError();
+    unmountSingleNode(document.getElementById("csvModalBodyContent"));
+    renderOnboardingStep();
+}
+
+function updateOnboardingInputModeUI() {
+    const isShares =
+        typeof isSharesInputMode === "function" ? isSharesInputMode() : true;
+    const sharesBtn = document.getElementById("btnInputModeShares");
+    const valueBtn = document.getElementById("btnInputModeValue");
+    if (sharesBtn) {
+        if (sharesBtn.classList) {
+            sharesBtn.classList.toggle("active", isShares);
+        }
+        if (typeof sharesBtn.setAttribute === "function") {
+            sharesBtn.setAttribute("aria-pressed", isShares ? "true" : "false");
+        }
+    }
+    if (valueBtn) {
+        if (valueBtn.classList) {
+            valueBtn.classList.toggle("active", !isShares);
+        }
+        if (typeof valueBtn.setAttribute === "function") {
+            valueBtn.setAttribute("aria-pressed", !isShares ? "true" : "false");
+        }
+    }
+}
+
+function setOnboardingInputMode(mode) {
+    const wantShares = mode !== "value";
+    if (typeof onSettingInputModeToggle === "function") {
+        onSettingInputModeToggle(wantShares);
+    }
+    updateOnboardingInputModeUI();
+}
+
+function updateOnboardingAuthSwitchUI() {
+    const promptEl = document.getElementById("onboardingAuthSwitchPrompt");
+    const toggleBtn = document.getElementById("btnOnboardingToggleAuth");
+    const isSignUp = onboardingAuthMode === "signup";
+    if (promptEl) {
+        promptEl.innerText = isSignUp
+            ? "Already have an account?"
+            : "New to Rebalance?";
+    }
+    if (toggleBtn) {
+        toggleBtn.innerText = isSignUp ? "Sign In" : "Create Account";
+    }
+}
+
+function toggleOnboardingAuthMode(forceMode) {
+    if (forceMode === "signin" || forceMode === "signup") {
+        onboardingAuthMode = forceMode;
+    } else {
+        onboardingAuthMode =
+            onboardingAuthMode === "signup" ? "signin" : "signup";
+    }
+    if (isOnboardingStepActive(0)) {
+        renderOnboardingStep();
+    } else {
+        updateOnboardingAuthSwitchUI();
+    }
+}
+
+function renderOnboardingStep() {
+    if (typeof hideInfoTooltip === "function") {
+        hideInfoTooltip();
+    }
+
+    const step = onboardingCurrentStep;
+    const signInPane = document.getElementById("tab-pane-acc-signin");
+    const signUpPane = document.getElementById("tab-pane-acc-signup");
+    const csvBody = document.getElementById("csvModalBodyContent");
+
+    if (step !== 0) {
+        unmountSingleNode(signInPane);
+        unmountSingleNode(signUpPane);
+        const guestSignIn = document.getElementById("btnOnboardingGuest");
+        if (guestSignIn) guestSignIn.style.display = "none";
+        const guestSignUp = document.getElementById("btnOnboardingGuestSignUp");
+        if (guestSignUp) guestSignUp.style.display = "none";
+    }
+    if (step !== 1) {
+        onboardingStep1UploadActive = false;
+        unmountSingleNode(csvBody);
+    }
+
+    for (let i = 0; i <= 3; i++) {
+        const panel = document.getElementById(`onboardingStep${i}`);
+        if (panel) {
+            panel.style.display = i === step ? "" : "none";
+        }
+    }
+
+    const badgeEl = document.getElementById("onboardingStepBadge");
+    const titleEl = document.getElementById("onboardingModalTitle");
+    const progEl = document.getElementById("onboardingStepProgress");
+    const footerEl = document.getElementById("onboardingFooter");
+    const backBtn = document.getElementById("btnOnboardingBack");
+    const nextBtn = document.getElementById("btnOnboardingNext");
+    const showUpload = step === 1 && onboardingStep1UploadActive;
+
+    if (step === 0) {
+        if (badgeEl) badgeEl.innerText = "Welcome";
+        if (titleEl) {
+            titleEl.innerText =
+                onboardingAuthMode === "signup"
+                    ? "Create Account"
+                    : "Sign In or Continue as Guest";
+        }
+        if (progEl) progEl.style.display = "none";
+        if (footerEl) footerEl.style.display = "none";
+    } else {
+        const titles = {
+            1: showUpload ? "Upload Portfolio CSV / Excel" : "Enter Data",
+            2: "Set Deposit / Withdrawal",
+            3: "Set Configurations",
+        };
+        if (badgeEl) badgeEl.innerText = `Step ${step} of 3`;
+        if (titleEl) titleEl.innerText = titles[step] || "Setup";
+        if (progEl) {
+            progEl.style.display = "flex";
+            const segs =
+                typeof progEl.querySelectorAll === "function"
+                    ? progEl.querySelectorAll(".onboarding-progress-seg")
+                    : [];
+            if (segs && typeof segs.forEach === "function") {
+                segs.forEach((seg) => {
+                    const sAttr =
+                        typeof seg.getAttribute === "function"
+                            ? seg.getAttribute("data-step")
+                            : null;
+                    const sNum = parseInt(sAttr, 10);
+                    if (seg.classList) {
+                        seg.classList.toggle("active", sNum === step);
+                        seg.classList.toggle("done", sNum < step);
+                    }
+                });
+            }
+        }
+        if (footerEl) footerEl.style.display = "flex";
+        if (backBtn) {
+            const hideBack = Boolean(
+                step === 1 &&
+                    !showUpload &&
+                    typeof currentAccount !== "undefined" &&
+                    currentAccount &&
+                    currentAccount.email,
+            );
+            backBtn.style.display = hideBack ? "none" : "";
+        }
+        if (nextBtn) {
+            nextBtn.style.display = showUpload ? "none" : "";
+            nextBtn.innerText = step === 3 ? "Finish" : "Next";
+        }
+    }
+
+    if (step === 0) {
+        const authSlot = document.getElementById("onboardingAuthSlot");
+        const isSignUp = onboardingAuthMode === "signup";
+        unmountSingleNode(isSignUp ? signInPane : signUpPane);
+        const paneEl = isSignUp ? signUpPane : signInPane;
+        if (paneEl && authSlot) {
+            mountNodeOnce(paneEl, authSlot, false);
+            if (paneEl.classList) paneEl.classList.add("active");
+        }
+        const guestSignIn = document.getElementById("btnOnboardingGuest");
+        const guestSignUp = document.getElementById("btnOnboardingGuestSignUp");
+        if (guestSignIn) guestSignIn.style.display = isSignUp ? "none" : "";
+        if (guestSignUp) guestSignUp.style.display = isSignUp ? "" : "none";
+        updateOnboardingAuthSwitchUI();
+    } else if (step === 1) {
+        const entryEl = document.getElementById("onboardingStep1Entry");
+        const uploadEl = document.getElementById("onboardingStep1Upload");
+        const holdingsGroup = document.getElementById("workspaceHoldingsGroup");
+        const holdingsSlot = document.getElementById("onboardingHoldingsSlot");
+        mountNodeOnce(holdingsGroup, holdingsSlot, true);
+
+        if (showUpload) {
+            if (entryEl) entryEl.style.display = "none";
+            if (uploadEl) uploadEl.style.display = "";
+            const uploadSlot = document.getElementById("onboardingUploadSlot");
+            mountNodeOnce(csvBody, uploadSlot, false);
+        } else {
+            if (entryEl) entryEl.style.display = "";
+            if (uploadEl) uploadEl.style.display = "none";
+            unmountSingleNode(csvBody);
+            updateOnboardingInputModeUI();
+            if (typeof renderTableHeaders === "function") renderTableHeaders();
+            if (typeof renderRows === "function") renderRows();
+            if (typeof updateCurrencySymbols === "function") {
+                updateCurrencySymbols();
+            }
+        }
+    } else if (step === 2) {
+        const capGroup = document.getElementById("workspaceCapitalGroup");
+        const capSlot = document.getElementById("onboardingCapitalSlot");
+        mountNodeOnce(capGroup, capSlot, true);
+        if (typeof updateCapitalModeUI === "function") updateCapitalModeUI();
+        if (typeof updateCurrencySymbols === "function") {
+            updateCurrencySymbols();
+        }
+    } else if (step === 3) {
+        const roundToggle = document.getElementById("settingRoundingToggle");
+        if (roundToggle && typeof isWholeRoundingEnabled === "function") {
+            roundToggle.checked = isWholeRoundingEnabled();
+        }
+        const fracToggle = document.getElementById(
+            "settingFractionalSharesToggle",
+        );
+        if (fracToggle && typeof isFractionalSharesEnabled === "function") {
+            fracToggle.checked = isFractionalSharesEnabled();
+        }
+        const curSelect = document.getElementById("settingCurrencySelect");
+        if (curSelect && typeof getCurrencySymbol === "function") {
+            curSelect.value = getCurrencySymbol();
+        }
+        const dupToggle = document.getElementById(
+            "settingAllowDuplicatesToggle",
+        );
+        if (dupToggle && typeof isAllowDuplicatesEnabled === "function") {
+            dupToggle.checked = isAllowDuplicatesEnabled();
+        }
+        if (typeof updateCurrencySymbols === "function") {
+            updateCurrencySymbols();
+        }
+
+        const configSlot = document.getElementById("onboardingConfigSlot");
+        const rowIds = [
+            "configRowComplete",
+            "minBuyWell",
+            "configRowFractional",
+            "configRowRounding",
+            "settingRowCurrency",
+            "settingRowDuplicates",
+        ];
+        rowIds.forEach((id) => {
+            mountNodeOnce(document.getElementById(id), configSlot, false);
+        });
+    }
+
+    const bodyEl = document.getElementById("onboardingModalBody");
+    if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+function setOnboardingStep(step) {
+    const numeric = Number(step);
+    const clamped = isNaN(numeric) ? 0 : Math.max(0, Math.min(3, numeric));
+    onboardingCurrentStep = clamped;
+    try {
+        if (typeof localStorage !== "undefined") {
+            localStorage.setItem(ONBOARDING_STEP_KEY, String(clamped));
+        }
+    } catch (e) {}
+    renderOnboardingStep();
+}
+
+function openOnboardingModal(initialStep = 0) {
+    onboardingAuthMode = "signin";
+    onboardingStep1UploadActive = false;
+    if (typeof ModalManager !== "undefined") {
+        ModalManager.open("onboardingModalOverlay");
+    }
+    setOnboardingStep(initialStep);
+}
+
+function handleContinueAsGuest() {
+    setOnboardingStep(1);
+}
+
+function onboardingPrevStep() {
+    if (isOnboardingUploadActive()) {
+        closeOnboardingUploadView();
+        return;
+    }
+    if (
+        onboardingCurrentStep === 1 &&
+        typeof currentAccount !== "undefined" &&
+        currentAccount &&
+        currentAccount.email
+    ) {
+        return;
+    }
+    if (onboardingCurrentStep > 0) {
+        setOnboardingStep(onboardingCurrentStep - 1);
+    }
+}
+
+function onboardingNextStep() {
+    if (onboardingCurrentStep < 3) {
+        setOnboardingStep(onboardingCurrentStep + 1);
+    } else {
+        completeOnboarding(true);
+    }
+}
+
+function onOnboardingAuthSuccess(source, decryptedVault) {
+    if (
+        (source === "signin" || source === "recover") &&
+        hasSavedVaultHoldings(decryptedVault)
+    ) {
+        completeOnboarding(true);
+        return;
+    }
+    setOnboardingStep(1);
+}
+
+function canAutoCalculateAfterOnboarding() {
+    if (!Array.isArray(holdingsData) || holdingsData.length === 0) {
+        return false;
+    }
+    if (
+        typeof checkDuplicateHoldings === "function" &&
+        typeof isAllowDuplicatesEnabled === "function" &&
+        !isAllowDuplicatesEnabled() &&
+        checkDuplicateHoldings()
+    ) {
+        return false;
+    }
+    if (
+        typeof checkLowestSharePriceCondition === "function" &&
+        checkLowestSharePriceCondition().isViolated
+    ) {
+        return false;
+    }
+
+    const isShares =
+        typeof isSharesInputMode === "function" ? isSharesInputMode() : true;
+    let validCount = 0;
+    let totalWeight = 0;
+    let totalVal = 0;
+
+    const trimField = (val) =>
+        val !== undefined && val !== null ? String(val).trim() : "";
+
+    for (let i = 0; i < holdingsData.length; i++) {
+        const h = holdingsData[i];
+        if (!h) continue;
+        const ticker = (h.t || "").trim();
+        const rawW = trimField(h.w);
+        const rawV = trimField(h.v);
+        const rawP = trimField(h.p);
+        const rawQ = trimField(h.q);
+        const w = parseFloat(rawW);
+        const v = parseFloat(rawV);
+        const p = parseFloat(rawP);
+        const q = parseFloat(rawQ);
+
+        const isBlank = isShares
+            ? ticker === "" &&
+              (rawP === "" || isNaN(p)) &&
+              (rawQ === "" || isNaN(q)) &&
+              (rawW === "" || isNaN(w))
+            : ticker === "" &&
+              (rawV === "" || isNaN(v)) &&
+              (rawW === "" || isNaN(w));
+        if (isBlank) continue;
+
+        if (ticker === "" || rawW === "" || isNaN(w) || w < 0) return false;
+        if (isShares) {
+            if (rawP === "" || isNaN(p) || p < 0) return false;
+            if (rawQ === "" || isNaN(q) || q < 0) return false;
+            totalVal += p * q;
+        } else {
+            if (rawV === "" || isNaN(v) || v < 0) return false;
+            totalVal += v;
+        }
+        validCount++;
+        totalWeight += w;
+    }
+
+    if (validCount === 0 || totalWeight <= 0) return false;
+    const roundedWeight = Math.round(totalWeight * 10) / 10;
+    if (roundedWeight > 100) return false;
+
+    const compEl = document.getElementById("completeRebalance");
+    const isComplete = compEl ? compEl.checked : false;
+    const depEl = document.getElementById("deposit");
+    const depStr = depEl && depEl.value ? depEl.value.trim() : "";
+    const depVal = parseFloat(depStr);
+    const minEl = document.getElementById("minBuy");
+    const minVal = minEl ? parseFloat(minEl.value) : 0;
+
+    if (isComplete) {
+        if (Math.abs(totalWeight - 100) > 0.5) return false;
+        if (
+            typeof isWithdrawMode === "function" &&
+            isWithdrawMode() &&
+            !isNaN(depVal) &&
+            depVal > totalVal + 0.0001
+        ) {
+            return false;
+        }
+        return true;
+    }
+
+    if (depStr === "" || isNaN(depVal) || depVal <= 0) return false;
+    if (!isNaN(minVal) && minVal > 0 && depVal < minVal) return false;
+    if (
+        typeof isWithdrawMode === "function" &&
+        isWithdrawMode() &&
+        depVal > totalVal + 0.0001
+    ) {
+        return false;
+    }
+    return true;
+}
+
+function completeOnboarding(shouldAutoCalc = true) {
+    try {
+        if (typeof localStorage !== "undefined") {
+            localStorage.setItem(ONBOARDING_DONE_KEY, "true");
+            localStorage.removeItem(ONBOARDING_STEP_KEY);
+        }
+    } catch (e) {}
+
+    unmountOnboardingContent();
+    if (typeof ModalManager !== "undefined") {
+        ModalManager.close("onboardingModalOverlay");
+    }
+
+    if (typeof saveFormData === "function") saveFormData();
+    if (typeof updateAccountUI === "function") updateAccountUI();
+    if (typeof updateConfigIndicator === "function") updateConfigIndicator();
+    if (typeof updateCurrencySymbols === "function") updateCurrencySymbols();
+    if (typeof renderRows === "function") renderRows();
+    if (typeof updateRefreshQuotesButtonVisibility === "function") {
+        updateRefreshQuotesButtonVisibility();
+    }
+    if (typeof updateMinBuyState === "function") updateMinBuyState();
+
+    if (
+        shouldAutoCalc &&
+        canAutoCalculateAfterOnboarding() &&
+        typeof calculateRebalance === "function"
+    ) {
+        calculateRebalance(true);
     }
 }
 
@@ -14940,6 +17107,7 @@ function setCalcButtonUpToDate(isUpToDate) {
 let reactiveCalcTimer = null;
 
 function scheduleReactiveCalculation() {
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
     if (typeof window === "undefined" || window.innerWidth < 900) return;
     if (reactiveCalcTimer) {
         clearTimeout(reactiveCalcTimer);
@@ -16596,6 +18764,7 @@ if (typeof window !== "undefined") {
     window.populateCsvFormatDropdown = populateCsvFormatDropdown;
     window.onCsvFormatChange = onCsvFormatChange;
     window.updateCsvGuide = updateCsvGuide;
+    window.buildGenericCsvExampleHtml = buildGenericCsvExampleHtml;
     window.triggerCsvFileInput = triggerCsvFileInput;
     window.handleCsvFileChange = handleCsvFileChange;
     window.handleCsvDragOver = handleCsvDragOver;
@@ -16640,6 +18809,37 @@ if (typeof window !== "undefined") {
     window.handleMergeDuplicate = handleMergeDuplicate;
     window.handleIgnoreDuplicate = handleIgnoreDuplicate;
     window.handleAllowDuplicates = handleAllowDuplicates;
+    window.hasLocalSavedData = hasLocalSavedData;
+    window.hasSavedVaultHoldings = hasSavedVaultHoldings;
+    window.getSavedOnboardingStep = getSavedOnboardingStep;
+    window.shouldStartOnboarding = shouldStartOnboarding;
+    window.isOnboardingOpen = isOnboardingOpen;
+    window.isOnboardingStepActive = isOnboardingStepActive;
+    window.openOnboardingModal = openOnboardingModal;
+    window.setOnboardingStep = setOnboardingStep;
+    window.onboardingNextStep = onboardingNextStep;
+    window.onboardingPrevStep = onboardingPrevStep;
+    window.handleContinueAsGuest = handleContinueAsGuest;
+    window.toggleOnboardingAuthMode = toggleOnboardingAuthMode;
+    window.setOnboardingInputMode = setOnboardingInputMode;
+    window.updateOnboardingInputModeUI = updateOnboardingInputModeUI;
+    window.isOnboardingUploadActive = isOnboardingUploadActive;
+    window.openOnboardingUploadView = openOnboardingUploadView;
+    window.closeOnboardingUploadView = closeOnboardingUploadView;
+    window.showOnboardingImportNotice = showOnboardingImportNotice;
+    window.onOnboardingAuthSuccess = onOnboardingAuthSuccess;
+    window.completeOnboarding = completeOnboarding;
+    window.unmountOnboardingContent = unmountOnboardingContent;
+    window.isLiveQuotesEnabled = isLiveQuotesEnabled;
+    window.getDefaultMarket = getDefaultMarket;
+    window.onSettingDefaultMarketChange = onSettingDefaultMarketChange;
+    window.lookupCoreQuote = lookupCoreQuote;
+    window.handleTickerBlur = handleTickerBlur;
+    window.handleRefreshCoreQuotes = handleRefreshCoreQuotes;
+    window.updateRefreshQuotesButtonVisibility =
+        updateRefreshQuotesButtonVisibility;
+    window.showQuoteStatusNotice = showQuoteStatusNotice;
+    window.hideQuoteStatusNotice = hideQuoteStatusNotice;
 }
 </script>
 </body>

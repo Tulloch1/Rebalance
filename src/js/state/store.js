@@ -1,4 +1,5 @@
 function updateConfigIndicator() {
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
     const btn = document.getElementById("configBtn");
     if (!btn || !btn.classList) return;
     const compEl = document.getElementById("completeRebalance");
@@ -7,7 +8,7 @@ function updateConfigIndicator() {
     const isActive =
         Boolean(compEl && compEl.checked) ||
         (!isNaN(minVal) && minVal > 0) ||
-        isSharesInputMode() ||
+        !isSharesInputMode() ||
         !isFractionalSharesEnabled() ||
         isWholeRoundingEnabled();
     btn.classList.toggle("has-active", isActive);
@@ -78,6 +79,11 @@ function openSettingsModal() {
         const curSelect = document.getElementById("settingCurrencySelect");
         if (curSelect) {
             curSelect.value = getCurrencySymbol();
+        }
+
+        const mktSelect = document.getElementById("settingDefaultMarketSelect");
+        if (mktSelect && typeof getDefaultMarket === "function") {
+            mktSelect.value = getDefaultMarket();
         }
 
         const dupToggle = document.getElementById(

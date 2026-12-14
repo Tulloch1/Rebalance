@@ -36,6 +36,7 @@ function onSettingCurrencyChange(newCur) {
     updateCurrencySymbols();
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -67,6 +68,7 @@ function onSettingRoundingToggle(isWhole) {
     }
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -78,11 +80,11 @@ function onSettingRoundingToggle(isWhole) {
 function isSharesInputMode() {
     try {
         return (
-            typeof localStorage !== "undefined" &&
-            localStorage.getItem("rebalancer_input_mode") === "shares"
+            typeof localStorage === "undefined" ||
+            localStorage.getItem("rebalancer_input_mode") !== "value"
         );
     } catch (e) {
-        return false;
+        return true;
     }
 }
 
@@ -110,6 +112,7 @@ function onSettingFractionalSharesToggle(isEnabled) {
     }
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"
@@ -397,11 +400,24 @@ function onSettingInputModeToggle(isShares) {
         );
     }
 
+    const chk = document.getElementById("settingInputModeToggle");
+    if (chk) chk.checked = Boolean(isShares);
+    if (typeof updateOnboardingInputModeUI === "function") {
+        updateOnboardingInputModeUI();
+    }
+
     renderTableHeaders();
     renderRows();
+    if (typeof updateRefreshQuotesButtonVisibility === "function") {
+        updateRefreshQuotesButtonVisibility();
+    }
+    if (!isShares && typeof hideQuoteStatusNotice === "function") {
+        hideQuoteStatusNotice();
+    }
 
     const resultsSection = document.getElementById("resultsSection");
     if (
+        !(typeof isOnboardingOpen === "function" && isOnboardingOpen()) &&
         resultsSection &&
         resultsSection.style.display !== "none" &&
         typeof calculateRebalance === "function"

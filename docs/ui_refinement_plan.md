@@ -3,7 +3,7 @@
 **Target Milestone:** Institutional FinTech UI Polish (9.5/10 Quality Grade)  
 **Branch:** `main` (mirrored from `dev`)  
 **Parity Target:** `c:\Users\willi\Desktop\Rebalancing\index.html` (100% 0-diff)  
-**Testing Target:** 275 Master Tests + 3,000 Fuzz Invariants + 28 Worker Tests (100% passing)  
+**Testing Target:** 301 Master Tests + 3,000 Fuzz Invariants + 28 Worker Tests (100% passing)  
 
 ---
 
@@ -25,7 +25,7 @@ flowchart TD
     end
 
     subgraph Phase3["Phase 3: Verification & Parity"]
-        C1["Run node tests/run_all.js (All 303 tests green)"]
+        C1["Run node tests/run_all.js (All 315 tests green)"]
         C2["Enforce Strict 80-Character Rule across all lines"]
         C3["Mirror to root index.html & verify fc.exe /b parity"]
     end
@@ -225,6 +225,54 @@ Following user feedback and reference analysis of the **Betashares Direct** inte
   * Retained `#sortPillContainer`, `#sortFieldSelect`, and `#sortDirBtn` in the
     DOM, synchronized 100% bidirectionally with column header clicks.
   * 275 master tests, 3,000 fuzz simulations, and 28 backend tests passing.
+
+---
+
+## 7. Phase 5: Light Mode Default, Circular Hover Tooltips, Deposit/Withdraw Toggle & 3-Ring Allocation Drift (Completed)
+
+### Task 5.1: Light Mode Default, Anti-FOUC Bootstrap & Header Cleanup
+* Switched default theme to `light` (`data-theme="light"` in `shell_head.html` and `initTheme()` in `preferences.js`) and added synchronous `<script id="themeBootstrap">` before `<style>` to prevent flash of unstyled/dark theme.
+* Removed the top-left `.brand-icon` `$` badge (`header.html`) and updated `.modal-close-btn` to a `32px × 32px` rounded square (`var(--radius-btn)`).
+* Normalized lowercase user tickers to uppercase (`formatDonutTicker()`) across legend pills and tooltip inspections.
+
+### Task 5.2: Unified Circular Hover `(i)` Tooltips (`modal_view.js`, `04_components.css`)
+* Replaced verbose static subtitles across workspace and modals with 11 `.info-tip-btn` triggers using a unified `20×20` geometric SVG with a concentric circular `.info-tip-bg` hover fill and floating `#infoTooltipPopover`.
+
+### Task 5.3: Deposit/Withdraw Capital Rework & Non-Negative Input (Part 18)
+* Moved `Deposit/Withdraw Capital` into a `.section-header` with `.section-title` styling above `.deposit-well`, paired with mutually exclusive **Deposit** (`#btnModeDeposit`, active emerald fill) and **Withdraw** (`#btnModeWithdraw`, outlined emerald card button) controls.
+* Disallowed negative `#deposit` entries (`min="0"`, `preventNegativeInput()`, `sanitizeDepositInput()`), drove sign from `capitalMode`, migrated legacy negative saved states on load, and restored `"deposit"` mode across resets.
+
+### Task 5.4: `Allocation Drift` Typography, `Projected` + Conditional 3rd `Target` Ring & Ring-Centered Arrows
+* Unified `.visualizer-title` typography with `.section-title`, renamed the post-trade chart to `Projected` (`New Total`), added `#visualizerStatus` pill (`Target Reached ✓` or `+$X more to reach target`), and added a conditional 3rd `Target` ring (`Balanced` at `New Total + Needed`) when unbalanced.
+* Trimmed SVG stage boxes from `160px` to `144px` (`viewBox="0 0 144 144"`, `cx = cy = 72`) so all 3 rings fit on desktop (`>= 1100px`), added `900px–1099px` fluid scaling and `< 640px` 2-top / 1-bottom wrapping, and aligned flow arrows (`line-height: 16px` title badge + `margin-top: 24px` indicator) to the center of the rings.
+* **Verification:** 287 master tests (Parts 1–18), 3,000 fuzz simulations (40,334 invariant checks), and 28 backend tests passing (315 total automated tests green, 0 line-length violations, `fc.exe /b` 0-diff parity).
+
+---
+
+## 8. Phase 6: First-Time Guided Onboarding Wizard, Default Shares Mode, Dashboard Freeze, Inline Upload, Hover-Flicker-Free Tooltip Slot & Generic CSV Format Example (Completed)
+
+### Task 6.1: Default Shares Mode, Strictly Guided Onboarding Wizard & Fresh-Device Auth Fix (Part 19)
+* Switched the app-wide default holding input mode to **Share Price & Quantity Input** (`isSharesInputMode()` defaults to `true`, `#settingInputModeToggle` checked by default in `config_modal.html`, static headers updated in `workspace.html`), and updated `#configDot` to flag non-default **Value Mode** (`!isSharesInputMode()`).
+* Implemented strictly guided first-time onboarding (`src/markup/modals/onboarding_modal.html`, `src/js/ui/onboarding_view.js`, `src/styles/05_modals.css`) with Option B completion persistence (`rebalance_onboarding_done`) and mid-wizard step resumption (`rebalance_onboarding_step`), plus `loadFormData()` guard preventing premature blank `rebalancer_state` writes on initial empty load.
+* Built Steps 0–3 using live DOM mounting (`mountNodeOnce` / `unmountOnboardingContent` + `.onboarding-home-spacer` height placeholders): Step 0 (Sign In + Create Account toggle + **Continue as Guest** `#btnOnboardingGuest`), Step 1 (**Upload Data** + `Share Price & Quantity` / `Current Value` mode buttons + Portfolio Holdings with Step 1 auto-scroll and 2D keyboard grid support), Step 2 (`Deposit/Withdraw Capital`), and Step 3 (Rebalance & Settings options, excluding Input Mode, ending with **Finish** -> auto-calculates when valid).
+* Fixed `handleSignInSubmit()` to derive `keys` prior to `RebalanceSync.getAccount(email, keys.authHash)` and updated `restoreSession()` to pass `session.authHash` alongside recovery/clean-slate `onOnboardingAuthSuccess` hooks.
+
+### Task 6.2: Frozen Main Dashboard Behind Onboarding Overlay
+* Added `isOnboardingOpen()` freeze guards in `renderDonutCharts()` (`donut_view.js`, caching `lastComputedRebalanceResult`), `scheduleReactiveCalculation()` (`rebalance_math.js`), `updateConfigIndicator()` (`store.js`), `updateMinBuyState()` (`table_view.js`), and `onSettingInputModeToggle()` (`sort_headers.js`) so background charts, results, config dot, and status notices stay frozen behind the blur until **Finish** (when `completeOnboarding()` unmounts panels, syncs indicators, and renders computed results).
+
+### Task 6.3: Inline Step 1 File Upload Subview (No Stacked Overlay)
+* Wrapped CSV modal content below its header in `#csvModalBodyContent` (`csv_modal.html`) and split Onboarding Step 1 into `#onboardingStep1Entry` and `#onboardingStep1Upload` (`#onboardingUploadSlot`) so clicking **Upload Data** (`openOnboardingUploadView()`) swaps inline inside the onboarding modal without stacking `#csvModalOverlay` on top.
+* Updated `ModalManager` (`modal_view.js`) with a stacked scroll-lock guard (`if (!this.isAnyOpen())`) and `closeTopmostOnEscape()`, updated `closeCsvModal()` (`broker_adapters.js`) to invoke `closeOnboardingUploadView()`, routed CSV import status notices into `#onboardingImportNotice` (`xlsx_parser.js`), and bypassed `keyboard_grid.js` while Step 1 Upload view is active.
+
+### Task 6.4: Reserved 2-Line Allocation Drift Tooltip Slot & Inline Badge Wrapping (Part 16 #23)
+* Wrapped `#donutTooltip` inside `.donut-tooltip-slot` (`src/markup/visualizer.html`, `src/styles/06_visualizer.css`) with `min-height: 58px` and `align-items: flex-start` (`36px` 1-line / `54px` 2-line banner + `4px` glyph/DPI buffer) so 2-line tooltips grow into reserved space without pushing `#donutLegend` downward or triggering an infinite hover-flicker cycle.
+* Switched `.donut-tooltip-stat` to `display: block; flex: 1; min-width: 0; line-height: 18px`, added `.donut-tooltip-stat strong { white-space: nowrap; }`, top-aligned `.donut-tooltip-info` and `.legend-dot` (`margin-top: 5.5px`), zeroed `.donut-legend` `padding-top`, and added a Part 16 regression check.
+
+### Task 6.5: Generic CSV Format Blank Spreadsheet Example (Part 11 #72–75)
+* Added `#csvFormatExampleBox` (`.csv-example-box`) and `#csvFormatExampleWrap` directly below `.csv-guide-box` inside `#csvModalBodyContent` (`src/markup/modals/csv_modal.html`) so the preview renders in both `#csvModalOverlay` and Onboarding Step 1's inline Upload Data view.
+* Styled `.csv-example-box`, `.csv-example-table-wrap`, `.csv-example-table`, `.csv-example-corner`, and `.csv-example-row-num` (`src/styles/05_modals.css`) using Light/Dark theme tokens (`var(--text-secondary)` on `var(--surface-elevated)`, $\ge 5.2:1$ WCAG 2.1 AA contrast), tabular row numerals, and horizontal scroll containment.
+* Implemented `buildGenericCsvExampleHtml(formatId)` and updated `updateCsvGuide(formatId)` (`src/js/parsers/broker_adapters.js`, exposed via `src/js/app.js` and `tests/test_helper.js`) to render a blank 3-row (`1`–`3` left index column) spreadsheet preview for `generic_shares` (`Holding`, `Quantity`, `Share Price`, `Weight` — 12 empty cells) and `generic_value` (`Holding`, `Value`, `Weight` — 9 empty cells), hiding and clearing for all 5 non-generic broker adapters, backed by 4 tests in Part 11 (`tests/master_test_suite.js`).
+* **Verification:** 301 master tests (Parts 1–19), 3,000 fuzz simulations (40,334 invariant checks), and 28 backend tests passing (329 total automated tests green, 0 line-length violations, `fc.exe /b` 0-diff parity).
 
 
 

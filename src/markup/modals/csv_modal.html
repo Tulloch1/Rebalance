@@ -34,6 +34,7 @@
                 </button>
             </div>
 
+            <div id="csvModalBodyContent" class="csv-modal-body-content">
             <!-- Broker / CSV Format Selector -->
             <div class="csv-select-group">
                 <div class="csv-select-header-row">
@@ -205,6 +206,18 @@
                 </div>
             </div>
 
+            <!-- Generic Format Blank Spreadsheet Example -->
+            <div
+                id="csvFormatExampleBox"
+                class="csv-example-box"
+                style="display: none;">
+                <div class="csv-guide-header">Example Format</div>
+                <div
+                    id="csvFormatExampleWrap"
+                    class="csv-example-table-wrap">
+                </div>
+            </div>
+
             <!-- Strategy / Ledger Note (Visible when transaction-strategy
                  formats are selected) -->
             <div
@@ -240,6 +253,7 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                 </button>
+            </div>
             </div>
         </div>
     </div>

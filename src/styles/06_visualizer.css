@@ -95,6 +95,7 @@
         .donut-title-badge {
             font-size: 11px;
             font-weight: 700;
+            line-height: 16px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: var(--text-secondary);
@@ -102,8 +103,8 @@
 
         .donut-stage {
             position: relative;
-            width: 160px;
-            height: 160px;
+            width: 144px;
+            height: 144px;
         }
 
         .donut-svg {
@@ -167,47 +168,82 @@
             justify-content: center;
             width: 28px;
             height: 28px;
+            margin-top: 24px;
             border-radius: var(--radius-btn);
             background: var(--surface-input);
             color: var(--text-muted);
             flex-shrink: 0;
         }
 
+        .donut-charts-row.has-target {
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .donut-charts-row.has-target .donut-card {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .donut-charts-row.has-target .donut-flow-indicator {
+            width: 24px;
+            height: 24px;
+        }
+
         /* Tabular Interactive Tooltip Banner */
+        .donut-tooltip-slot {
+            display: flex;
+            align-items: flex-start;
+            min-height: 58px;
+            width: 100%;
+        }
+
         .donut-tooltip-banner {
+            width: 100%;
             background: var(--surface-input);
             border: none;
             border-radius: var(--radius-input);
-            padding: 8px 12px;
+            padding: 9px 12px;
             font-size: 12px;
+            line-height: 18px;
             color: var(--text-secondary);
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            min-height: 38px;
-            transition: all 0.15s ease;
+            min-height: 36px;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .donut-tooltip-info {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 8px;
             font-weight: 600;
             width: 100%;
         }
 
+        .donut-tooltip-info .legend-dot {
+            margin-top: 5.5px;
+        }
+
         .donut-tooltip-ticker {
             color: var(--text-primary);
             font-weight: 700;
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .donut-tooltip-stat {
             font-family: var(--font-mono);
             font-variant-numeric: tabular-nums;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
+            display: block;
+            flex: 1;
+            min-width: 0;
+            line-height: 18px;
+        }
+
+        .donut-tooltip-stat strong {
+            white-space: nowrap;
         }
 
         /* Donut Legend */
@@ -217,7 +253,7 @@
             gap: 6px;
             align-items: center;
             justify-content: center;
-            padding-top: 4px;
+            padding-top: 0;
         }
 
         .legend-pill {
@@ -329,6 +365,29 @@
             }
         }
 
+        @media (min-width: 900px) and (max-width: 1099px) {
+            .donut-charts-row.has-target {
+                gap: 4px;
+            }
+            .donut-charts-row.has-target .donut-stage {
+                width: clamp(114px, 12.2vw, 144px);
+                height: clamp(114px, 12.2vw, 144px);
+            }
+            .donut-charts-row.has-target .donut-flow-indicator {
+                width: 22px;
+                height: 22px;
+            }
+            .donut-charts-row.has-target .donut-center-metric {
+                width: 72px;
+            }
+            .donut-charts-row.has-target .donut-center-val {
+                font-size: 11.5px;
+            }
+            .donut-charts-row.has-target .donut-center-sub {
+                font-size: 9px;
+            }
+        }
+
         @media (max-width: 639px) {
             body {
                 padding: 16px 8px;
@@ -336,6 +395,37 @@
             .card {
                 padding: 16px;
                 border-radius: var(--radius-card);
+            }
+            .donut-charts-row {
+                gap: 8px;
+            }
+            .donut-stage {
+                width: 124px;
+                height: 124px;
+            }
+            .donut-center-metric {
+                width: 72px;
+            }
+            .donut-center-val {
+                font-size: 12px;
+            }
+            .donut-charts-row.has-target {
+                flex-wrap: wrap;
+                justify-content: center;
+                row-gap: 8px;
+            }
+            .donut-charts-row.has-target .donut-card {
+                flex: 0 0 auto;
+            }
+            .donut-charts-row.has-target #donutTargetArrow {
+                flex-basis: 100%;
+                width: auto;
+                height: 24px;
+                margin-top: 0;
+                background: transparent;
+            }
+            .donut-charts-row.has-target #donutTargetArrow svg {
+                transform: rotate(90deg);
             }
             .table-headers {
                 display: flex;

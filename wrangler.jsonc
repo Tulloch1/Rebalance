@@ -1,7 +1,14 @@
 {
-  "name": "rebalance",
-  "compatibility_date": "2026-09-26",
-  "assets": {
-    "directory": "."
-  }
+	"name": "rebalance",
+	"compatibility_date": "2026-09-26",
+	"assets": {
+		"directory": "."
+	},
+	"kv_namespaces": [
+		{
+			"binding": "QUOTES_KV",
+			"id": "6aaef9ee6e534eefb9ad9f96447ed195",
+			"remote": true
+		}
+	]
 }

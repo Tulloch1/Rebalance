@@ -1,0 +1,162 @@
+    <!-- First-Time Guided Onboarding Modal Overlay -->
+    <div
+        class="modal-overlay onboarding-overlay"
+        id="onboardingModalOverlay">
+        <div
+            class="info-modal-card card onboarding-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="onboardingModalTitle">
+            <div class="onboarding-modal-header">
+                <div class="onboarding-title-stack">
+                    <span
+                        class="onboarding-step-badge"
+                        id="onboardingStepBadge"
+                    >
+                    Welcome</span>
+                    <h3 id="onboardingModalTitle">Welcome to Rebalance</h3>
+                </div>
+                <div
+                    class="onboarding-step-progress"
+                    id="onboardingStepProgress"
+                    style="display: none;"
+                    aria-hidden="true">
+                    <span
+                        class="onboarding-progress-seg"
+                        data-step="1"></span>
+                    <span
+                        class="onboarding-progress-seg"
+                        data-step="2"></span>
+                    <span
+                        class="onboarding-progress-seg"
+                        data-step="3"></span>
+                </div>
+            </div>
+
+            <div class="info-modal-body" id="onboardingModalBody">
+                <!-- Step 0: Sign In / Create Account / Continue as Guest -->
+                <div id="onboardingStep0" style="display: none;">
+                    <div id="onboardingAuthSlot"></div>
+                    <div class="onboarding-auth-switch">
+                        <span
+                            id="onboardingAuthSwitchPrompt"
+                        >New to Rebalance?</span>
+                        <button
+                            type="button"
+                            class="onboarding-link-btn"
+                            id="btnOnboardingToggleAuth"
+                            onclick="toggleOnboardingAuthMode()">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 1: Enter Data -->
+                <div id="onboardingStep1" style="display: none;">
+                    <div id="onboardingStep1Entry">
+                        <div class="onboarding-step1-header">
+                            <span
+                                class="section-title"
+                            >Portfolio Holdings</span>
+                            <button
+                                type="button"
+                                class="btn-onboarding-upload"
+                                id="btnOnboardingUpload"
+                                onclick="openOnboardingUploadView()">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="14"
+                                    height="14"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path
+                                        d="M21 15v4a2 2 0 0 1-2 2H5
+                                            a2 2 0 0 1-2-2v-4">
+                                    </path>
+                                    <polyline points="17 8 12 3 7 8">
+                                    </polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15">
+                                    </line>
+                                </svg>
+                                Upload Data
+                            </button>
+                        </div>
+                        <div
+                            id="onboardingImportNotice"
+                            class="onboarding-import-notice"
+                            style="display: none;">
+                        </div>
+                        <div class="onboarding-mode-well">
+                            <span
+                                class="onboarding-mode-label"
+                            >Input Mode</span>
+                            <div
+                                class="capital-mode-group"
+                                id="onboardingInputModeGroup"
+                                role="group"
+                                aria-label="Holding input mode">
+                                <button
+                                    type="button"
+                                    class="capital-mode-btn active"
+                                    id="btnInputModeShares"
+                                    aria-pressed="true"
+                                    onclick="setOnboardingInputMode('shares')">
+                                    Share Price &amp; Quantity
+                                </button>
+                                <button
+                                    type="button"
+                                    class="capital-mode-btn"
+                                    id="btnInputModeValue"
+                                    aria-pressed="false"
+                                    onclick="setOnboardingInputMode('value')">
+                                    Current Value
+                                </button>
+                            </div>
+                        </div>
+                        <div id="onboardingHoldingsSlot"></div>
+                    </div>
+                    <div id="onboardingStep1Upload" style="display: none;">
+                        <div id="onboardingUploadSlot"></div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Set Deposit / Withdrawal -->
+                <div id="onboardingStep2" style="display: none;">
+                    <div id="onboardingCapitalSlot"></div>
+                </div>
+
+                <!-- Step 3: Set Configurations -->
+                <div id="onboardingStep3" style="display: none;">
+                    <p class="modal-pane-desc onboarding-step-desc">
+                        Customize rebalancing strategy, trade rules, and display
+                        preferences.
+                    </p>
+                    <div id="onboardingConfigSlot"></div>
+                </div>
+            </div>
+
+            <div
+                class="onboarding-modal-footer"
+                id="onboardingFooter"
+                style="display: none;">
+                <button
+                    type="button"
+                    class="btn btn-onboarding-back"
+                    id="btnOnboardingBack"
+                    onclick="onboardingPrevStep()">
+                    Back
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-calc btn-onboarding-next"
+                    id="btnOnboardingNext"
+                    onclick="onboardingNextStep()">
+                    Next
+                </button>
+            </div>
+        </div>
+    </div>

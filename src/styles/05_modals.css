@@ -229,7 +229,8 @@
         }
 
         #accountModalOverlay .info-modal-body,
-        #configModalOverlay .info-modal-body {
+        #configModalOverlay .info-modal-body,
+        #onboardingModalOverlay .info-modal-body {
             flex: 1;
             min-height: 0;
             overflow-y: auto;
@@ -237,13 +238,15 @@
             padding: 20px 24px 24px 24px;
         }
 
-        #configModalOverlay .min-buy-input {
+        #configModalOverlay .min-buy-input,
+        #onboardingModalOverlay .min-buy-input {
             width: 112px;
             padding: 8px 12px 8px 24px;
             border-radius: var(--radius-input);
         }
 
-        #configModalOverlay .min-buy-currency {
+        #configModalOverlay .min-buy-currency,
+        #onboardingModalOverlay .min-buy-currency {
             left: 10px;
         }
 
@@ -355,7 +358,8 @@
             }
 
             #accountModalOverlay .info-modal-card,
-            #configModalOverlay .info-modal-card {
+            #configModalOverlay .info-modal-card,
+            #onboardingModalOverlay .info-modal-card {
                 max-height: 90vh;
                 max-height: 90dvh;
             }
@@ -424,7 +428,8 @@
             }
 
             #accountModalOverlay .info-modal-body,
-            #configModalOverlay .info-modal-body {
+            #configModalOverlay .info-modal-body,
+            #onboardingModalOverlay .info-modal-body {
                 flex: 1;
                 min-height: 0;
                 overflow-y: auto;
@@ -695,7 +700,8 @@
         }
 
         .setting-box,
-        .csv-guide-box {
+        .csv-guide-box,
+        .csv-example-box {
             background: var(--surface-input);
             border: none;
             border-radius: var(--radius-card);
@@ -977,6 +983,40 @@
         .config-btn:active {
             transform: translateY(0) translateZ(0);
             box-shadow: none;
+        }
+
+        .quote-refresh-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .quote-refresh-btn.is-loading {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .quote-status-notice {
+            background: var(--surface-elevated);
+            border: none;
+            color: var(--text-secondary);
+            border-radius: var(--radius-input);
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .quote-status-notice.is-stale {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .quote-status-notice.is-error {
+            background: var(--danger-bg);
+            color: var(--danger);
         }
 
         /* Rebalance Config Trigger Button */
@@ -1293,6 +1333,77 @@
             font-family: var(--font-mono);
         }
 
+        /* Generic Format Blank Spreadsheet Example */
+        .csv-example-table-wrap {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-input);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .csv-example-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: var(--font-sans);
+            user-select: none;
+        }
+
+        .csv-example-table.csv-example-shares {
+            min-width: 400px;
+        }
+
+        .csv-example-table.csv-example-value {
+            min-width: 280px;
+        }
+
+        .csv-example-table th,
+        .csv-example-table td {
+            border-right: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 7px 10px;
+        }
+
+        .csv-example-table thead th {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom-color: var(--border-hover);
+        }
+
+        .csv-example-table th.csv-example-corner,
+        .csv-example-table th.csv-example-row-num {
+            width: 36px;
+            background: var(--surface-elevated);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 7px 6px;
+            border-right-color: var(--border-hover);
+        }
+
+        .csv-example-table tbody td {
+            background: var(--surface-card);
+            height: 30px;
+        }
+
+        .csv-example-table th:last-child,
+        .csv-example-table td:last-child {
+            border-right: none;
+        }
+
+        .csv-example-table tbody tr:last-child th,
+        .csv-example-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
         /* CSV Error Banner */
         .csv-error-banner {
             font-size: 0.82rem;
@@ -1309,4 +1420,291 @@
             justify-content: flex-end;
             gap: 10px;
             margin-top: 4px;
+        }
+
+        .csv-modal-body-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .onboarding-home-spacer {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .onboarding-import-notice {
+            background: var(--accent-badge-bg);
+            color: var(--accent);
+            border: none;
+            border-radius: var(--radius-input);
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        /* Stacked CSV Upload above Onboarding */
+        #csvModalOverlay {
+            z-index: 10010;
+        }
+
+        /* First-Time Guided Onboarding Wizard */
+        #onboardingModalOverlay .onboarding-modal-card {
+            max-width: 760px;
+            width: 95%;
+            min-height: auto;
+            max-height: 88vh;
+            flex-direction: column;
+        }
+
+        .onboarding-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 24px 14px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .onboarding-title-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .onboarding-title-stack h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .onboarding-step-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--accent-badge-bg);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .onboarding-step-progress {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .onboarding-progress-seg {
+            width: 28px;
+            height: 4px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--track-bg);
+            transition: background 0.15s ease;
+        }
+
+        .onboarding-progress-seg.done,
+        .onboarding-progress-seg.active {
+            background: var(--accent);
+        }
+
+        .account-submit-row {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .account-submit-row .btn-account-primary,
+        .account-submit-row .onboarding-guest-btn {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        #onboardingModalOverlay .onboarding-guest-btn {
+            display: inline-flex !important;
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 12px 16px;
+        }
+
+        #onboardingModalOverlay .onboarding-guest-btn:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-input);
+            color: var(--accent);
+        }
+
+        .onboarding-auth-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        #onboardingAuthSlot .tab-pane > h3:first-child {
+            display: none;
+        }
+
+        .onboarding-link-btn {
+            background: none;
+            border: none;
+            padding: 2px 4px;
+            color: var(--accent);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .onboarding-link-btn:hover {
+            color: var(--accent-hover);
+        }
+
+        .onboarding-step1-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .btn-onboarding-upload {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transform: translateY(0) translateZ(0);
+            backface-visibility: hidden;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-onboarding-upload:hover {
+            border-color: var(--border-hover);
+            color: var(--accent);
+            transform: translateY(-1px) translateZ(0);
+        }
+
+        .btn-onboarding-upload:active {
+            transform: translateY(0) translateZ(0);
+        }
+
+        .onboarding-mode-well {
+            background: var(--surface-input);
+            border: none;
+            border-radius: var(--radius-card);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .onboarding-mode-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .onboarding-step-desc {
+            margin-bottom: 16px;
+        }
+
+        #onboardingModalOverlay .deposit-well,
+        #onboardingModalOverlay .weight-meter-wrap {
+            margin-bottom: 4px;
+        }
+
+        #onboardingModalOverlay .setting-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .onboarding-modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 14px 24px 18px 24px;
+            border-top: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .btn-onboarding-back {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            min-width: 92px;
+        }
+
+        .btn-onboarding-back:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-input);
+            color: var(--text-primary);
+        }
+
+        .btn-onboarding-next {
+            min-width: 108px;
+        }
+
+        @media (max-width: 639px) {
+            .onboarding-modal-header {
+                padding: 16px 18px 12px 18px;
+            }
+
+            .account-submit-row {
+                flex-direction: column;
+            }
+
+            .onboarding-mode-well {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .onboarding-mode-well .capital-mode-group {
+                width: 100%;
+            }
+
+            .onboarding-mode-well .capital-mode-btn {
+                flex: 1;
+                min-height: 42px;
+                font-size: 13px;
+            }
+
+            .onboarding-modal-footer {
+                padding: 12px 18px 16px 18px;
+            }
+
+            .btn-onboarding-back,
+            .btn-onboarding-next {
+                flex: 1;
+                min-height: 44px;
+                justify-content: center;
+            }
         }

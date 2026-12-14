@@ -91,14 +91,55 @@ function initFeedbackConfig() {
     initBrandConfig();
 }
 
+const DEFAULT_MARKET_STORAGE_KEY = "rebalancer_default_market";
+
+function getDefaultMarket() {
+    try {
+        if (typeof localStorage !== "undefined") {
+            const val = localStorage.getItem(DEFAULT_MARKET_STORAGE_KEY);
+            if (val === "ASX" || val === "US") {
+                return val;
+            }
+        }
+    } catch (e) {}
+    return "US";
+}
+
+function onSettingDefaultMarketChange(newMarket) {
+    const normalized =
+        String(newMarket || "").trim().toUpperCase() === "ASX" ? "ASX" : "US";
+    try {
+        if (typeof localStorage !== "undefined") {
+            localStorage.setItem(DEFAULT_MARKET_STORAGE_KEY, normalized);
+        }
+    } catch (e) {}
+    const sel = document.getElementById("settingDefaultMarketSelect");
+    if (sel) {
+        sel.value = normalized;
+    }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
+    const needsOnboarding =
+        typeof shouldStartOnboarding === "function" &&
+        shouldStartOnboarding();
+    const initialStep =
+        needsOnboarding && typeof getSavedOnboardingStep === "function"
+            ? getSavedOnboardingStep()
+            : 0;
     initTheme();
     updateCurrencySymbols();
     loadFormData();
+    if (typeof updateRefreshQuotesButtonVisibility === "function") {
+        updateRefreshQuotesButtonVisibility();
+    }
     restoreSession();
     initBrandConfig();
     if (typeof initOtpInputs === "function") {
         initOtpInputs();
+    }
+    if (needsOnboarding && typeof openOnboardingModal === "function") {
+        openOnboardingModal(initialStep);
     }
 });
 

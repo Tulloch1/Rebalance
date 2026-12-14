@@ -1259,14 +1259,23 @@ function executeCsvImport() {
 
     closeCsvModal();
 
+    const s = count === 1 ? "" : "s";
+    const msg =
+        `Successfully imported ${count} holding${s} from ` +
+        fileTypeLabel;
+    if (
+        typeof isOnboardingOpen === "function" &&
+        isOnboardingOpen() &&
+        typeof showOnboardingImportNotice === "function"
+    ) {
+        showOnboardingImportNotice(msg);
+        return;
+    }
+
     const noticeEl = document.getElementById("calcNotice");
     if (noticeEl) {
         noticeEl.style.display = "block";
         noticeEl.style.color = "var(--accent)";
-        const s = count === 1 ? "" : "s";
-        const msg =
-            `Successfully imported ${count} holding${s} from ` +
-            fileTypeLabel;
         noticeEl.textContent = msg;
         noticeEl.innerText = msg;
         setTimeout(() => {
@@ -1281,6 +1290,6 @@ function executeCsvImport() {
 // Close active modals on Escape key
 document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" || e.keyCode === 27) {
-        ModalManager.closeAll();
+        ModalManager.closeTopmostOnEscape();
     }
 });

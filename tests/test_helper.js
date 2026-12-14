@@ -121,6 +121,9 @@ function createTestEnv() {
         return elements[id];
     }
 
+    const envConfig = appConfig
+        ? JSON.parse(JSON.stringify(appConfig))
+        : null;
     const documentListeners = {};
     const sandbox = {
         console,
@@ -201,10 +204,10 @@ function createTestEnv() {
             createElementNS: (ns, tag) =>
                 getOrCreateElement('temp_' + Math.random())
         },
-        REBALANCE_CONFIG: appConfig,
+        REBALANCE_CONFIG: envConfig,
         window: {
             crypto: globalThis.crypto,
-            REBALANCE_CONFIG: appConfig,
+            REBALANCE_CONFIG: envConfig,
             addEventListener() {},
             scrollBy() {},
             getSelection: () => ({ removeAllRanges() {}, addRange() {} })
@@ -429,6 +432,7 @@ function createTestEnv() {
         populateCsvFormatDropdown: sandbox.populateCsvFormatDropdown,
         onCsvFormatChange: sandbox.onCsvFormatChange,
         updateCsvGuide: sandbox.updateCsvGuide,
+        buildGenericCsvExampleHtml: sandbox.buildGenericCsvExampleHtml,
         triggerCsvFileInput: sandbox.triggerCsvFileInput,
         handleCsvFileChange: sandbox.handleCsvFileChange,
         handleCsvDragOver: sandbox.handleCsvDragOver,
@@ -483,7 +487,38 @@ function createTestEnv() {
         checkDuplicateHoldings: sandbox.checkDuplicateHoldings,
         handleMergeDuplicate: sandbox.handleMergeDuplicate,
         handleIgnoreDuplicate: sandbox.handleIgnoreDuplicate,
-        handleAllowDuplicates: sandbox.handleAllowDuplicates
+        handleAllowDuplicates: sandbox.handleAllowDuplicates,
+        hasLocalSavedData: sandbox.hasLocalSavedData,
+        hasSavedVaultHoldings: sandbox.hasSavedVaultHoldings,
+        getSavedOnboardingStep: sandbox.getSavedOnboardingStep,
+        shouldStartOnboarding: sandbox.shouldStartOnboarding,
+        isOnboardingOpen: sandbox.isOnboardingOpen,
+        isOnboardingStepActive: sandbox.isOnboardingStepActive,
+        openOnboardingModal: sandbox.openOnboardingModal,
+        setOnboardingStep: sandbox.setOnboardingStep,
+        onboardingNextStep: sandbox.onboardingNextStep,
+        onboardingPrevStep: sandbox.onboardingPrevStep,
+        handleContinueAsGuest: sandbox.handleContinueAsGuest,
+        toggleOnboardingAuthMode: sandbox.toggleOnboardingAuthMode,
+        setOnboardingInputMode: sandbox.setOnboardingInputMode,
+        updateOnboardingInputModeUI: sandbox.updateOnboardingInputModeUI,
+        isOnboardingUploadActive: sandbox.isOnboardingUploadActive,
+        openOnboardingUploadView: sandbox.openOnboardingUploadView,
+        closeOnboardingUploadView: sandbox.closeOnboardingUploadView,
+        showOnboardingImportNotice: sandbox.showOnboardingImportNotice,
+        onOnboardingAuthSuccess: sandbox.onOnboardingAuthSuccess,
+        completeOnboarding: sandbox.completeOnboarding,
+        unmountOnboardingContent: sandbox.unmountOnboardingContent,
+        isLiveQuotesEnabled: sandbox.isLiveQuotesEnabled,
+        getDefaultMarket: sandbox.getDefaultMarket,
+        onSettingDefaultMarketChange: sandbox.onSettingDefaultMarketChange,
+        lookupCoreQuote: sandbox.lookupCoreQuote,
+        handleTickerBlur: sandbox.handleTickerBlur,
+        handleRefreshCoreQuotes: sandbox.handleRefreshCoreQuotes,
+        updateRefreshQuotesButtonVisibility:
+            sandbox.updateRefreshQuotesButtonVisibility,
+        showQuoteStatusNotice: sandbox.showQuoteStatusNotice,
+        hideQuoteStatusNotice: sandbox.hideQuoteStatusNotice
     };
 }
 

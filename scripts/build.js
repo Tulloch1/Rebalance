@@ -32,7 +32,8 @@ const MARKUP_MODULES = {
         'src/markup/modals/account_modal.html',
         'src/markup/modals/config_modal.html',
         'src/markup/modals/settings_modal.html',
-        'src/markup/modals/csv_modal.html'
+        'src/markup/modals/csv_modal.html',
+        'src/markup/modals/onboarding_modal.html'
     ]
 };
 
@@ -52,6 +53,7 @@ const SCRIPT_MODULES = [
     'src/js/ui/keyboard_grid.js',
     'src/js/ui/table_view.js',
     'src/js/ui/donut_view.js',
+    'src/js/ui/onboarding_view.js',
     'src/js/engine/rebalance_math.js',
     'src/js/app.js'
 ];

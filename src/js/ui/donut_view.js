@@ -209,15 +209,17 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
             : document.createElement(tag);
     };
 
+    const midR = (R + r) / 2;
+    const ringW = R - r;
     const positive = items.filter((it) => it.val > 0.0001);
     if (totalVal <= 0 || positive.length === 0) {
         const circle = createSvgEl("circle");
         circle.setAttribute("cx", String(cx));
         circle.setAttribute("cy", String(cy));
-        circle.setAttribute("r", "58");
+        circle.setAttribute("r", String(midR));
         circle.setAttribute("fill", "none");
         circle.setAttribute("stroke", "var(--track-bg)");
-        circle.setAttribute("stroke-width", "24");
+        circle.setAttribute("stroke-width", String(ringW));
         svgEl.appendChild(circle);
         return;
     }
@@ -227,10 +229,10 @@ function renderDonutSvg(svgEl, items, totalVal, cx, cy, R, r) {
         const circle = createSvgEl("circle");
         circle.setAttribute("cx", String(cx));
         circle.setAttribute("cy", String(cy));
-        circle.setAttribute("r", "58");
+        circle.setAttribute("r", String(midR));
         circle.setAttribute("fill", "none");
         circle.setAttribute("stroke", p.color);
-        circle.setAttribute("stroke-width", "24");
+        circle.setAttribute("stroke-width", String(ringW));
         circle.setAttribute("class", `donut-slice slice-asset-${p.index}`);
         circle.setAttribute("data-asset-idx", String(p.index));
         circle.onmouseenter = () => onDonutAssetMouseEnter(p.index);
@@ -466,10 +468,16 @@ function renderDonutCharts(resultData) {
     if (resultData) {
         lastComputedRebalanceResult = resultData;
     }
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
+    const rowWrap = document.getElementById("donutChartsRow");
     const beforeSvg = document.getElementById("donutBeforeSvg");
     const afterSvg = document.getElementById("donutAfterSvg");
+    const targetArrow = document.getElementById("donutTargetArrow");
+    const targetCard = document.getElementById("donutTargetCard");
+    const targetSvg = document.getElementById("donutTargetSvg");
     const beforeValEl = document.getElementById("donutBeforeVal");
     const afterValEl = document.getElementById("donutAfterVal");
+    const targetValEl = document.getElementById("donutTargetVal");
     const afterBadgeEl = document.getElementById("donutAfterBadge");
     const afterSubEl = document.getElementById("donutAfterSub");
     const statusEl = document.getElementById("visualizerStatus");
@@ -477,7 +485,7 @@ function renderDonutCharts(resultData) {
     if (!beforeSvg || !afterSvg) return;
 
     const sym = getCurrencySymbol();
-    const cx = 80, cy = 80, R = 70, r = 46;
+    const cx = 72, cy = 72, R = 70, r = 46;
 
     let beforeItems = [];
     let totalBeforeVal = 0;
@@ -505,6 +513,9 @@ function renderDonutCharts(resultData) {
 
     let afterItems = [];
     let totalAfterVal = 0;
+    let targetItems = [];
+    let totalTargetVal = 0;
+    let showTargetRing = false;
     const res = lastComputedRebalanceResult;
 
     if (res && Array.isArray(res.assets) && res.assets.length > 0) {
@@ -526,16 +537,39 @@ function renderDonutCharts(resultData) {
                 cut: a.cut || 0
             });
         });
+        const isBal = res.isPortfolioBalanced !== undefined
+            ? Boolean(res.isPortfolioBalanced)
+            : (
+                !res.isThresholdWarning &&
+                (res.next_deposit === undefined ||
+                 res.next_deposit <= 0.005)
+            );
+        showTargetRing = !isBal;
+        if (showTargetRing) {
+            const extraNeeded =
+                res.next_deposit > 0.005 ? res.next_deposit : 0;
+            totalTargetVal = Math.max(0, totalAfterVal + extraNeeded);
+            res.assets.forEach((a, idx) => {
+                const assetIdx =
+                    a.origIndex !== undefined ? a.origIndex : idx;
+                const color = getHoldingColor(assetIdx);
+                const rawTarget = a.raw_targ_weight !== undefined
+                    ? a.raw_targ_weight
+                    : (a.targ_weight || 0);
+                const normW = a.targ_weight || 0;
+                targetItems.push({
+                    index: assetIdx,
+                    ticker: formatDonutTicker(a.name, assetIdx),
+                    val: normW * totalTargetVal,
+                    color,
+                    targetWeight: rawTarget * 100,
+                    cut: 0
+                });
+            });
+        }
         if (afterBadgeEl) afterBadgeEl.innerText = "Projected";
         if (afterSubEl) afterSubEl.innerText = "New Total";
         if (statusEl) {
-            const isBal = res.isPortfolioBalanced !== undefined
-                ? Boolean(res.isPortfolioBalanced)
-                : (
-                    !res.isThresholdWarning &&
-                    (res.next_deposit === undefined ||
-                     res.next_deposit <= 0.005)
-                );
             if (isBal) {
                 statusEl.className = "visualizer-status-pill balanced";
                 statusEl.innerText = "Target Reached ✓";
@@ -554,7 +588,7 @@ function renderDonutCharts(resultData) {
                     `+${sym}${needAmt} more to reach target`;
             } else {
                 statusEl.className = "visualizer-subtitle";
-                statusEl.innerText = "Current vs Projected";
+                statusEl.innerText = "Current vs Projected vs Target";
             }
         }
     } else {
@@ -599,6 +633,26 @@ function renderDonutCharts(resultData) {
 
     renderDonutSvg(beforeSvg, beforeItems, totalBeforeVal, cx, cy, R, r);
     renderDonutSvg(afterSvg, afterItems, totalAfterVal, cx, cy, R, r);
+
+    if (rowWrap && rowWrap.classList) {
+        rowWrap.classList.toggle("has-target", showTargetRing);
+    }
+    if (showTargetRing) {
+        if (targetArrow) targetArrow.style.display = "";
+        if (targetCard) targetCard.style.display = "";
+        if (targetValEl) {
+            targetValEl.innerText =
+                `${sym}${formatCompactCurrency(totalTargetVal)}`;
+        }
+        renderDonutSvg(
+            targetSvg, targetItems, totalTargetVal, cx, cy, R, r
+        );
+    } else {
+        if (targetArrow) targetArrow.style.display = "none";
+        if (targetCard) targetCard.style.display = "none";
+        if (targetSvg) targetSvg.innerHTML = "";
+    }
+
     renderDonutLegend(legendEl, beforeItems);
 
     if (

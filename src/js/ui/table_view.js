@@ -52,7 +52,8 @@ function renderRows() {
                                 spellcheck="false"
                                 autocorrect="off"
                                 oninput="updateHolding(${index}, 't',
-                                    this.value)">
+                                    this.value)"
+                                onblur="handleTickerBlur(${index})">
                         </div>
                         <div class="input-group">
                             <span class="input-prefix">${curSym}</span>
@@ -152,6 +153,7 @@ function renderRows() {
     updateWeightSummary();
     renderDonutCharts();
     checkDuplicateHoldings();
+    updateRefreshQuotesButtonVisibility();
 }
 
 function updateHolding(index, field, value) {
@@ -232,7 +234,15 @@ function addHolding(
         const newTop = addBtn.getBoundingClientRect().top;
         const delta = newTop - prevTop;
         if (delta > 0) {
-            if (
+            const inStep1 =
+                typeof isOnboardingStepActive === "function" &&
+                isOnboardingStepActive(1);
+            const modalBody = inStep1 && typeof document !== "undefined"
+                ? document.getElementById("onboardingModalBody")
+                : null;
+            if (modalBody && typeof modalBody.scrollTop === "number") {
+                modalBody.scrollTop += delta;
+            } else if (
                 typeof window !== "undefined" &&
                 typeof window.scrollBy === "function"
             ) {
@@ -480,6 +490,7 @@ function updateMinBuyState() {
             minBuyEl.value = "0";
         }
     }
+    if (typeof isOnboardingOpen === "function" && isOnboardingOpen()) return;
     const minBuyInput = minBuyEl ? minBuyEl.value.trim() : "";
     const minBuyVal = parseFloat(minBuyInput);
     const depositEl = document.getElementById("deposit");
@@ -613,14 +624,16 @@ function loadFormData() {
             capitalMode = "deposit";
             updateCapitalModeUI();
             initDefaultHoldings();
-            onToggleCompleteRebalance();
+            clearError();
+            setCalcButtonUpToDate(false);
             renderRows();
         }
     } else {
         capitalMode = "deposit";
         updateCapitalModeUI();
         initDefaultHoldings();
-        onToggleCompleteRebalance();
+        clearError();
+        setCalcButtonUpToDate(false);
         renderRows();
     }
     updateAccountUI();
@@ -654,6 +667,7 @@ function resetPage() {
     currentDuplicateInfo = null;
     clearDuplicateHighlight();
     hideDuplicateNotice();
+    hideQuoteStatusNotice();
     initDefaultHoldings();
     renderRows();
     setCalcButtonUpToDate(false);
@@ -1024,4 +1038,185 @@ function handleAllowDuplicates() {
         setAllowDuplicates(true);
     }
     checkDuplicateHoldings();
+}
+
+function updateRefreshQuotesButtonVisibility() {
+    const btn = document.getElementById("btnRefreshQuotes");
+    if (!btn) return;
+    const enabled =
+        typeof isLiveQuotesEnabled === "function" && isLiveQuotesEnabled();
+    const visible = Boolean(isSharesInputMode() && enabled);
+    btn.style.display = visible ? "inline-flex" : "none";
+}
+
+function showQuoteStatusNotice(message, tone = "info") {
+    const el = document.getElementById("quoteStatusNotice");
+    if (!el || !message) return;
+    el.innerText = message;
+    if (el.classList) {
+        el.classList.toggle("is-stale", tone === "stale");
+        el.classList.toggle("is-error", tone === "error");
+    }
+    el.style.display = "block";
+}
+
+function hideQuoteStatusNotice() {
+    const el = document.getElementById("quoteStatusNotice");
+    if (!el) return;
+    el.innerText = "";
+    if (el.classList) {
+        el.classList.remove("is-stale");
+        el.classList.remove("is-error");
+    }
+    el.style.display = "none";
+}
+
+async function handleTickerBlur(index) {
+    const enabled =
+        typeof isLiveQuotesEnabled === "function" && isLiveQuotesEnabled();
+    if (!enabled || !isSharesInputMode() || !holdingsData[index]) {
+        return false;
+    }
+    const rawTicker = (holdingsData[index].t || "").trim();
+    const rawPrice =
+        holdingsData[index].p !== undefined && holdingsData[index].p !== null
+            ? String(holdingsData[index].p).trim()
+            : "";
+    if (!rawTicker || rawPrice !== "") {
+        return false;
+    }
+
+    const bundle = await RebalanceSync.fetchCoreQuotes(false);
+    if (!bundle || !holdingsData[index]) return false;
+
+    const latestTicker = (holdingsData[index].t || "").trim();
+    const latestPrice =
+        holdingsData[index].p !== undefined && holdingsData[index].p !== null
+            ? String(holdingsData[index].p).trim()
+            : "";
+    if (latestTicker !== rawTicker || latestPrice !== "") {
+        return false;
+    }
+
+    const mkt = typeof getDefaultMarket === "function"
+        ? getDefaultMarket()
+        : "US";
+    const match = lookupCoreQuote(rawTicker, bundle, mkt);
+    if (!match) return false;
+
+    const priceStr = String(match.price);
+    const priceInput = document.getElementById(`price_${index + 1}`);
+    if (priceInput) {
+        priceInput.value = priceStr;
+    }
+    updateHolding(index, "p", priceStr);
+
+    const symTag = match.currency
+        ? `${match.symbol} · ${match.currency}`
+        : match.symbol;
+    const staleTag = match.stale ? " (Stale)" : "";
+    showQuoteStatusNotice(
+        `Applied ${symTag}${staleTag} — Core ETF Reference Prices (Delayed)`,
+        match.stale ? "stale" : "info",
+    );
+    return true;
+}
+
+async function handleRefreshCoreQuotes() {
+    const enabled =
+        typeof isLiveQuotesEnabled === "function" && isLiveQuotesEnabled();
+    if (!enabled || !isSharesInputMode()) {
+        return { updatedCount: 0, matched: [] };
+    }
+
+    const btn = document.getElementById("btnRefreshQuotes");
+    if (btn) {
+        btn.disabled = true;
+        if (btn.classList) btn.classList.add("is-loading");
+    }
+
+    try {
+        const bundle = await RebalanceSync.fetchCoreQuotes(true);
+        if (!bundle || !bundle.quotes) {
+            showQuoteStatusNotice(
+                "Core ETF Reference Prices unavailable. Enter prices manually.",
+                "error",
+            );
+            return { updatedCount: 0, matched: [], unavailable: true };
+        }
+
+        const mkt = typeof getDefaultMarket === "function"
+            ? getDefaultMarket()
+            : "US";
+        const matched = [];
+        let anyStale = false;
+        let unmatchedCount = 0;
+
+        holdingsData.forEach((h, idx) => {
+            const rawTicker = h && h.t ? String(h.t).trim() : "";
+            if (!rawTicker) return;
+            const match = lookupCoreQuote(rawTicker, bundle, mkt);
+            if (!match) {
+                unmatchedCount++;
+                return;
+            }
+            const priceStr = String(match.price);
+            h.p = priceStr;
+            const rawQ = h.q !== undefined && h.q !== null
+                ? String(h.q).trim()
+                : "";
+            const qNum = parseFloat(rawQ);
+            if (rawQ !== "" && !isNaN(qNum)) {
+                h.v = String(Math.round(match.price * qNum * 10000) / 10000);
+            }
+            const priceInput = document.getElementById(`price_${idx + 1}`);
+            if (priceInput) {
+                priceInput.value = priceStr;
+            }
+            matched.push(match);
+            if (match.stale) anyStale = true;
+        });
+
+        if (matched.length > 0) {
+            renderRows();
+            saveFormData();
+            clearError();
+            setCalcButtonUpToDate(false);
+            scheduleReactiveCalculation();
+
+            const preview = matched
+                .slice(0, 4)
+                .map((m) =>
+                    m.currency ? `${m.symbol} · ${m.currency}` : m.symbol,
+                )
+                .join(", ");
+            const extra =
+                matched.length > 4 ? ` +${matched.length - 4} more` : "";
+            const unit = matched.length === 1 ? "price" : "prices";
+            const staleNote = anyStale ? " · Stale price notice" : "";
+            showQuoteStatusNotice(
+                `Updated ${matched.length} ${unit} (${preview}${extra}) — ` +
+                    `Core ETF Reference Prices (Delayed)${staleNote}`,
+                anyStale ? "stale" : "info",
+            );
+        } else {
+            showQuoteStatusNotice(
+                "No matching Core ETF Reference Prices found. " +
+                    "Enter prices manually.",
+                "info",
+            );
+        }
+
+        return {
+            updatedCount: matched.length,
+            matched,
+            anyStale,
+            unmatchedCount,
+        };
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            if (btn.classList) btn.classList.remove("is-loading");
+        }
+    }
 }

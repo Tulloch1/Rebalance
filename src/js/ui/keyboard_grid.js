@@ -40,7 +40,15 @@ function canMoveRight(input) {
 }
 
 function handleGridKeyNavigation(e) {
-    if (isAnyModalOpen()) return;
+    const uploadOpen =
+        typeof isOnboardingUploadActive === "function" &&
+        isOnboardingUploadActive();
+    const inStep1 =
+        typeof isOnboardingStepActive === "function" &&
+        isOnboardingStepActive(1) &&
+        !uploadOpen &&
+        !ModalManager.isOpen("csvModalOverlay");
+    if (isAnyModalOpen() && !inStep1) return;
 
     const target = e.target || document.activeElement;
     if (!target || !target.id) return;
@@ -103,7 +111,7 @@ function handleGridKeyNavigation(e) {
             if (r > 1) {
                 const prevId = colType + "_" + (r - 1);
                 focusAndSelect(document.getElementById(prevId));
-            } else if (r === 1) {
+            } else if (r === 1 && !inStep1) {
                 focusAndSelect(document.getElementById("deposit"));
             }
         }
@@ -151,7 +159,7 @@ function handleGridKeyNavigation(e) {
                     focusAndSelect(
                         document.getElementById(prevCols[prevCols.length - 1]),
                     );
-                } else if (r === 1) {
+                } else if (r === 1 && !inStep1) {
                     focusAndSelect(document.getElementById("deposit"));
                 }
             }

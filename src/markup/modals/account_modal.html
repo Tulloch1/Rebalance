@@ -441,12 +441,23 @@
                                 line-height: 1.45;"
                         >
                         </div>
-                        <button
-                            type="submit"
-                            class="btn-account-primary"
-                            id="btnSignInSubmit">
-                            Sign In
-                        </button>
+                        <div class="account-submit-row">
+                            <button
+                                type="submit"
+                                class="btn-account-primary"
+                                id="btnSignInSubmit">
+                                Sign In
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-account-secondary
+                                    onboarding-guest-btn"
+                                id="btnOnboardingGuest"
+                                style="display: none;"
+                                onclick="handleContinueAsGuest()">
+                                Continue as Guest
+                            </button>
+                        </div>
 
                         <!-- Collapsible Emergency Recovery Section -->
                         <div
@@ -877,12 +888,23 @@
                                 line-height: 1.45;"
                         >
                         </div>
-                        <button
-                            type="submit"
-                            class="btn-account-primary"
-                            id="btnSignUpSubmit">
-                            Create Account
-                        </button>
+                        <div class="account-submit-row">
+                            <button
+                                type="submit"
+                                class="btn-account-primary"
+                                id="btnSignUpSubmit">
+                                Create Account
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-account-secondary
+                                    onboarding-guest-btn"
+                                id="btnOnboardingGuestSignUp"
+                                style="display: none;"
+                                onclick="handleContinueAsGuest()">
+                                Continue as Guest
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>

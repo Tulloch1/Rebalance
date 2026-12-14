@@ -117,7 +117,7 @@
                     </div>
 
                     <!-- Base Currency Selector -->
-                    <div class="setting-row">
+                    <div class="setting-row" id="settingRowCurrency">
                         <div class="setting-info">
                             <div class="label-with-tip">
                                 <span class="setting-title">Base Currency</span>
@@ -162,8 +162,54 @@
                         </select>
                     </div>
 
+                    <!-- Default Market Selector -->
+                    <div class="setting-row" id="settingRowDefaultMarket">
+                        <div class="setting-info">
+                            <div class="label-with-tip">
+                                <span
+                                    class="setting-title"
+                                >Default Market</span>
+                                <button
+                                    type="button"
+                                    class="info-tip-btn"
+                                    data-tooltip="Preferred exchange for bare
+                                        tickers like IVV (US vs ASX)"
+                                    aria-label="More info: Default Market">
+                                    <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle class="info-tip-bg"
+                                            cx="10" cy="10" r="10"
+                                            stroke="none"></circle>
+                                        <circle cx="10" cy="10" r="6">
+                                        </circle>
+                                        <line x1="10" y1="12.7"
+                                            x2="10" y2="10"></line>
+                                        <circle class="info-tip-dot"
+                                            cx="10" cy="7.4" r="0.8"
+                                            stroke="none"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <select
+                            id="settingDefaultMarketSelect"
+                            class="setting-select"
+                            onchange="
+                                onSettingDefaultMarketChange(this.value)
+                            ">
+                            <option value="US">US (NYSE / NASDAQ)</option>
+                            <option value="ASX">ASX (Australia)</option>
+                        </select>
+                    </div>
+
                     <!-- Allow Duplicate Holdings (Toggle Switch) -->
-                    <div class="setting-row">
+                    <div class="setting-row" id="settingRowDuplicates">
                         <div class="setting-info">
                             <div class="label-with-tip">
                                 <span

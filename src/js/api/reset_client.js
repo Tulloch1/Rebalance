@@ -86,7 +86,10 @@ async function restoreSession() {
             encryptionKey: encryptionKey,
             rawKeyHex: session.rawKeyHex,
         };
-        const account = await RebalanceSync.getAccount(session.email);
+        const account = await RebalanceSync.getAccount(
+            session.email,
+            session.authHash,
+        );
         if (!account) {
             clearSession();
             updateAccountUI();
@@ -126,6 +129,13 @@ async function restoreSession() {
         }
 
         updateAccountUI();
+        if (
+            typeof isOnboardingStepActive === "function" &&
+            isOnboardingStepActive(1)
+        ) {
+            const backBtn = document.getElementById("btnOnboardingBack");
+            if (backBtn) backBtn.style.display = "none";
+        }
         return currentAccount;
     } catch (err) {
         console.error("Failed to restore session:", err);
@@ -399,9 +409,17 @@ async function handleRecoverAccount() {
                 " saved.",
             false,
         );
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 600);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("recover", restoredPortfolio);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 600);
+        }
     } catch (err) {
         showFeedback(
             "signInFeedback",
@@ -851,9 +869,17 @@ async function handleExecuteCleanSlate() {
             false,
         );
 
-        setTimeout(() => {
-            switchAccountTab("status");
-        }, 600);
+        const onboardingActive =
+            typeof isOnboardingOpen === "function" &&
+            isOnboardingOpen() &&
+            typeof onOnboardingAuthSuccess === "function";
+        if (onboardingActive) {
+            onOnboardingAuthSuccess("cleanslate", null);
+        } else {
+            setTimeout(() => {
+                switchAccountTab("status");
+            }, 600);
+        }
     } catch (err) {
         console.error("Clean slate reset error:", err);
         showFeedback(

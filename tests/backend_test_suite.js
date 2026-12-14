@@ -24,6 +24,24 @@ async function runTest(description, fn) {
     }
 }
 
+function createMockKV() {
+    const store = new Map();
+    const kv = {
+        putCount: 0,
+        async get(key) {
+            return store.has(key) ? store.get(key) : null;
+        },
+        async put(key, value) {
+            kv.putCount++;
+            store.set(key, String(value));
+        },
+        async delete(key) {
+            store.delete(key);
+        }
+    };
+    return kv;
+}
+
 function createMockD1() {
     const db = new DatabaseSync(':memory:');
     const schemaPath = path.resolve(__dirname, '..', 'backend', 'schema.sql');
@@ -628,6 +646,229 @@ async function runAllBackendTests() {
         assert.strictEqual(res.status, 400);
         const data = await res.json();
         assert.ok(data.error.includes("expired"));
+    });
+
+    // --- 9. Core ETF Reference Quotes Proxy & KV Cache ---
+    const { refreshCoreQuotesCache } = workerModule;
+
+    await runTest("GET /api/quotes/core returns 503 when KV is empty and upstream unconfigured", async () => {
+        env.QUOTES_KV = createMockKV();
+        const res = await request("/api/quotes/core");
+        assert.strictEqual(res.status, 503);
+        const data = await res.json();
+        assert.strictEqual(data.ok, false);
+        assert.ok(data.error.includes("warming"));
+    });
+
+    await runTest("GET /api/quotes/core returns 200 with cached JSON, Cache-Control, nosniff, and CORS headers", async () => {
+        env.QUOTES_KV = createMockKV();
+        const cachedPayload = {
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T00:00:00.000Z",
+            count: 2,
+            fx: { USDAUD: 1.54 },
+            quotes: {
+                "VAS.AX": { p: 98.45, c: "AUD", ex: "ASX" },
+                "VOO": { p: 542.10, c: "USD", ex: "NYSEARCA" }
+            }
+        };
+        await env.QUOTES_KV.put("core_quotes_v1", JSON.stringify(cachedPayload));
+
+        const res = await request("/api/quotes/core", {
+            headers: { "Origin": "https://rebalancer.pages.dev" }
+        });
+        assert.strictEqual(res.status, 200);
+        assert.strictEqual(res.headers.get("Cache-Control"), "public, max-age=900");
+        assert.strictEqual(res.headers.get("X-Content-Type-Options"), "nosniff");
+        assert.strictEqual(res.headers.get("Access-Control-Allow-Origin"), "https://rebalancer.pages.dev");
+        const data = await res.json();
+        assert.deepStrictEqual(data.quotes["VAS.AX"], { p: 98.45, c: "AUD", ex: "ASX" });
+        assert.strictEqual(data.fx.USDAUD, 1.54);
+    });
+
+    await runTest("refreshCoreQuotesCache fetches upstream with redirect follow & encoded token, filtering invalid entries", async () => {
+        const kv = createMockKV();
+        const qEnv = {
+            QUOTES_KV: kv,
+            SHEETS_PROXY_URL: "https://script.google.com/macros/s/demo/exec",
+            SHEETS_PROXY_TOKEN: "tok+en=1&x"
+        };
+        let capturedUrl = null;
+        let capturedOpts = null;
+        const origFetch = globalThis.fetch;
+        globalThis.fetch = async (url, opts) => {
+            capturedUrl = url;
+            capturedOpts = opts;
+            return new Response(JSON.stringify({
+                ok: true,
+                source: "sheets_proxy",
+                updatedAt: "2026-12-09T01:00:00.000Z",
+                fx: { USDAUD: 1.55, BADFX: "#N/A", ZERO: 0 },
+                quotes: {
+                    "VAS.AX": { p: 99.1, c: "aud", ex: "asx" },
+                    "VOO": { p: 545.5, c: "USD", ex: "NYSEARCA" },
+                    "BAD_NA": { p: "#N/A", c: "USD", ex: "NASDAQ" },
+                    "BAD_NEG": { p: -10, c: "USD", ex: "NASDAQ" },
+                    "BAD_EMPTY": { p: "", c: "USD", ex: "NASDAQ" }
+                }
+            }), { status: 200, headers: { "Content-Type": "application/json" } });
+        };
+        try {
+            const res = await refreshCoreQuotesCache(qEnv);
+            assert.strictEqual(res.updated, true);
+            assert.strictEqual(capturedOpts.redirect, "follow");
+            assert.ok(capturedUrl.includes("?token=tok%2Ben%3D1%26x"));
+            const stored = JSON.parse(await kv.get("core_quotes_v1"));
+            assert.strictEqual(stored.count, 2);
+            assert.deepStrictEqual(stored.quotes["VAS.AX"], { p: 99.1, c: "AUD", ex: "ASX" });
+            assert.strictEqual(stored.quotes["BAD_NA"], undefined);
+            assert.strictEqual(stored.quotes["BAD_NEG"], undefined);
+            assert.strictEqual(stored.quotes["BAD_EMPTY"], undefined);
+            assert.deepStrictEqual(stored.fx, { USDAUD: 1.55 });
+        } finally {
+            globalThis.fetch = origFetch;
+        }
+    });
+
+    await runTest("refreshCoreQuotesCache preserves last-known-good price with stale: true when ticker returns #N/A or drops", async () => {
+        const kv = createMockKV();
+        await kv.put("core_quotes_v1", JSON.stringify({
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T01:00:00.000Z",
+            count: 2,
+            fx: { USDAUD: 1.55 },
+            quotes: {
+                "VAS.AX": { p: 99.1, c: "AUD", ex: "ASX" },
+                "VOO": { p: 545.5, c: "USD", ex: "NYSEARCA" }
+            }
+        }));
+        const qEnv = {
+            QUOTES_KV: kv,
+            SHEETS_PROXY_URL: "https://script.google.com/macros/s/demo/exec",
+            SHEETS_PROXY_TOKEN: "secret123"
+        };
+        const origFetch = globalThis.fetch;
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T01:30:00.000Z",
+            fx: { USDAUD: 1.55 },
+            quotes: {
+                "VAS.AX": { p: 99.5, c: "AUD", ex: "ASX" },
+                "VOO": { p: "#N/A", c: "USD", ex: "NYSEARCA" }
+            }
+        }), { status: 200 });
+        try {
+            const res = await refreshCoreQuotesCache(qEnv);
+            assert.strictEqual(res.updated, true);
+            const stored = JSON.parse(await kv.get("core_quotes_v1"));
+            assert.strictEqual(stored.quotes["VAS.AX"].p, 99.5);
+            assert.strictEqual(stored.quotes["VAS.AX"].stale, undefined);
+            assert.strictEqual(stored.quotes["VOO"].p, 545.5);
+            assert.strictEqual(stored.quotes["VOO"].stale, true);
+        } finally {
+            globalThis.fetch = origFetch;
+        }
+    });
+
+    await runTest("refreshCoreQuotesCache skips QUOTES_KV.put when quotes and FX are unchanged", async () => {
+        const kv = createMockKV();
+        await kv.put("core_quotes_v1", JSON.stringify({
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T01:00:00.000Z",
+            count: 2,
+            fx: { USDAUD: 1.55 },
+            quotes: {
+                "VAS.AX": { p: 99.5, c: "AUD", ex: "ASX" },
+                "VOO": { p: 545.5, c: "USD", ex: "NYSEARCA" }
+            }
+        }));
+        const beforePuts = kv.putCount;
+        const qEnv = {
+            QUOTES_KV: kv,
+            SHEETS_PROXY_URL: "https://script.google.com/macros/s/demo/exec",
+            SHEETS_PROXY_TOKEN: "secret123"
+        };
+        const origFetch = globalThis.fetch;
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T02:00:00.000Z",
+            fx: { USDAUD: 1.55 },
+            quotes: {
+                "VAS.AX": { p: 99.5, c: "AUD", ex: "ASX" },
+                "VOO": { p: 545.5, c: "USD", ex: "NYSEARCA" }
+            }
+        }), { status: 200 });
+        try {
+            const res = await refreshCoreQuotesCache(qEnv);
+            assert.strictEqual(res.updated, false);
+            assert.strictEqual(res.reason, "unchanged");
+            assert.strictEqual(kv.putCount, beforePuts);
+        } finally {
+            globalThis.fetch = origFetch;
+        }
+    });
+
+    await runTest("worker.scheduled invokes ctx.waitUntil and updates QUOTES_KV", async () => {
+        const kv = createMockKV();
+        const qEnv = {
+            QUOTES_KV: kv,
+            SHEETS_PROXY_URL: "https://script.google.com/macros/s/demo/exec",
+            SHEETS_PROXY_TOKEN: "secret123"
+        };
+        const waited = [];
+        const ctx = { waitUntil(p) { waited.push(p); } };
+        const origFetch = globalThis.fetch;
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T02:30:00.000Z",
+            fx: { AUDUSD: 0.65 },
+            quotes: {
+                "IVV.AX": { p: 58.2, c: "AUD", ex: "ASX" }
+            }
+        }), { status: 200 });
+        try {
+            await worker.scheduled({ cron: "*/30 * * * *" }, qEnv, ctx);
+            assert.strictEqual(waited.length, 1);
+            await Promise.all(waited);
+            const stored = JSON.parse(await kv.get("core_quotes_v1"));
+            assert.strictEqual(stored.quotes["IVV.AX"].p, 58.2);
+            assert.strictEqual(stored.fx.AUDUSD, 0.65);
+        } finally {
+            globalThis.fetch = origFetch;
+        }
+    });
+
+    await runTest("GET /api/quotes/core lazily warms empty KV when upstream secrets are configured", async () => {
+        env.QUOTES_KV = createMockKV();
+        env.SHEETS_PROXY_URL = "https://script.google.com/macros/s/demo/exec";
+        env.SHEETS_PROXY_TOKEN = "secret123";
+        const origFetch = globalThis.fetch;
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            ok: true,
+            source: "sheets_proxy",
+            updatedAt: "2026-12-09T03:00:00.000Z",
+            fx: {},
+            quotes: {
+                "VTI": { p: 295.4, c: "USD", ex: "NYSEARCA" }
+            }
+        }), { status: 200 });
+        try {
+            const res = await request("/api/quotes/core");
+            assert.strictEqual(res.status, 200);
+            const data = await res.json();
+            assert.strictEqual(data.quotes["VTI"].p, 295.4);
+            assert.strictEqual(env.QUOTES_KV.putCount, 1);
+        } finally {
+            globalThis.fetch = origFetch;
+            delete env.SHEETS_PROXY_URL;
+            delete env.SHEETS_PROXY_TOKEN;
+        }
     });
 
     console.log(`\n=================================================`);

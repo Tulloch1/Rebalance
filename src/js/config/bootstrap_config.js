@@ -21,6 +21,13 @@ function getAppConfig() {
             defaultGuestSalt: "guest_backup@rebalance.local",
             defaultBackupSalt: "backup@rebalance.local",
         },
+        features: {
+            enableCloudSync: true,
+            enableEmergencyRecovery: true,
+            enableCsvBrokerAdapters: true,
+            enableNativePdfParser: true,
+            enableLiveQuotes: false,
+        },
     };
 }
 

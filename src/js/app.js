@@ -57,6 +57,7 @@
     window.populateCsvFormatDropdown = populateCsvFormatDropdown;
     window.onCsvFormatChange = onCsvFormatChange;
     window.updateCsvGuide = updateCsvGuide;
+    window.buildGenericCsvExampleHtml = buildGenericCsvExampleHtml;
     window.triggerCsvFileInput = triggerCsvFileInput;
     window.handleCsvFileChange = handleCsvFileChange;
     window.handleCsvDragOver = handleCsvDragOver;
@@ -101,4 +102,35 @@
     window.handleMergeDuplicate = handleMergeDuplicate;
     window.handleIgnoreDuplicate = handleIgnoreDuplicate;
     window.handleAllowDuplicates = handleAllowDuplicates;
+    window.hasLocalSavedData = hasLocalSavedData;
+    window.hasSavedVaultHoldings = hasSavedVaultHoldings;
+    window.getSavedOnboardingStep = getSavedOnboardingStep;
+    window.shouldStartOnboarding = shouldStartOnboarding;
+    window.isOnboardingOpen = isOnboardingOpen;
+    window.isOnboardingStepActive = isOnboardingStepActive;
+    window.openOnboardingModal = openOnboardingModal;
+    window.setOnboardingStep = setOnboardingStep;
+    window.onboardingNextStep = onboardingNextStep;
+    window.onboardingPrevStep = onboardingPrevStep;
+    window.handleContinueAsGuest = handleContinueAsGuest;
+    window.toggleOnboardingAuthMode = toggleOnboardingAuthMode;
+    window.setOnboardingInputMode = setOnboardingInputMode;
+    window.updateOnboardingInputModeUI = updateOnboardingInputModeUI;
+    window.isOnboardingUploadActive = isOnboardingUploadActive;
+    window.openOnboardingUploadView = openOnboardingUploadView;
+    window.closeOnboardingUploadView = closeOnboardingUploadView;
+    window.showOnboardingImportNotice = showOnboardingImportNotice;
+    window.onOnboardingAuthSuccess = onOnboardingAuthSuccess;
+    window.completeOnboarding = completeOnboarding;
+    window.unmountOnboardingContent = unmountOnboardingContent;
+    window.isLiveQuotesEnabled = isLiveQuotesEnabled;
+    window.getDefaultMarket = getDefaultMarket;
+    window.onSettingDefaultMarketChange = onSettingDefaultMarketChange;
+    window.lookupCoreQuote = lookupCoreQuote;
+    window.handleTickerBlur = handleTickerBlur;
+    window.handleRefreshCoreQuotes = handleRefreshCoreQuotes;
+    window.updateRefreshQuotesButtonVisibility =
+        updateRefreshQuotesButtonVisibility;
+    window.showQuoteStatusNotice = showQuoteStatusNotice;
+    window.hideQuoteStatusNotice = hideQuoteStatusNotice;
 }

@@ -41,7 +41,7 @@
                 input precision.</p>
 
                 <!-- Complete Rebalance (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowComplete">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span
@@ -140,7 +140,7 @@
                 </div>
 
                 <!-- Share Price & Quantity Input Mode (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowInputMode">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span
@@ -183,6 +183,7 @@
                         <input
                             type="checkbox"
                             id="settingInputModeToggle"
+                            checked
                             onchange="
                                 onSettingInputModeToggle(this.checked)">
                         <span class="toggle-slider"></span>
@@ -190,7 +191,7 @@
                 </div>
 
                 <!-- Fractional Shares (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowFractional">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span class="setting-title">Fractional Shares</span>
@@ -239,7 +240,7 @@
                 </div>
 
                 <!-- Whole Dollar Rounding (Toggle Switch) -->
-                <div class="setting-row">
+                <div class="setting-row" id="configRowRounding">
                     <div class="setting-info">
                         <div class="label-with-tip">
                             <span

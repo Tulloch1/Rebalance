@@ -3,6 +3,204 @@
  * Zero-Knowledge Vault Synchronization & User Persistence
  */
 
+const CORE_QUOTES_KV_KEY = "core_quotes_v1";
+const UPSTREAM_QUOTES_TIMEOUT_MS = 10000;
+
+function normalizeQuoteEntry(entry) {
+    if (!entry || typeof entry !== "object") return null;
+    const price = entry.p;
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
+        return null;
+    }
+    const currency = typeof entry.c === "string"
+        ? entry.c.trim().toUpperCase()
+        : "";
+    const exchange = typeof entry.ex === "string"
+        ? entry.ex.trim().toUpperCase()
+        : "";
+    return { p: price, c: currency, ex: exchange };
+}
+
+function normalizeFxMap(rawFx) {
+    const out = {};
+    if (!rawFx || typeof rawFx !== "object") return out;
+    for (const [k, val] of Object.entries(rawFx)) {
+        const pair = String(k || "").trim().toUpperCase();
+        if (
+            pair &&
+            typeof val === "number" &&
+            Number.isFinite(val) &&
+            val > 0
+        ) {
+            out[pair] = val;
+        }
+    }
+    return out;
+}
+
+function parseKvJson(raw) {
+    if (!raw) return null;
+    if (typeof raw === "object") return raw;
+    if (typeof raw !== "string") return null;
+    try {
+        return JSON.parse(raw);
+    } catch (e) {
+        return null;
+    }
+}
+
+function quotesSnapshotsEqual(prev, next) {
+    if (!prev || !next) return false;
+    const prevFx = normalizeFxMap(prev.fx);
+    const nextFx = normalizeFxMap(next.fx);
+    const prevFxKeys = Object.keys(prevFx);
+    const nextFxKeys = Object.keys(nextFx);
+    if (prevFxKeys.length !== nextFxKeys.length) return false;
+    for (const k of prevFxKeys) {
+        if (prevFx[k] !== nextFx[k]) return false;
+    }
+    const prevQ = prev.quotes && typeof prev.quotes === "object"
+        ? prev.quotes
+        : {};
+    const nextQ = next.quotes && typeof next.quotes === "object"
+        ? next.quotes
+        : {};
+    const prevKeys = Object.keys(prevQ);
+    const nextKeys = Object.keys(nextQ);
+    if (prevKeys.length !== nextKeys.length) return false;
+    for (const k of prevKeys) {
+        const a = prevQ[k];
+        const b = nextQ[k];
+        if (!a || !b) return false;
+        if (
+            a.p !== b.p ||
+            (a.c || "") !== (b.c || "") ||
+            (a.ex || "") !== (b.ex || "") ||
+            Boolean(a.stale) !== Boolean(b.stale)
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+async function fetchUpstreamQuotes(env) {
+    if (!env || !env.SHEETS_PROXY_URL || !env.SHEETS_PROXY_TOKEN) {
+        return null;
+    }
+    const base = String(env.SHEETS_PROXY_URL).trim();
+    if (!base) return null;
+    const sep = base.includes("?") ? "&" : "?";
+    const token = encodeURIComponent(String(env.SHEETS_PROXY_TOKEN));
+    const url = `${base}${sep}token=${token}`;
+    const opts = {
+        method: "GET",
+        redirect: "follow",
+        headers: { Accept: "application/json" }
+    };
+    if (
+        typeof AbortSignal !== "undefined" &&
+        typeof AbortSignal.timeout === "function"
+    ) {
+        opts.signal = AbortSignal.timeout(UPSTREAM_QUOTES_TIMEOUT_MS);
+    }
+    try {
+        const resp = await fetch(url, opts);
+        if (!resp || !resp.ok) return null;
+        const raw = await resp.json();
+        if (
+            !raw ||
+            typeof raw !== "object" ||
+            raw.ok === false ||
+            !raw.quotes ||
+            typeof raw.quotes !== "object"
+        ) {
+            return null;
+        }
+        const quotes = {};
+        for (const [k, entry] of Object.entries(raw.quotes)) {
+            const sym = String(k || "").trim().toUpperCase();
+            const norm = normalizeQuoteEntry(entry);
+            if (sym && norm) quotes[sym] = norm;
+        }
+        return {
+            ok: true,
+            source: typeof raw.source === "string"
+                ? raw.source
+                : "sheets_proxy",
+            updatedAt: typeof raw.updatedAt === "string"
+                ? raw.updatedAt
+                : new Date().toISOString(),
+            fx: normalizeFxMap(raw.fx),
+            quotes
+        };
+    } catch (err) {
+        console.error("Upstream quotes fetch failed:", err);
+        return null;
+    }
+}
+
+async function refreshCoreQuotesCache(env) {
+    if (!env || !env.QUOTES_KV) {
+        return { updated: false, reason: "kv_unbound", snapshot: null };
+    }
+    const prevRaw = await env.QUOTES_KV.get(CORE_QUOTES_KV_KEY);
+    const prev = parseKvJson(prevRaw);
+    const upstream = await fetchUpstreamQuotes(env);
+    if (!upstream) {
+        return {
+            updated: false,
+            reason: "upstream_unavailable",
+            snapshot: prev
+        };
+    }
+
+    const mergedQuotes = {};
+    for (const [sym, entry] of Object.entries(upstream.quotes)) {
+        mergedQuotes[sym] = { p: entry.p, c: entry.c, ex: entry.ex };
+    }
+    if (prev && prev.quotes && typeof prev.quotes === "object") {
+        for (const [sym, prevEntry] of Object.entries(prev.quotes)) {
+            if (!Object.prototype.hasOwnProperty.call(mergedQuotes, sym)) {
+                const normPrev = normalizeQuoteEntry(prevEntry);
+                if (normPrev) {
+                    mergedQuotes[sym] = {
+                        p: normPrev.p,
+                        c: normPrev.c,
+                        ex: normPrev.ex,
+                        stale: true
+                    };
+                }
+            }
+        }
+    }
+
+    if (Object.keys(mergedQuotes).length === 0) {
+        return { updated: false, reason: "empty_quotes", snapshot: prev };
+    }
+
+    const mergedFx = normalizeFxMap(prev && prev.fx);
+    for (const [pair, rate] of Object.entries(upstream.fx || {})) {
+        mergedFx[pair] = rate;
+    }
+
+    const nextSnapshot = {
+        ok: true,
+        source: upstream.source || "sheets_proxy",
+        updatedAt: upstream.updatedAt || new Date().toISOString(),
+        count: Object.keys(mergedQuotes).length,
+        fx: mergedFx,
+        quotes: mergedQuotes
+    };
+
+    if (prev && quotesSnapshotsEqual(prev, nextSnapshot)) {
+        return { updated: false, reason: "unchanged", snapshot: prev };
+    }
+
+    await env.QUOTES_KV.put(CORE_QUOTES_KV_KEY, JSON.stringify(nextSnapshot));
+    return { updated: true, reason: "refreshed", snapshot: nextSnapshot };
+}
+
 function getCorsHeaders(request) {
     const origin =
         (request && request.headers && request.headers.get("Origin")) || "*";
@@ -285,6 +483,38 @@ export default {
                     d1: d1Status,
                     timestamp: new Date().toISOString()
                 }, 200, request);
+            }
+
+            // Route: GET /api/quotes/core
+            if (path === "/api/quotes/core" && request.method === "GET") {
+                if (!env || !env.QUOTES_KV) {
+                    return jsonResponse({
+                        error: "Quotes cache warming",
+                        ok: false
+                    }, 503, request);
+                }
+                let bundle = parseKvJson(
+                    await env.QUOTES_KV.get(CORE_QUOTES_KV_KEY)
+                );
+                if (
+                    !bundle &&
+                    env.SHEETS_PROXY_URL &&
+                    env.SHEETS_PROXY_TOKEN
+                ) {
+                    const warmed = await refreshCoreQuotesCache(env);
+                    bundle = warmed && warmed.snapshot
+                        ? warmed.snapshot
+                        : null;
+                }
+                if (!bundle) {
+                    return jsonResponse({
+                        error: "Quotes cache warming",
+                        ok: false
+                    }, 503, request);
+                }
+                return jsonResponse(bundle, 200, request, {
+                    "Cache-Control": "public, max-age=900"
+                });
             }
 
             // Route: GET /api/account?email=...
@@ -943,5 +1173,16 @@ export default {
                 "Internal server error: " + serverErr.message, 500, request
             );
         }
+    },
+
+    async scheduled(event, env, ctx) {
+        const task = refreshCoreQuotesCache(env);
+        if (ctx && typeof ctx.waitUntil === "function") {
+            ctx.waitUntil(task);
+        } else {
+            await task;
+        }
     }
 };
+
+export { fetchUpstreamQuotes, refreshCoreQuotesCache };
